@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 public class PetSubController {
 
     private final PetStatsService petStatsService;
-    private final BuffService buffsService; // 버프 서비스도 주입
+    private final BuffService buffsService;
 
     // 펫 스탯 조회 (GET /api/pets/{petId}/stats)
     @GetMapping("/stats")

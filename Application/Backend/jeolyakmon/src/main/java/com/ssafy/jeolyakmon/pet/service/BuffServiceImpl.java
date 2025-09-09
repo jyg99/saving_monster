@@ -10,9 +10,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class BuffServiceImpl {
+public class BuffServiceImpl implements BuffService {
     private final BuffRepository buffRepository;
 
+    @Override
     public PetStatsDTO getPetBuffs(Long petId) {
         // petId를 사용하여 Buffs 엔티티를 찾습니다.
         Buff buffs = buffRepository.findByPetId(petId)
@@ -21,7 +22,7 @@ public class BuffServiceImpl {
         return PetStatsDTO.from(buffs);
     }
 
-
+    @Override
     @Transactional // 쓰기 작업이므로 트랜잭션 전파
     public PetStatsDTO updatePetBuffs(Long petId, PetStatsDTO requestDto) {
         // petId를 사용하여 Buffs 엔티티를 찾습니다.

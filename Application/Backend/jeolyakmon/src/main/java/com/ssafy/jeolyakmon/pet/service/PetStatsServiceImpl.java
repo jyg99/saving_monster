@@ -13,9 +13,9 @@ import java.time.LocalDateTime;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class PetStatsServiceImpl {
+public class PetStatsServiceImpl implements PetStatsService {
     private final PetStatsRepository petStatsRepository;
-
+    @Override
     public StatsResponseDTO getPetStats(Long petId) {
         PetStat petStats = petStatsRepository.findByPetId(petId)
                 .orElseThrow(() -> new IllegalArgumentException("해당 펫의 스탯 정보를 찾을 수 없습니다. petId=" + petId));
@@ -24,11 +24,13 @@ public class PetStatsServiceImpl {
                 .petId(petStats.getPets().getId())
                 .hp(petStats.getHp())
                 .atk(petStats.getAtk())
-                // ... 나머지 필드
+                .def(petStats.getDef())
+                .spd(petStats.getSpd())
+                .crit(petStats.getCrit())
                 .updatedAt(LocalDateTime.from(petStats.getUpdatedAt()))
                 .build();
     }
-
+    @Override
     @Transactional
     public StatsResponseDTO updatePetStats(Long petId, StatsUpdateRequestDTO requestDto) {
         PetStat petStats = petStatsRepository.findByPetId(petId)
@@ -47,7 +49,9 @@ public class PetStatsServiceImpl {
                 .petId(petStats.getPets().getId())
                 .hp(petStats.getHp())
                 .atk(petStats.getAtk())
-                // ... 나머지 필드
+                .def(petStats.getDef())
+                .spd(petStats.getSpd())
+                .crit(petStats.getCrit())
                 .updatedAt(LocalDateTime.from(petStats.getUpdatedAt()))
                 .build();
     }
