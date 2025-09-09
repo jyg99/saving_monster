@@ -5,12 +5,13 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
-import lombok.Getter;
-import lombok.Setter;
+
+import lombok.*;
 
 @Getter
 @Setter
 @Entity
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "pets")
 public class Pet {
 
@@ -35,5 +36,14 @@ public class Pet {
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
+
+    @Builder
+    public Pet(Long userId, String name, String species, Integer stage, Integer aurasVisualTier) {
+        this.userId = userId;
+        this.name = name;
+        this.species = species;
+        this.stage = stage;
+        this.aurasVisualTier = aurasVisualTier;
+    }
 
 }
