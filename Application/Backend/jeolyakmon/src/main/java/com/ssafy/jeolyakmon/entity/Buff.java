@@ -1,0 +1,48 @@
+package com.ssafy.jeolyakmon.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.MapsId;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import java.time.Instant;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "buffs")
+public class Buff {
+
+    @Id
+    @Column(name = "pet_id", nullable = false)
+    private Long id;
+
+    @MapsId
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "pet_id", nullable = false)
+    private Pet pets;
+
+    @Column(name = "hp", nullable = false)
+    private Integer hp;
+
+    @Column(name = "atk", nullable = false)
+    private Integer atk;
+
+    @Column(name = "def", nullable = false)
+    private Integer def;
+
+    @Column(name = "spd", nullable = false)
+    private Integer spd;
+
+    @Column(name = "crit", nullable = false)
+    private Integer crit;
+
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+
+}

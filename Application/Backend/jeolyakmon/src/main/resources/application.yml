@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: jeolyakmon
+  profiles:
+    active: dev
