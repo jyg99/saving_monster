@@ -45,4 +45,11 @@ public class PetStat {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    public void updateStats(int hp, int atk, int def, int spd, int crit) {
+        this.hp = hp;
+        this.atk = atk;
+        this.def = def;
+        this.spd = spd;
+        this.crit = crit;
+    }
 }
