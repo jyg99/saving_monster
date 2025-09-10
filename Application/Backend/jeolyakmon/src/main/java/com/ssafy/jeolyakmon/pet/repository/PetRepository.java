@@ -1,0 +1,35 @@
+package com.ssafy.jeolyakmon.pet.repository;
+import com.ssafy.jeolyakmon.entity.Pet;
+import lombok.Builder;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface PetRepository extends JpaRepository<Pet, Long> {
+    // JpaRepository가 기본적으로 제공하는 메서드들
+    // - save(Pet): 저장 및 수정
+    // - findById(Long id): ID로 조회
+    // - findAll(): 모든 데이터 조회
+    // - deleteById(Long id): ID로 삭제
+    // - existsById(Long id): 존재 여부 확인
+    // - count(): 전체 개수 조회
+
+    /**
+     * 특정 사용자의 모든 펫을 조회하는 커스텀 쿼리 메서드.
+     * 메서드 이름 규칙에 따라 Spring Data JPA가 자동으로 쿼리를 생성합니다.
+     * "findBy" + "UserId" -> WHERE user_id = ?
+     *
+     * @param userId 조회할 사용자의 ID
+     * @return 해당 사용자의 Pet 리스트
+     */
+    List<Pet> findByUserId(Long userId);
+
+
+    // 특정 사용자가 소유한 특정 펫 하나를 조회 (소유권 검증에 사용)
+    Optional<Pet> findByIdAndUserId(Long id, Long userId);
+
+    // ID와 UserId로 존재 여부를 확인하는 메서드
+    boolean existsByIdAndUserId(Long id, Long userId);
+}

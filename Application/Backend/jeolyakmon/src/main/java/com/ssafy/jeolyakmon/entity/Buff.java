@@ -9,11 +9,14 @@ import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import java.time.Instant;
-import lombok.Getter;
-import lombok.Setter;
+
+import lombok.*;
 
 @Getter
 @Setter
+@Builder // 빌더 패턴 사용을 위해 추가
+@NoArgsConstructor // JPA를 위해 추가
+@AllArgsConstructor // 빌더를 위해 추가
 @Entity
 @Table(name = "buffs")
 public class Buff {
@@ -44,5 +47,13 @@ public class Buff {
 
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+
+    public void updateBuffs(int hp, int atk, int def, int spd, int crit) {
+        this.hp = hp;
+        this.atk = atk;
+        this.def = def;
+        this.spd = spd;
+        this.crit = crit;
+    }
 
 }

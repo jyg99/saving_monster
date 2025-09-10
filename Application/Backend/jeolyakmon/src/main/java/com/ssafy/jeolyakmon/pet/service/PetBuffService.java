@@ -1,0 +1,11 @@
+package com.ssafy.jeolyakmon.pet.service;
+
+import com.ssafy.jeolyakmon.pet.dto.BuffCreateRequestDTO;
+import com.ssafy.jeolyakmon.pet.dto.BuffResponseDTO;
+import com.ssafy.jeolyakmon.pet.dto.BuffUpdateRequestDTO;
+
+public interface PetBuffService {
+    BuffResponseDTO createPetBuff(Long userId, Long petId);
+    BuffResponseDTO getPetBuff(Long userId, Long petId);
+    BuffResponseDTO updatePetBuff(Long userId, Long petId, BuffUpdateRequestDTO requestDto);
+}
