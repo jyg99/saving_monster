@@ -5,5 +5,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 public interface PetStatsRepository extends JpaRepository<PetStat, Long> {
     // Pet ID로 PetStats를 찾는 쿼리 메서드
-    Optional<PetStat> findByPetId(Long petId);
+    Optional<PetStat> findByPets_Id(Long petId);
 }

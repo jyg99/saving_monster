@@ -17,7 +17,7 @@ public class PetStatsServiceImpl implements PetStatsService {
     private final PetStatsRepository petStatsRepository;
     @Override
     public StatsResponseDTO getPetStats(Long petId) {
-        PetStat petStats = petStatsRepository.findByPetId(petId)
+        PetStat petStats = petStatsRepository.findByPets_Id(petId)
                 .orElseThrow(() -> new IllegalArgumentException("해당 펫의 스탯 정보를 찾을 수 없습니다. petId=" + petId));
 
         return StatsResponseDTO.builder()
@@ -33,7 +33,7 @@ public class PetStatsServiceImpl implements PetStatsService {
     @Override
     @Transactional
     public StatsResponseDTO updatePetStats(Long petId, StatsUpdateRequestDTO requestDto) {
-        PetStat petStats = petStatsRepository.findByPetId(petId)
+        PetStat petStats = petStatsRepository.findByPets_Id(petId)
                 .orElseThrow(() -> new IllegalArgumentException("해당 펫의 스탯 정보를 찾을 수 없습니다. petId=" + petId));
 
         petStats.updateStats(
