@@ -1,25 +1,62 @@
 package com.ssafy.jeolyakmon.pet.service;
 
+import com.ssafy.jeolyakmon.entity.Pet;
 import com.ssafy.jeolyakmon.entity.PetStat;
+import com.ssafy.jeolyakmon.pet.dto.StatsCreateRequestDTO;
 import com.ssafy.jeolyakmon.pet.dto.StatsResponseDTO;
 import com.ssafy.jeolyakmon.pet.dto.StatsUpdateRequestDTO;
+import com.ssafy.jeolyakmon.pet.repository.PetRepository;
 import com.ssafy.jeolyakmon.pet.repository.PetStatsRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class PetStatsServiceImpl implements PetStatsService {
     private final PetStatsRepository petStatsRepository;
+    private final PetRepository petRepository;
     @Override
-    public StatsResponseDTO getPetStats(Long petId) {
+    @Transactional
+    public StatsResponseDTO createPetStats(Long userId, Long petId) {
+        // 1. petId로 Pet 엔티티를 조회
+        Pet pet = petRepository.findByIdAndUserId(petId,userId)
+            .orElseThrow(() -> new IllegalArgumentException("해당 펫을 찾을 수 없습니다."));
+
+         if (petStatsRepository.findByPets_Id(petId).isPresent()) {
+             throw new IllegalStateException("이미 스탯 정보가 존재합니다.");
+         }
+
+        PetStat newPetStat = PetStat.builder()
+                .pets(pet)
+                .hp(0)
+                .atk(0)
+                .def(0)
+                .spd(0)
+                .crit(0)
+                .updatedAt(Instant.now())
+                .build();
+
+        // --- 3. 데이터베이스 저장 ---
+        // ★★★ Repository를 통해 엔티티를 DB에 저장합니다.
+        PetStat savedPetStat = petStatsRepository.save(newPetStat);
+
+        return StatsResponseDTO.from(savedPetStat);
+    }
+
+    @Override
+    // 1. 메서드 시그니처에 userId 파라미터 추가
+    public StatsResponseDTO getPetStats(Long userId, Long petId) {
+
         PetStat petStats = petStatsRepository.findByPets_Id(petId)
                 .orElseThrow(() -> new IllegalArgumentException("해당 펫의 스탯 정보를 찾을 수 없습니다. petId=" + petId));
 
+        // 아래 로직은 기존과 동일
         return StatsResponseDTO.builder()
                 .petId(petStats.getPets().getId())
                 .hp(petStats.getHp())
@@ -27,12 +64,16 @@ public class PetStatsServiceImpl implements PetStatsService {
                 .def(petStats.getDef())
                 .spd(petStats.getSpd())
                 .crit(petStats.getCrit())
-                .updatedAt(LocalDateTime.from(petStats.getUpdatedAt()))
+                .updatedAt(LocalDateTime.ofInstant(petStats.getUpdatedAt(), ZoneId.systemDefault()))
                 .build();
     }
+
     @Override
     @Transactional
-    public StatsResponseDTO updatePetStats(Long petId, StatsUpdateRequestDTO requestDto) {
+    // 1. 메서드 시그니처에 userId 파라미터 추가
+    public StatsResponseDTO updatePetStats(Long userId, Long petId, StatsUpdateRequestDTO requestDto) {
+        // TODO: 여기에도 마찬가지로 userId를 이용한 펫 소유주 검증 로직을 추가하는 것을 권장합니다.
+
         PetStat petStats = petStatsRepository.findByPets_Id(petId)
                 .orElseThrow(() -> new IllegalArgumentException("해당 펫의 스탯 정보를 찾을 수 없습니다. petId=" + petId));
 
@@ -52,7 +93,7 @@ public class PetStatsServiceImpl implements PetStatsService {
                 .def(petStats.getDef())
                 .spd(petStats.getSpd())
                 .crit(petStats.getCrit())
-                .updatedAt(LocalDateTime.from(petStats.getUpdatedAt()))
+                .updatedAt(LocalDateTime.ofInstant(petStats.getUpdatedAt(), ZoneId.systemDefault()))
                 .build();
     }
 }

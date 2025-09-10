@@ -13,43 +13,67 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/pets") // API 경로 접두사 설정
+@RequestMapping("/api/pets") // API의 기본 경로
 public class PetController {
 
     private final PetService petService;
 
-    // 펫 생성 (POST /api/pets)
-    @PostMapping
-    public ResponseEntity<PetResponseDTO> createPet(@RequestBody PetCreateRequestsDTO requestDto) {
-        PetResponseDTO createdPet = petService.createPet(requestDto);
+    /**
+     * 특정 사용자의 펫 생성
+     * POST /api/pets/{userId}
+     */
+    @PostMapping("/{userId}")
+    public ResponseEntity<PetResponseDTO> createPet(
+            @PathVariable Long userId,
+            @RequestBody PetCreateRequestsDTO requestDto) {
+        PetResponseDTO createdPet = petService.createPet(userId, requestDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdPet);
     }
 
-    // 특정 펫 정보 조회 (GET /api/pets/{petId})
-    @GetMapping("/{petId}")
-    public ResponseEntity<PetResponseDTO> getPetById(@PathVariable Long petId) {
-        PetResponseDTO pet = petService.findPetById(petId);
-        return ResponseEntity.ok(pet);
-    }
-
-    // 특정 사용자의 모든 펫 목록 조회 (GET /api/pets?userId={userId})
-    @GetMapping
-    public ResponseEntity<List<PetResponseDTO>> getPetsByUserId(@RequestParam Long userId) {
+    /**
+     * 특정 사용자의 모든 펫 목록 조회
+     * GET /api/pets/{userId}
+     */
+    @GetMapping("/{userId}")
+    public ResponseEntity<List<PetResponseDTO>> getPetsByUserId(@PathVariable Long userId) {
         List<PetResponseDTO> pets = petService.findPetsByUserId(userId);
         return ResponseEntity.ok(pets);
     }
 
-    // 펫 정보 수정 (PUT /api/pets/{petId})
-    @PutMapping("/{petId}")
-    public ResponseEntity<PetResponseDTO> updatePet(@PathVariable Long petId, @RequestBody PetUpdateRequestsDTO requestDto) {
-        PetResponseDTO updatedPet = petService.updatePet(petId, requestDto);
+    /**
+     * 특정 사용자의 특정 펫 정보 조회
+     * GET /api/pets/{userId}/{petId}
+     */
+    @GetMapping("/{userId}/{petId}")
+    public ResponseEntity<PetResponseDTO> getPetById(
+            @PathVariable Long userId,
+            @PathVariable Long petId) {
+        PetResponseDTO pet = petService.findPetByUserIdAndPetId(userId, petId);
+        return ResponseEntity.ok(pet);
+    }
+
+    /**
+     * 특정 사용자의 특정 펫 정보 수정
+     * PUT /api/pets/{userId}/{petId}
+     */
+    @PutMapping("/{userId}/{petId}")
+    public ResponseEntity<PetResponseDTO> updatePet(
+            @PathVariable Long userId,
+            @PathVariable Long petId,
+            @RequestBody PetUpdateRequestsDTO requestDto) {
+        PetResponseDTO updatedPet = petService.updatePet(userId, petId, requestDto);
         return ResponseEntity.ok(updatedPet);
     }
 
-    // 펫 삭제 (DELETE /api/pets/{petId})
-    @DeleteMapping("/{petId}")
-    public ResponseEntity<Void> deletePet(@PathVariable Long petId) {
-        petService.deletePet(petId);
-        return ResponseEntity.noContent().build(); // 내용 없이 204 No Content 응답
+    /**
+     * 특정 사용자의 특정 펫 삭제
+     * DELETE /api/pets/{userId}/{petId}
+     */
+    @DeleteMapping("/{userId}/{petId}")
+    public ResponseEntity<Void> deletePet(
+            @PathVariable Long userId,
+            @PathVariable Long petId) {
+        petService.deletePet(userId, petId);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -2,10 +2,13 @@ package com.ssafy.jeolyakmon.pet.service;
 
 
 import com.ssafy.jeolyakmon.entity.Pet;
+import com.ssafy.jeolyakmon.entity.User;
 import com.ssafy.jeolyakmon.pet.dto.PetCreateRequestsDTO;
 import com.ssafy.jeolyakmon.pet.dto.PetResponseDTO;
 import com.ssafy.jeolyakmon.pet.dto.PetUpdateRequestsDTO;
+import com.ssafy.jeolyakmon.pet.exception.ResourceNotFoundException;
 import com.ssafy.jeolyakmon.pet.repository.PetRepository;
+import com.ssafy.jeolyakmon.pet.repository.UserRepository;
 import lombok.Builder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,64 +20,81 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor // final 필드에 대한 생성자 자동 주입
 @Transactional(readOnly = true) // 기본적으로 읽기 전용 트랜잭션 설정
+
 public class PetServiceImpl implements PetService {
     private final PetRepository petRepository;
+    private final UserRepository userRepository; // User 엔티티를 조회하기 위해 필요
 
     @Override
-    @Transactional // 쓰기 작업이므로 별도 트랜잭션 설정
-    public PetResponseDTO createPet(PetCreateRequestsDTO requestDto) {
-        // DTO를 Entity로 변환 (실제로는 MapStruct, ModelMapper 등 사용 권장)
-        Pet newPet = Pet.builder()
-                .userId(requestDto.getUserId())
+    @Transactional
+    public PetResponseDTO createPet(Long userId, PetCreateRequestsDTO requestDto) {
+        // 1. 사용자 존재 여부 확인
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
+
+        // 2. DTO를 Pet 엔티티로 변환
+        Pet pet = Pet.builder()
                 .name(requestDto.getName())
                 .species(requestDto.getSpecies())
-                .stage(1) // 초기 스테이지 설정
-                .aurasVisualTier(1) // 초기 티어 설정
+                .userId(userId) // 관계 설정
+                .aurasVisualTier(0)
+                .stage(0)
                 .build();
 
-        Pet savedPet = petRepository.save(newPet);
-        // 생성 시 PetStats, Buffs도 함께 초기화하는 로직 추가 가능
+        // 3. 펫 저장
+        Pet savedPet = petRepository.save(pet);
 
+        // 4. 저장된 엔티티를 DTO로 변환하여 반환
         return PetResponseDTO.from(savedPet);
     }
 
     @Override
-    public PetResponseDTO findPetById(Long petId) {
-        Pet pet = petRepository.findById(petId)
-                .orElseThrow(() -> new IllegalArgumentException("해당 펫을 찾을 수 없습니다. id=" + petId));
-        return PetResponseDTO.from(pet);
-    }
-
-    @Override
+    @Transactional(readOnly = true) // 데이터 변경이 없는 조회 연산이므로 readOnly=true 설정
     public List<PetResponseDTO> findPetsByUserId(Long userId) {
+        // 사용자 존재 여부를 먼저 확인하는 것이 더 안전합니다.
+        if (!userRepository.existsById(userId)) {
+            throw new ResourceNotFoundException("User not found with id: " + userId);
+        }
+
         return petRepository.findByUserId(userId).stream()
                 .map(PetResponseDTO::from)
                 .collect(Collectors.toList());
     }
 
     @Override
-    @Transactional
-    public PetResponseDTO updatePet(Long petId, PetUpdateRequestsDTO requestDto) {
-        Pet pet = petRepository.findById(petId)
-                .orElseThrow(() -> new IllegalArgumentException("해당 펫을 찾을 수 없습니다. id=" + petId));
+    @Transactional(readOnly = true)
+    public PetResponseDTO findPetByUserIdAndPetId(Long userId, Long petId) {
+        // petId와 userId로 펫을 조회하여 소유권을 동시에 검증
+        Pet pet = petRepository.findByIdAndUserId(petId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Pet not found with id " + petId + " for user " + userId));
 
-        // setter 보다는 의미있는 메서드를 엔티티에 만드는 것을 추천 (예: pet.updateInfo(...))
-        pet.setName(requestDto.getName());
-        pet.setSpecies(requestDto.getSpecies());
-        pet.setStage(requestDto.getStage());
-        pet.setAurasVisualTier(requestDto.getAurasVisualTier());
-
-        return PetResponseDTO.from(pet); // 변경 감지(Dirty Checking)로 자동 업데이트
+        return PetResponseDTO.from(pet);
     }
 
     @Override
     @Transactional
-    public void deletePet(Long petId) {
-        // 펫이 존재하는지 확인 후 삭제
-        if (!petRepository.existsById(petId)) {
-            throw new IllegalArgumentException("해당 펫을 찾을 수 없습니다. id=" + petId);
-        }
-        petRepository.deleteById(petId);
+    public PetResponseDTO updatePet(Long userId, Long petId, PetUpdateRequestsDTO requestDto) {
+        // 1. 펫 조회 및 소유권 검증
+        Pet pet = petRepository.findByIdAndUserId(petId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Pet not found with id " + petId + " for user " + userId));
+
+        // 2. 펫 정보 업데이트 (변경 감지 - Dirty Checking 활용)
+        pet.updatePetInfo(requestDto.getName(), requestDto.getSpecies());
+        // petRepository.save(pet)을 명시적으로 호출할 필요 없음 (트랜잭션 종료 시 자동 반영)
+
+        return PetResponseDTO.from(pet);
     }
+
+    @Override
+    @Transactional
+    public void deletePet(Long userId, Long petId) {
+        // 1. 펫 조회 및 소유권 검증
+        Pet pet = petRepository.findByIdAndUserId(petId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Pet not found with id " + petId + " for user " + userId));
+
+        // 2. 펫 삭제
+        petRepository.delete(pet);
+    }
+
 
 }

@@ -9,11 +9,14 @@ import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import java.time.Instant;
-import lombok.Getter;
-import lombok.Setter;
+
+import lombok.*;
 
 @Getter
 @Setter
+@Builder // 빌더 패턴 사용을 위해 추가
+@NoArgsConstructor // JPA를 위해 추가
+@AllArgsConstructor // 빌더를 위해 추가
 @Entity
 @Table(name = "buffs")
 public class Buff {
@@ -52,4 +55,5 @@ public class Buff {
         this.spd = spd;
         this.crit = crit;
     }
+
 }

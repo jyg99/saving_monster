@@ -26,13 +26,7 @@ public interface PetRepository extends JpaRepository<Pet, Long> {
      */
     List<Pet> findByUserId(Long userId);
 
-    /**
-     * (예시) 특정 종(species)에 해당하는 펫들을 찾는 메서드
-     */
-    List<Pet> findBySpecies(String species);
 
-    /**
-     * (예시) 특정 사용자의 특정 이름을 가진 펫을 찾는 메서드 (고유하다고 가정)
-     */
-    Optional<Pet> findByUserIdAndName(Long userId, String name);
+    // 특정 사용자가 소유한 특정 펫 하나를 조회 (소유권 검증에 사용)
+    Optional<Pet> findByIdAndUserId(Long id, Long userId);
 }

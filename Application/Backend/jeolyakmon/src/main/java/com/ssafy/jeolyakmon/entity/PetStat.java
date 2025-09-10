@@ -9,11 +9,14 @@ import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import java.time.Instant;
-import lombok.Getter;
-import lombok.Setter;
+
+import lombok.*;
 
 @Getter
 @Setter
+@Builder
+@NoArgsConstructor // JPA를 위한 기본 생성자
+@AllArgsConstructor // @Builder를 위한 모든 필드를 받는 생성자
 @Entity
 @Table(name = "pet_stats")
 public class PetStat {
@@ -44,6 +47,7 @@ public class PetStat {
 
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+
 
     public void updateStats(int hp, int atk, int def, int spd, int crit) {
         this.hp = hp;

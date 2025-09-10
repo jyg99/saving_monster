@@ -7,28 +7,14 @@ import java.util.List;
 
 
 public interface PetService {
-    /**
-     * 새로운 펫 생성
-     */
-    PetResponseDTO createPet(PetCreateRequestsDTO requestDto);
+    PetResponseDTO createPet(Long userId, PetCreateRequestsDTO requestDto);
 
-    /**
-     * ID로 펫 정보 조회
-     */
-    PetResponseDTO findPetById(Long petId);
-
-    /**
-     * 특정 사용자의 모든 펫 목록 조회
-     */
     List<PetResponseDTO> findPetsByUserId(Long userId);
 
-    /**
-     * 펫 정보 수정
-     */
-    PetResponseDTO updatePet(Long petId, PetUpdateRequestsDTO requestDto);
+    PetResponseDTO findPetByUserIdAndPetId(Long userId, Long petId);
 
-    /**
-     * 펫 삭제
-     */
-    void deletePet(Long petId);
+    PetResponseDTO updatePet(Long userId, Long petId, PetUpdateRequestsDTO requestDto);
+
+    void deletePet(Long userId, Long petId);
+
 }

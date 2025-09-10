@@ -1,21 +1,23 @@
 package com.ssafy.jeolyakmon.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+
 import java.time.Instant;
 
 import lombok.*;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 @Getter
 @Setter
 @Entity
+@EntityListeners(AuditingEntityListener.class)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "pets")
 public class Pet {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Long id;
 
@@ -34,6 +36,7 @@ public class Pet {
     @Column(name = "auras_visual_tier", nullable = false)
     private Integer aurasVisualTier;
 
+    @CreatedDate
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -44,6 +47,21 @@ public class Pet {
         this.species = species;
         this.stage = stage;
         this.aurasVisualTier = aurasVisualTier;
+    }
+
+    /**
+     * 펫의 정보를 수정하는 비즈니스 로직.
+     * 이 메서드를 통해 엔티티의 상태 변경을 한 곳에서 관리할 수 있습니다.
+     * @param name 새로운 이름
+     * @param species 새로운 종
+     */
+    public void updatePetInfo(String name, String species) {
+        if (name != null && !name.isBlank()) {
+            this.name = name;
+        }
+        if (species != null && !species.isBlank()) {
+            this.species = species;
+        }
     }
 
 }
