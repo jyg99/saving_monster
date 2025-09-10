@@ -53,6 +53,9 @@ public class PetStatsServiceImpl implements PetStatsService {
     // 1. 메서드 시그니처에 userId 파라미터 추가
     public StatsResponseDTO getPetStats(Long userId, Long petId) {
 
+        if (!petRepository.existsByIdAndUserId(petId, userId)) {
+            throw new IllegalArgumentException("해당 펫을 찾을 수 없거나 소유권이 없습니다.");
+        }
         PetStat petStats = petStatsRepository.findByPets_Id(petId)
                 .orElseThrow(() -> new IllegalArgumentException("해당 펫의 스탯 정보를 찾을 수 없습니다. petId=" + petId));
 
@@ -72,8 +75,9 @@ public class PetStatsServiceImpl implements PetStatsService {
     @Transactional
     // 1. 메서드 시그니처에 userId 파라미터 추가
     public StatsResponseDTO updatePetStats(Long userId, Long petId, StatsUpdateRequestDTO requestDto) {
-        // TODO: 여기에도 마찬가지로 userId를 이용한 펫 소유주 검증 로직을 추가하는 것을 권장합니다.
-
+        if (!petRepository.existsByIdAndUserId(petId, userId)) {
+            throw new IllegalArgumentException("해당 펫을 찾을 수 없거나 소유권이 없습니다.");
+        }
         PetStat petStats = petStatsRepository.findByPets_Id(petId)
                 .orElseThrow(() -> new IllegalArgumentException("해당 펫의 스탯 정보를 찾을 수 없습니다. petId=" + petId));
 

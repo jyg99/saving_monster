@@ -79,7 +79,7 @@ public class PetServiceImpl implements PetService {
                 .orElseThrow(() -> new ResourceNotFoundException("Pet not found with id " + petId + " for user " + userId));
 
         // 2. 펫 정보 업데이트 (변경 감지 - Dirty Checking 활용)
-        pet.updatePetInfo(requestDto.getName(), requestDto.getSpecies());
+        pet.updatePetInfo(requestDto.getName(), requestDto.getSpecies(),requestDto.getStage(),requestDto.getAurasVisualTier());
         // petRepository.save(pet)을 명시적으로 호출할 필요 없음 (트랜잭션 종료 시 자동 반영)
 
         return PetResponseDTO.from(pet);

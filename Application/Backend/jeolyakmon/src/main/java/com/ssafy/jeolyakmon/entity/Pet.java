@@ -54,14 +54,23 @@ public class Pet {
      * 이 메서드를 통해 엔티티의 상태 변경을 한 곳에서 관리할 수 있습니다.
      * @param name 새로운 이름
      * @param species 새로운 종
+     * @param stage 진화 단계
+     * @param aurasVisualTier 아우라 티어
      */
-    public void updatePetInfo(String name, String species) {
+    public void updatePetInfo(String name, String species, Integer stage, Integer aurasVisualTier) {
         if (name != null && !name.isBlank()) {
             this.name = name;
         }
         if (species != null && !species.isBlank()) {
             this.species = species;
         }
+        if(stage != null){
+            this.stage = stage;
+        }
+        if(aurasVisualTier != null){
+            this.aurasVisualTier = aurasVisualTier;
+        }
+
     }
 
 }

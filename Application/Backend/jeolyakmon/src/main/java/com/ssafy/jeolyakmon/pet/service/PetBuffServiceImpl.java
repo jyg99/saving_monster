@@ -27,8 +27,9 @@ public class PetBuffServiceImpl implements PetBuffService {
         Pet pet = petRepository.findById(petId) // petId로 Pet 조회
                 .orElseThrow(() -> new IllegalArgumentException("해당 펫을 찾을 수 없습니다."));
 
-        // pet.getUserId() 와 userId 비교를 통한 소유권 검증 로직 추가 가능
-
+        if (buffRepository.existsById(petId)) {
+            throw new IllegalStateException("이미 해당 펫의 버프 정보가 존재합니다.");
+        }
         if (buffRepository.existsById(petId)) {
             throw new IllegalStateException("이미 해당 펫의 버프 정보가 존재합니다.");
         }
@@ -49,7 +50,9 @@ public class PetBuffServiceImpl implements PetBuffService {
 
     @Override
     public BuffResponseDTO getPetBuff(Long userId, Long petId) {
-        // 소유권 검증 로직 추가 권장
+        if (!petRepository.existsByIdAndUserId(petId, userId)) {
+            throw new IllegalArgumentException("해당 펫을 찾을 수 없거나 소유권이 없습니다.");
+        }
         Buff buff = buffRepository.findById(petId)
                 .orElseThrow(() -> new IllegalArgumentException("해당 펫의 버프 정보를 찾을 수 없습니다."));
         return BuffResponseDTO.from(buff);
@@ -58,7 +61,10 @@ public class PetBuffServiceImpl implements PetBuffService {
     @Override
     @Transactional
     public BuffResponseDTO updatePetBuff(Long userId, Long petId, BuffUpdateRequestDTO requestDto) {
-        // 소유권 검증 로직 추가 권장
+        // 1. 펫의 존재 및 소유권 확인
+        if (!petRepository.existsByIdAndUserId(petId, userId)) {
+            throw new IllegalArgumentException("해당 펫을 찾을 수 없거나 소유권이 없습니다.");
+        }
         Buff buff = buffRepository.findById(petId)
                 .orElseThrow(() -> new IllegalArgumentException("해당 펫의 버프 정보를 찾을 수 없습니다."));
 

@@ -10,5 +10,5 @@ public class StatsCreateRequestDTO {
     private int atk;
     private int def;
     private int spd;
-    private double crit;
+    private int crit;
 }

@@ -29,4 +29,7 @@ public interface PetRepository extends JpaRepository<Pet, Long> {
 
     // 특정 사용자가 소유한 특정 펫 하나를 조회 (소유권 검증에 사용)
     Optional<Pet> findByIdAndUserId(Long id, Long userId);
+
+    // ID와 UserId로 존재 여부를 확인하는 메서드
+    boolean existsByIdAndUserId(Long id, Long userId);
 }
