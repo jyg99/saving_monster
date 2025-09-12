@@ -1,5 +1,4 @@
-package com.ssafy.jeolyakmon.bankaccount.repository;
-
+package com.ssafy.jeolyakmon.common.repository;
 
 import com.ssafy.jeolyakmon.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;

@@ -1,21 +1,22 @@
 package com.ssafy.jeolyakmon.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+
 import java.time.Instant;
-import lombok.Getter;
-import lombok.Setter;
+
+import lombok.*;
 
 @Getter
 @Setter
 @Entity
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "gifticon_providers")
 public class GifticonProvider {
 
     @Id
-    @Column(name = "id", nullable = false)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(name = "name", nullable = false, length = 100)
@@ -24,4 +25,7 @@ public class GifticonProvider {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    public GifticonProvider(String name) {
+        this.name = name;
+    }
 }

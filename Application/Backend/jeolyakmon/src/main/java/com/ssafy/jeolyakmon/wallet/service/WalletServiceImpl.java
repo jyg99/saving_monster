@@ -1,8 +1,8 @@
 package com.ssafy.jeolyakmon.wallet.service;
 
+import com.ssafy.jeolyakmon.common.repository.UserRepository;
 import com.ssafy.jeolyakmon.entity.User; // User 엔티티 import
 import com.ssafy.jeolyakmon.entity.Wallet;
-import com.ssafy.jeolyakmon.pet.repository.UserRepository;
 import com.ssafy.jeolyakmon.wallet.dto.*;
 import com.ssafy.jeolyakmon.wallet.repository.WalletRepository;
 import jakarta.persistence.EntityManager;

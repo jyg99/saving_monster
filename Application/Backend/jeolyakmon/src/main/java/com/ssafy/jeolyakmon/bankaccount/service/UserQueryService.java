@@ -1,11 +1,10 @@
 package com.ssafy.jeolyakmon.bankaccount.service;
 
-import com.ssafy.jeolyakmon.bankaccount.repository.UserRepository;
+import com.ssafy.jeolyakmon.common.repository.UserRepository;
 import com.ssafy.jeolyakmon.entity.User;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import java.util.*;
 
 @Service
 @RequiredArgsConstructor
