@@ -1,9 +1,7 @@
 package com.ssafy.jeolyakmon.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+
 import java.time.Instant;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,6 +13,7 @@ import lombok.Setter;
 public class User {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Long id;
 
@@ -36,4 +35,6 @@ public class User {
     @Column(name = "total_saving")
     private Long totalSaving;
 
+    @Column(name = "public_id")
+    private String publicId;
 }
