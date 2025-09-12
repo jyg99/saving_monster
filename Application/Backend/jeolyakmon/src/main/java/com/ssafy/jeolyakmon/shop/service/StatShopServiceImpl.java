@@ -1,8 +1,8 @@
 package com.ssafy.jeolyakmon.shop.service;
 
+import com.ssafy.jeolyakmon.common.repository.UserRepository;
 import com.ssafy.jeolyakmon.entity.User;
 import com.ssafy.jeolyakmon.pet.dto.StatsUpdateRequestDTO;
-import com.ssafy.jeolyakmon.pet.repository.UserRepository;
 import com.ssafy.jeolyakmon.pet.service.PetStatsService;
 import com.ssafy.jeolyakmon.shop.dto.StatPurchaseRequestDTO;
 import com.ssafy.jeolyakmon.shop.dto.StatPurchaseResponseDTO;
@@ -15,8 +15,6 @@ import com.ssafy.jeolyakmon.wallet.repository.WalletRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Instant;
 
 @Service
 @RequiredArgsConstructor // final 필드에 대한 생성자 자동 생성

@@ -1,24 +1,22 @@
 package com.ssafy.jeolyakmon.entity;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import java.time.Instant;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 @Getter
 @Setter
 @Entity
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 @Table(name = "gifticon_products")
 public class GifticonProduct {
 
     @Id
-    @Column(name = "id", nullable = false)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "sku", nullable = false, length = 64)
+    @Column(name = "sku", nullable = false, length = 64) //기프티콘 바코드
     private String sku;
 
     @Column(name = "name", nullable = false, length = 100)
@@ -33,16 +31,15 @@ public class GifticonProduct {
     @Column(name = "image_url")
     private String imageUrl;
 
-    @Column(name = "stock_policy", nullable = false, length = 16)
-    private String stockPolicy;
-
     @Column(name = "active", nullable = false)
-    private Byte active;
+    private Boolean active;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
-    @Column(name = "provider_id")
-    private Long providerId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "provider_id")
+    private GifticonProvider provider;
+
 
 }

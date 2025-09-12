@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 // 1. 공통 경로를 /api/pets/{userId}/stats 로 변경
 @RequestMapping("/api/pets/{userId}/stats")
-public class PetSubController {
+public class PetStatController {
 
     private final PetStatsService petStatsService;
 

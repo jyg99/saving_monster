@@ -1,6 +1,7 @@
 package com.ssafy.jeolyakmon.pet.service;
 
 
+import com.ssafy.jeolyakmon.common.repository.UserRepository;
 import com.ssafy.jeolyakmon.entity.Pet;
 import com.ssafy.jeolyakmon.entity.User;
 import com.ssafy.jeolyakmon.pet.dto.PetCreateRequestsDTO;
@@ -8,8 +9,6 @@ import com.ssafy.jeolyakmon.pet.dto.PetResponseDTO;
 import com.ssafy.jeolyakmon.pet.dto.PetUpdateRequestsDTO;
 import com.ssafy.jeolyakmon.pet.exception.ResourceNotFoundException;
 import com.ssafy.jeolyakmon.pet.repository.PetRepository;
-import com.ssafy.jeolyakmon.pet.repository.UserRepository;
-import lombok.Builder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
