@@ -17,12 +17,24 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor // final 필드에 대한 생성자 자동 주입
 @Transactional(readOnly = true) // 기본적으로 읽기 전용 트랜잭션 설정
 
 public class PetServiceImpl implements PetService {
-    private final PetRepository petRepository;
+
     private final UserRepository userRepository; // User 엔티티를 조회하기 위해 필요
+    private final PetRepository petRepository;
+    private final PetStatsService petStatsService; // PetStatsService 의존성 주입
+    private final PetBuffService petBuffService;   // PetBuffService 의존성 주입
+
+    // 생성자를 통해 의존성 주입
+    public PetServiceImpl(UserRepository userRepository, PetRepository petRepository,
+                          PetStatsService petStatsService,
+                          PetBuffService petBuffService) {
+        this.userRepository = userRepository;
+        this.petRepository = petRepository;
+        this.petStatsService = petStatsService;
+        this.petBuffService = petBuffService;
+    }
 
     @Override
     @Transactional
@@ -42,10 +54,13 @@ public class PetServiceImpl implements PetService {
 
         // 3. 펫 저장
         Pet savedPet = petRepository.save(pet);
-
+        petStatsService.createPetStats(userId, savedPet.getId());
+        petBuffService.createPetBuff(userId, savedPet.getId());
         // 4. 저장된 엔티티를 DTO로 변환하여 반환
         return PetResponseDTO.from(savedPet);
     }
+
+
 
     @Override
     @Transactional(readOnly = true) // 데이터 변경이 없는 조회 연산이므로 readOnly=true 설정
