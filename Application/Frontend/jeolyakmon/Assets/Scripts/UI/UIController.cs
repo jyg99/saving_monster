@@ -1,9 +1,10 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class UIController : MonoBehaviour
 {
-    public static UIController instance {get; private set;}
+    public static UIController instance { get; private set; }
 
     private void Awake()
     {
@@ -24,7 +25,7 @@ public class UIController : MonoBehaviour
     private GameObject shopPanel;
     [SerializeField]
     private GameObject myPagePanel;
-    
+
     public void OnReportBtnClicked()
     {
         reportPanel.SetActive(true);
@@ -34,7 +35,7 @@ public class UIController : MonoBehaviour
 
     public void OnShopBtnClicked()
     {
-        shopPanel.SetActive(true);  
+        shopPanel.SetActive(true);
         reportPanel.SetActive(false);
         myPagePanel.SetActive(false);
     }
@@ -52,5 +53,9 @@ public class UIController : MonoBehaviour
         reportPanel.SetActive(false);
         shopPanel.SetActive(false);
         myPagePanel.SetActive(false);
+    }
+      public void OnBattleBtnClicked()
+    {
+        SceneManager.LoadScene("3.Battle", LoadSceneMode.Single);
     }
 }
