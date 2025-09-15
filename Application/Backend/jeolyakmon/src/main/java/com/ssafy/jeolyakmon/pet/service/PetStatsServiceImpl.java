@@ -34,10 +34,10 @@ public class PetStatsServiceImpl implements PetStatsService {
 
         PetStat newPetStat = PetStat.builder()
                 .pets(pet)
-                .hp(0)
-                .atk(0)
-                .def(0)
-                .spd(0)
+                .hp(50)
+                .atk(10)
+                .def(1)
+                .spd(10)
                 .crit(0)
                 .updatedAt(Instant.now())
                 .build();
@@ -100,4 +100,6 @@ public class PetStatsServiceImpl implements PetStatsService {
                 .updatedAt(LocalDateTime.ofInstant(petStats.getUpdatedAt(), ZoneId.systemDefault()))
                 .build();
     }
+
+
 }
