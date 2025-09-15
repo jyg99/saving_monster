@@ -17,9 +17,9 @@ public class GifticonController {
     private final GifticonService gifticonService;
 
     // 1. 각 유저의 기프티콘 인벤토리 조회
-    @GetMapping("/inventory/{userId}")
-    public ResponseEntity<List<GifticonInventoryDTO>> getUserInventory(@PathVariable Long userId) {
-        return ResponseEntity.ok(gifticonService.getUserInventory(userId));
+    @GetMapping("/inventory/{publicId}")
+    public ResponseEntity<List<GifticonInventoryDTO>> getUserInventory(@PathVariable String publicId) {
+        return ResponseEntity.ok(gifticonService.getUserInventory(publicId));
     }
 
     // 2. 유저에게 기프티콘 발급 (구매)

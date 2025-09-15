@@ -14,4 +14,5 @@ public interface GifticonInventoryRepository extends JpaRepository<GifticonInven
      * @return 해당 사용자의 GifticonInventory 목록
      */
     List<GifticonInventory> findByUser_Id(Long userId);
+    List<GifticonInventory> findbyPublicId(String publicId);
 }

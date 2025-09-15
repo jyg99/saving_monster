@@ -19,17 +19,24 @@ public interface PetRepository extends JpaRepository<Pet, Long> {
     /**
      * 특정 사용자의 모든 펫을 조회하는 커스텀 쿼리 메서드.
      * 메서드 이름 규칙에 따라 Spring Data JPA가 자동으로 쿼리를 생성합니다.
-     * "findBy" + "UserId" -> WHERE user_id = ?
      *
-     * @param userId 조회할 사용자의 ID
+     * @param publicId 조회할 사용자의 uuid
      * @return 해당 사용자의 Pet 리스트
      */
-    List<Pet> findByUserId(Long userId);
-
-
-    // 특정 사용자가 소유한 특정 펫 하나를 조회 (소유권 검증에 사용)
-    Optional<Pet> findByIdAndUserId(Long id, Long userId);
+    // Pet 엔티티의 'user' 필드를 통해 User 엔티티의 'publicId' 필드를 찾도록 수정
+    List<Pet> findByUserPublicId(String publicId);
 
     // ID와 UserId로 존재 여부를 확인하는 메서드
-    boolean existsByIdAndUserId(Long id, Long userId);
+    Optional<Pet> findByIdAndUser_PublicId(Long petId, String publicId);
+    /**
+     * Pet의 ID와 User의 publicId로 존재 여부를 확인합니다.
+     * 'Id'와 'UserPublicId'는 Pet 엔티티의 필드 또는 연관된 필드를 나타냅니다.
+     * @param petId 펫의 ID
+     * @param publicId 유저의 public ID
+     * @return 존재하면 true, 아니면 false
+     */
+    boolean existsByIdAndUserPublicId(Long petId, String publicId);
+
+
+
 }

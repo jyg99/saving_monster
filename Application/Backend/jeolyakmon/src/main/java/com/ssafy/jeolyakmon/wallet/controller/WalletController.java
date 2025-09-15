@@ -26,22 +26,22 @@ public class WalletController {
 
     /**
      * 특정 사용자의 지갑 정보 조회
-     * GET /api/wallets/{userId}
+     * GET /api/wallets/{publicId}
      */
-    @GetMapping("/{userId}")
-    public ResponseEntity<WalletResponseDTO> getWallet(@PathVariable Long userId) {
-        WalletResponseDTO responseDTO = walletService.getWallet(userId);
+    @GetMapping("/{publicId}")
+    public ResponseEntity<WalletResponseDTO> getWallet(@PathVariable String publicId) {
+        WalletResponseDTO responseDTO = walletService.getWallet(publicId);
         return ResponseEntity.ok(responseDTO);
     }
 
     /**
      * 특정 사용자의 지갑 정보 수정
-     * PUT /api/wallets/{userId}
+     * PUT /api/wallets/{publicId}
      */
-    @PutMapping("/{userId}")
-    public ResponseEntity<WalletResponseDTO> updateWallet(@PathVariable Long userId,
+    @PutMapping("/{publicId}")
+    public ResponseEntity<WalletResponseDTO> updateWallet(@PathVariable String publicId,
                                                           @RequestBody WalletUpdateRequestDTO requestDTO) {
-        WalletResponseDTO updatedWallet = walletService.updateWallet(userId, requestDTO);
+        WalletResponseDTO updatedWallet = walletService.updateWallet(publicId, requestDTO);
         return ResponseEntity.ok(updatedWallet);
     }
 
@@ -49,9 +49,9 @@ public class WalletController {
      * 특정 사용자의 지갑 정보 삭제
      * DELETE /api/wallets/{userId}
      */
-    @DeleteMapping("/{userId}")
-    public ResponseEntity<Void> deleteWallet(@PathVariable Long userId) {
-        walletService.deleteWallet(userId);
+    @DeleteMapping("/{publicId}")
+    public ResponseEntity<Void> deleteWallet(@PathVariable String publicId) {
+        walletService.deleteWallet(publicId);
         return ResponseEntity.noContent().build(); // 성공 시 204 No Content 응답
     }
 
@@ -61,11 +61,11 @@ public class WalletController {
 
     /**
      * 특정 사용자의 게임 캐시(gameCash) 조회
-     * GET /api/wallets/{userId}/game-cash
+     * GET /api/wallets/{publicId}/game-cash
      */
-    @GetMapping("/{userId}/game-cash")
-    public ResponseEntity<WalletAssetDTO> getGameCash(@PathVariable Long userId) {
-        WalletAssetDTO responseDTO = walletService.getGameCash(userId);
+    @GetMapping("/{publicId}/game-cash")
+    public ResponseEntity<WalletAssetDTO> getGameCash(@PathVariable String publicId) {
+        WalletAssetDTO responseDTO = walletService.getGameCash(publicId);
         return ResponseEntity.ok(responseDTO);
     }
 
@@ -73,10 +73,10 @@ public class WalletController {
      * 특정 사용자의 게임 캐시(gameCash) 수정
      * PUT /api/wallets/{userId}/game-cash
      */
-    @PutMapping("/{userId}/game-cash")
-    public ResponseEntity<WalletAssetDTO> updateGameCash(@PathVariable Long userId,
+    @PutMapping("/{publicId}/game-cash")
+    public ResponseEntity<WalletAssetDTO> updateGameCash(@PathVariable String publicId,
                                                          @RequestBody WalletAssetDTO requestDTO) {
-        WalletAssetDTO updatedAsset = walletService.updateGameCash(userId, requestDTO);
+        WalletAssetDTO updatedAsset = walletService.updateGameCash(publicId, requestDTO);
         return ResponseEntity.ok(updatedAsset);
     }
 
@@ -88,9 +88,9 @@ public class WalletController {
      * 특정 사용자의 크리스탈(crystal) 조회
      * GET /api/wallets/{userId}/crystal
      */
-    @GetMapping("/{userId}/crystal")
-    public ResponseEntity<WalletAssetDTO> getCrystal(@PathVariable Long userId) {
-        WalletAssetDTO responseDTO = walletService.getCrystal(userId);
+    @GetMapping("/{publicId}/crystal")
+    public ResponseEntity<WalletAssetDTO> getCrystal(@PathVariable String publicId) {
+        WalletAssetDTO responseDTO = walletService.getCrystal(publicId);
         return ResponseEntity.ok(responseDTO);
     }
 
@@ -98,20 +98,20 @@ public class WalletController {
      * 특정 사용자의 크리스탈(crystal) 수정
      * PUT /api/wallets/{userId}/crystal
      */
-    @PutMapping("/{userId}/crystal")
-    public ResponseEntity<WalletAssetDTO> updateCrystal(@PathVariable Long userId,
+    @PutMapping("/{publicId}/crystal")
+    public ResponseEntity<WalletAssetDTO> updateCrystal(@PathVariable String publicId,
                                                         @RequestBody WalletAssetDTO requestDTO) {
-        WalletAssetDTO updatedAsset = walletService.updateCrystal(userId, requestDTO);
+        WalletAssetDTO updatedAsset = walletService.updateCrystal(publicId, requestDTO);
         return ResponseEntity.ok(updatedAsset);
     }
 
     /**
      * 게임 캐시 증가
-     * POST /api/wallets/{userId}/cash/increase
+     * POST /api/wallets/{publicId}/cash/increase
      */
-    @PostMapping("/{userId}/cash/increase")
-    public ResponseEntity<WalletResponseDTO> increaseGameCash(@PathVariable Long userId, @RequestBody WalletAssetUpdateDTO requestDTO) {
-        WalletResponseDTO responseDTO = walletService.increaseGameCash(userId, requestDTO);
+    @PostMapping("/{publicId}/cash/increase")
+    public ResponseEntity<WalletResponseDTO> increaseGameCash(@PathVariable String publicId, @RequestBody WalletAssetUpdateDTO requestDTO) {
+        WalletResponseDTO responseDTO = walletService.increaseGameCash(publicId, requestDTO);
         return ResponseEntity.ok(responseDTO);
     }
 
@@ -119,20 +119,20 @@ public class WalletController {
      * 게임 캐시 감소
      * POST /api/wallets/{userId}/cash/decrease
      */
-    @PostMapping("/{userId}/cash/decrease")
-    public ResponseEntity<WalletResponseDTO> decreaseGameCash(@PathVariable Long userId, @RequestBody WalletAssetUpdateDTO requestDTO) {
-        WalletResponseDTO responseDTO = walletService.decreaseGameCash(userId, requestDTO);
+    @PostMapping("/{publicId}/cash/decrease")
+    public ResponseEntity<WalletResponseDTO> decreaseGameCash(@PathVariable String publicId, @RequestBody WalletAssetUpdateDTO requestDTO) {
+        WalletResponseDTO responseDTO = walletService.decreaseGameCash(publicId, requestDTO);
         return ResponseEntity.ok(responseDTO);
     }
 
-    @PostMapping("/{userId}/crystal/increase")
-    public ResponseEntity<WalletResponseDTO> increaseCrystal(@PathVariable Long userId, @RequestBody WalletAssetUpdateDTO requestDTO) {
-        WalletResponseDTO responseDTO = walletService.increaseCrystal(userId,requestDTO);
+    @PostMapping("/{publicId}/crystal/increase")
+    public ResponseEntity<WalletResponseDTO> increaseCrystal(@PathVariable String publicId, @RequestBody WalletAssetUpdateDTO requestDTO) {
+        WalletResponseDTO responseDTO = walletService.increaseCrystal(publicId,requestDTO);
         return ResponseEntity.ok(responseDTO);
     }
-    @PostMapping("/{userId}/crystal/decrease")
-    public ResponseEntity<WalletResponseDTO> decreaseCrystal(@PathVariable Long userId, @RequestBody WalletAssetUpdateDTO requestDTO) {
-        WalletResponseDTO responseDTO = walletService.decreaseCrystal(userId,requestDTO);
+    @PostMapping("/{publicId}/crystal/decrease")
+    public ResponseEntity<WalletResponseDTO> decreaseCrystal(@PathVariable String publicId, @RequestBody WalletAssetUpdateDTO requestDTO) {
+        WalletResponseDTO responseDTO = walletService.decreaseCrystal(publicId,requestDTO);
         return ResponseEntity.ok(responseDTO);
     }
 }
