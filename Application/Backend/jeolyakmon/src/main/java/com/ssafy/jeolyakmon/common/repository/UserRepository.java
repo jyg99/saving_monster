@@ -17,5 +17,5 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("select u.id from User u where u.publicId = :publicId")
     Optional<Long> findIdByPublicId(@Param("publicId") String publicId);
 
-
+    boolean existsByPublicId(String publicId);
 }

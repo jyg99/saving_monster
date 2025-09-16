@@ -6,7 +6,7 @@ import lombok.Setter;
 @Setter
 public class GifticonPurchaseRequestDTO {
 
-    private Long userId;
+    private String publicId;
     private Long productId;
     private int quantity ; // 기본 구매 수량은 1로 설정
 

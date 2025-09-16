@@ -5,7 +5,7 @@ import com.ssafy.jeolyakmon.pet.dto.BuffResponseDTO;
 import com.ssafy.jeolyakmon.pet.dto.BuffUpdateRequestDTO;
 
 public interface PetBuffService {
-    BuffResponseDTO createPetBuff(Long userId, Long petId);
-    BuffResponseDTO getPetBuff(Long userId, Long petId);
-    BuffResponseDTO updatePetBuff(Long userId, Long petId, BuffUpdateRequestDTO requestDto);
+    BuffResponseDTO createPetBuff(String publicId, Long petId);
+    BuffResponseDTO getPetBuff(String publicId, Long petId);
+    BuffResponseDTO updatePetBuff(String publicId, Long petId, BuffUpdateRequestDTO requestDto);
 }

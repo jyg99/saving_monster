@@ -7,14 +7,14 @@ import java.util.List;
 
 
 public interface PetService {
-    PetResponseDTO createPet(Long userId, PetCreateRequestsDTO requestDto);
+    PetResponseDTO createPet(String publicId, PetCreateRequestsDTO requestDto);
 
-    List<PetResponseDTO> findPetsByUserId(Long userId);
+    List<PetResponseDTO> findPetsByPublicId(String publicId);
 
-    PetResponseDTO findPetByUserIdAndPetId(Long userId, Long petId);
+    PetResponseDTO findPetByPublicIdAndPetId(String publicId, Long petId);
 
-    PetResponseDTO updatePet(Long userId, Long petId, PetUpdateRequestsDTO requestDto);
+    PetResponseDTO updatePet(String publicId, Long petId, PetUpdateRequestsDTO requestDto);
 
-    void deletePet(Long userId, Long petId);
+    void deletePet(String publicId, Long petId);
 
 }
