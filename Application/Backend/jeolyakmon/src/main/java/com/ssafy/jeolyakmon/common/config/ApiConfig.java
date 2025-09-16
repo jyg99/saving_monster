@@ -1,5 +1,4 @@
-package com.ssafy.jeolyakmon.bankaccount.config;
-
+package com.ssafy.jeolyakmon.common.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -26,7 +25,5 @@ public class ApiConfig {
 
         return objectMapper;
     }
-
-
 
 }

@@ -9,6 +9,7 @@ import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
 
+
     Optional<User> findByPublicId(String publicId);
 
     @Query("select u.userKey from User u where u.publicId = :publicId")
