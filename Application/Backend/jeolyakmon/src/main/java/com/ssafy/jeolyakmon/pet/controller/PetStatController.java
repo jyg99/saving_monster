@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequiredArgsConstructor
 // 1. 공통 경로를 /api/pets/{userId}/stats 로 변경
-@RequestMapping("/api/pets/{userId}/stats")
+@RequestMapping("/api/pets/{publicId}/stats")
 public class PetStatController {
 
     private final PetStatsService petStatsService;
@@ -20,44 +20,44 @@ public class PetStatController {
 
     /**
      * 펫 스탯 생성
-     * POST /api/pets/{userId}/stats/{petId}
+     * POST /api/pets/{publicId}/stats/{petId}
      */
     @PostMapping("/{petId}")
     public ResponseEntity<StatsResponseDTO> createPetStats(
-            @PathVariable Long userId,
+            @PathVariable String publicId,
             @PathVariable Long petId) { // 생성용 DTO 사용
 
-        StatsResponseDTO createdStats = petStatsService.createPetStats(userId, petId);
+        StatsResponseDTO createdStats = petStatsService.createPetStats(publicId, petId);
 
         // 생성 성공 시 201 Created 상태 코드와 함께 응답
         return ResponseEntity.status(HttpStatus.CREATED).body(createdStats);
     }
     /**
      * 펫 스탯 조회
-     * 최종 URL: GET /api/pets/{userId}/stats/{petId}
+     * 최종 URL: GET /api/pets/{publicId}/stats/{petId}
      */
     // 2. 메서드 경로에 /{petId} 추가
     @GetMapping("/{petId}")
     public ResponseEntity<StatsResponseDTO> getPetStats(
-            @PathVariable Long userId,
+            @PathVariable String publicId,
             @PathVariable Long petId) {
         // 서비스 호출 시 userId와 petId를 모두 전달
-        StatsResponseDTO stats = petStatsService.getPetStats(userId, petId);
+        StatsResponseDTO stats = petStatsService.getPetStats(publicId, petId);
         return ResponseEntity.ok(stats);
     }
 
     /**
      * 펫 스탯 수정
-     * 최종 URL: PUT /api/pets/{userId}/stats/{petId}
+     * 최종 URL: PUT /api/pets/{publicId}/stats/{petId}
      */
     // 2. 메서드 경로에 /{petId} 추가
     @PutMapping("/{petId}")
     public ResponseEntity<StatsResponseDTO> updatePetStats(
-            @PathVariable Long userId,
+            @PathVariable String publicId,
             @PathVariable Long petId,
             @RequestBody StatsUpdateRequestDTO requestDTO) {
         // 서비스 호출 시 userId와 petId를 모두 전달
-        StatsResponseDTO updatedStats = petStatsService.updatePetStats(userId, petId, requestDTO);
+        StatsResponseDTO updatedStats = petStatsService.updatePetStats(publicId, petId, requestDTO);
         return ResponseEntity.ok(updatedStats);
     }
 

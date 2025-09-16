@@ -72,7 +72,7 @@ public class StatShopServiceImpl implements StatShopService {
             default: throw new IllegalArgumentException("알 수 없는 스탯 타입입니다: " + item.getStatType());
         }
 
-        petStatsService.updatePetStats(requestDTO.getUserId(), requestDTO.getPetId(), statsUpdateRequest);
+        petStatsService.updatePetStats(requestDTO.getPublicId(), requestDTO.getPetId(), statsUpdateRequest);
 
         // 7. 결과 DTO 생성 및 반환
         return createResponseDTO(savedPurchase, requestDTO, item, wallet);

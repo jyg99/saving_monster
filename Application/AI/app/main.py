@@ -1,7 +1,7 @@
 import json, uuid, time, traceback, re
 from collections import defaultdict
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query, Body
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.websockets import WebSocketState
 
@@ -9,7 +9,7 @@ import anyio
 from openai import OpenAI
 
 from app.core.config import settings
-from app.mock import mock_user
+
 from app.prompt import build_system_prompt
 from app.user_state import calc_user_state, build_user_state_text
 from app.rag import rag_service
@@ -29,6 +29,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"], allow_methods=["*"], allow_headers=["*"], allow_credentials=False,
 )
+
+session_user_states: dict[str, dict] = {}
 
 # ---------------------------
 # Debug prompt logger
@@ -219,17 +221,19 @@ def stt_transcribe_bytes(data: bytes, filename: str | None = None) -> str:
 def health(): return {"ok": True}
 
 @app.post("/api/AI/sessions")
-def start_session(session_id: str | None = Query(None)):
+def start_session(payload: dict | None = Body(None),session_id: str | None = Query(None)):
     sid = session_id or str(uuid.uuid4())
     _ = session_histories[sid]
+    user_state = (payload or {}).get("userState")
+    if user_state:
+        session_user_states[sid] = user_state
     return {"session_id": sid}
 
 @app.delete("/api/AI/sessions/{session_id}")
 def end_session(session_id: str):
-    if session_id in session_histories:
-        session_histories.pop(session_id)
-        return {"ended": True, "session_id": session_id}
-    return {"ended": False, "reason": "not found", "session_id": session_id}
+  hist_removed = session_histories.pop(session_id, None) is not None
+  state_removed = session_user_states.pop(session_id, None) is not None
+  return {"ended": hist_removed or state_removed, "session_id": session_id}
 
 # ---------------------------
 # WS endpoint (고정 연결, 여러 턴)
@@ -328,9 +332,15 @@ async def ws_voice(websocket: WebSocket):
             except Exception as e:
                 print(f"[RAG/WARN {turn_id}] {e}")
 
-            state_obj = calc_user_state(mock_user)
+            state_payload = session_user_states.get(session_id) or {}
+            ws_user_state = start.get("userState")
+            if ws_user_state:
+              session_user_states[session_id] = ws_user_state
+              state_payload = ws_user_state
+
+            state_obj = calc_user_state(state_payload)
             user_state_text = build_user_state_text(
-                mock_user,
+                state_obj,
                 state_obj["today"],
                 state_obj["monthly_budget"],
                 state_obj["monthly_spend"],
@@ -339,7 +349,8 @@ async def ws_voice(websocket: WebSocket):
                 state_obj["y_cash"],
                 state_obj["daily_spend"],
             )
-            system_prompt = build_system_prompt(user_state_text, rag_ctx, state_obj["stage"])
+            system_prompt = build_system_prompt(user_state_text, rag_ctx,
+                                                state_obj["stage"])
             tm.lap("RAG + prompt")
 
             # 5) LLM→세그먼트→TTS→WS 송출

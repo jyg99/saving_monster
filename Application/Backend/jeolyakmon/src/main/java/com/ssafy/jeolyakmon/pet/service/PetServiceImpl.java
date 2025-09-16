@@ -38,24 +38,24 @@ public class PetServiceImpl implements PetService {
 
     @Override
     @Transactional
-    public PetResponseDTO createPet(Long userId, PetCreateRequestsDTO requestDto) {
+    public PetResponseDTO createPet(String publicId, PetCreateRequestsDTO requestDto) {
         // 1. 사용자 존재 여부 확인
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
+        User user = userRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with uuid: " + publicId));
 
         // 2. DTO를 Pet 엔티티로 변환
         Pet pet = Pet.builder()
                 .name(requestDto.getName())
                 .species(requestDto.getSpecies())
-                .userId(userId) // 관계 설정
+                .userId(user.getId()) // 관계 설정
                 .aurasVisualTier(0)
                 .stage(0)
                 .build();
 
         // 3. 펫 저장
         Pet savedPet = petRepository.save(pet);
-        petStatsService.createPetStats(userId, savedPet.getId());
-        petBuffService.createPetBuff(userId, savedPet.getId());
+        petStatsService.createPetStats(publicId, savedPet.getId());
+        petBuffService.createPetBuff(publicId, savedPet.getId());
         // 4. 저장된 엔티티를 DTO로 변환하여 반환
         return PetResponseDTO.from(savedPet);
     }
@@ -64,33 +64,33 @@ public class PetServiceImpl implements PetService {
 
     @Override
     @Transactional(readOnly = true) // 데이터 변경이 없는 조회 연산이므로 readOnly=true 설정
-    public List<PetResponseDTO> findPetsByUserId(Long userId) {
+    public List<PetResponseDTO> findPetsByPublicId(String publicId) {
         // 사용자 존재 여부를 먼저 확인하는 것이 더 안전합니다.
-        if (!userRepository.existsById(userId)) {
-            throw new ResourceNotFoundException("User not found with id: " + userId);
+        if (!userRepository.existsByPublicId(publicId)) {
+            throw new ResourceNotFoundException("User not found with id: " + publicId);
         }
 
-        return petRepository.findByUserId(userId).stream()
+        return petRepository.findByUserPublicId(publicId).stream()
                 .map(PetResponseDTO::from)
                 .collect(Collectors.toList());
     }
 
     @Override
     @Transactional(readOnly = true)
-    public PetResponseDTO findPetByUserIdAndPetId(Long userId, Long petId) {
-        // petId와 userId로 펫을 조회하여 소유권을 동시에 검증
-        Pet pet = petRepository.findByIdAndUserId(petId, userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Pet not found with id " + petId + " for user " + userId));
+    public PetResponseDTO findPetByPublicIdAndPetId(String publicId, Long petId) {
+        // petId와 PublicId로 펫을 조회하여 소유권을 동시에 검증
+        Pet pet = petRepository.findByPetIdAndUserPublicId(petId, publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Pet not found with id " + petId + " for user " + publicId));
 
         return PetResponseDTO.from(pet);
     }
 
     @Override
     @Transactional
-    public PetResponseDTO updatePet(Long userId, Long petId, PetUpdateRequestsDTO requestDto) {
+    public PetResponseDTO updatePet(String publicId, Long petId, PetUpdateRequestsDTO requestDto) {
         // 1. 펫 조회 및 소유권 검증
-        Pet pet = petRepository.findByIdAndUserId(petId, userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Pet not found with id " + petId + " for user " + userId));
+        Pet pet = petRepository.findByPetIdAndUserPublicId(petId, publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Pet not found with id " + petId + " for user " + publicId));
 
         // 2. 펫 정보 업데이트 (변경 감지 - Dirty Checking 활용)
         pet.updatePetInfo(requestDto.getName(), requestDto.getSpecies(),requestDto.getStage(),requestDto.getAurasVisualTier());
@@ -101,10 +101,10 @@ public class PetServiceImpl implements PetService {
 
     @Override
     @Transactional
-    public void deletePet(Long userId, Long petId) {
+    public void deletePet(String publicId, Long petId) {
         // 1. 펫 조회 및 소유권 검증
-        Pet pet = petRepository.findByIdAndUserId(petId, userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Pet not found with id " + petId + " for user " + userId));
+        Pet pet = petRepository.findByPetIdAndUserPublicId(petId, publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Pet not found with id " + petId + " for user " + publicId));
 
         // 2. 펫 삭제
         petRepository.delete(pet);

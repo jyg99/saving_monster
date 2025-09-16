@@ -33,9 +33,9 @@ public class GifticonServiceImpl implements GifticonService {
      */
     @Override
     @Transactional(readOnly = true)
-    public List<GifticonInventoryDTO> getUserInventory(Long userId) {
+    public List<GifticonInventoryDTO> getUserInventory(String publicId) {
         // 1. 특정 사용자의 모든 인벤토리 항목을 조회합니다.
-        List<GifticonInventory> inventoryList = inventoryRepository.findByUser_Id(userId);
+        List<GifticonInventory> inventoryList = inventoryRepository.findByUser_PublicId(publicId);
 
         // 2. 각 인벤토리 항목을 DTO로 변환합니다.
         return inventoryList.stream()
@@ -57,8 +57,8 @@ public class GifticonServiceImpl implements GifticonService {
     @Transactional
     public List<GifticonInventoryDTO> purchaseGifticon(GifticonPurchaseRequestDTO requestDTO) throws InsufficientFundsException {
         // 1. 사전 검증을 위한 엔티티 조회
-        User user = userRepository.findById(requestDTO.getUserId())
-                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사용자입니다. ID: " + requestDTO.getUserId()));
+        User user = userRepository.findByPublicId(requestDTO.getPublicId())
+                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사용자입니다. UUID: " + requestDTO.getPublicId()));
         Wallet wallet = walletRepository.findById(user.getId())
                 .orElseThrow(() -> new EntityNotFoundException("사용자의 지갑 정보를 찾을 수 없습니다."));
         GifticonProduct product = productRepository.findById(requestDTO.getProductId())

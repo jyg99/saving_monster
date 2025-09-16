@@ -4,21 +4,21 @@ import com.ssafy.jeolyakmon.wallet.dto.*;
 
 public interface WalletService {
     WalletResponseDTO createWallet(WalletCreateRequestDTO requestDTO);
-    WalletResponseDTO getWallet(Long userId);
-    WalletResponseDTO updateWallet(Long userId, WalletUpdateRequestDTO requestDTO);
-    void deleteWallet(Long userId);
+    WalletResponseDTO getWallet(String publicId);
+    WalletResponseDTO updateWallet(String publicId, WalletUpdateRequestDTO requestDTO);
+    void deleteWallet(String publicId);
 
 
     // GameCash 조회 및 수정
-    WalletAssetDTO getGameCash(Long userId);
-    WalletAssetDTO updateGameCash(Long userId, WalletAssetDTO requestDTO);
+    WalletAssetDTO getGameCash(String publicId);
+    WalletAssetDTO updateGameCash(String publicId, WalletAssetDTO requestDTO);
 
     // Crystal 조회 및 수정
-    WalletAssetDTO getCrystal(Long userId);
-    WalletAssetDTO updateCrystal(Long userId, WalletAssetDTO requestDTO);
+    WalletAssetDTO getCrystal(String publicId);
+    WalletAssetDTO updateCrystal(String publicId, WalletAssetDTO requestDTO);
 
-    WalletResponseDTO increaseGameCash(Long userId, WalletAssetUpdateDTO requestDTO);
-    WalletResponseDTO decreaseGameCash(Long userId, WalletAssetUpdateDTO requestDTO);
-    WalletResponseDTO increaseCrystal(Long userId, WalletAssetUpdateDTO requestDTO);
-    WalletResponseDTO decreaseCrystal(Long userId, WalletAssetUpdateDTO requestDTO);
+    WalletResponseDTO increaseGameCash(String publicId, WalletAssetUpdateDTO requestDTO);
+    WalletResponseDTO decreaseGameCash(String publicId, WalletAssetUpdateDTO requestDTO);
+    WalletResponseDTO increaseCrystal(String publicId, WalletAssetUpdateDTO requestDTO);
+    WalletResponseDTO decreaseCrystal(String publicId, WalletAssetUpdateDTO requestDTO);
 }

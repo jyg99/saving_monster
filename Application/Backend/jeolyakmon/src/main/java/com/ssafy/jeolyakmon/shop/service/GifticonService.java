@@ -13,10 +13,10 @@ public interface GifticonService {
 
     /**
      * 특정 사용자의 기프티콘 인벤토리 목록을 조회합니다.
-     * @param userId 조회할 사용자의 ID
+     * @param publicId 조회할 사용자의 ID
      * @return 해당 사용자가 보유한 기프티콘 목록 (DTO 리스트)
      */
-    List<GifticonInventoryDTO> getUserInventory(Long userId);
+    List<GifticonInventoryDTO> getUserInventory(String publicId);
 
     /**
      * 사용자가 기프티콘을 구매합니다.
