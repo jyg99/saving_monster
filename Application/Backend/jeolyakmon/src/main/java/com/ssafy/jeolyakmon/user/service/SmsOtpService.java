@@ -8,8 +8,6 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
 import com.ssafy.jeolyakmon.user.util.PhoneNormalizer;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.RedisCallback;
@@ -25,33 +23,37 @@ public class SmsOtpService {
     private final OtpNotifier notifier;
     private final PasswordEncoder encoder;
 
+    private final SmsGateService smsGateService;
+
     public SmsOtpService(StringRedisTemplate redis,
                          OtpNotifier notifier,
-                         PasswordEncoder encoder) {
+                         PasswordEncoder encoder,
+                         SmsGateService smsGateService) {
         this.redis = redis;
         this.notifier = notifier;
         this.encoder = encoder;
+        this.smsGateService = smsGateService;
     }
 
-    @Value("${app.otp.length:6}")
+    @Value("${spring.app.otp.length:6}")
     private int otpLen;
 
-    @Value("${app.otp.ttl-seconds:300}")
+    @Value("${spring.app.otp.ttl-seconds:300}")
     private long ttlSec;
 
-    @Value("${app.otp.resend-cooldown-seconds:60}")
+    @Value("${spring.app.otp.resend-cooldown-seconds:60}")
     private long cooldownSec;
 
-    @Value("${app.otp.max-attempts:5}")
+    @Value("${spring.app.otp.max-attempts:5}")
     private int maxAttempts;
 
-    @Value("${app.otp.daily-limit:20}")
+    @Value("${spring.app.otp.daily-limit:20}")
     private int dailyLimit;
 
-    @Value("${app.otp.prefix:sms:otp:}")
+    @Value("${spring.app.otp.prefix:sms:otp:}")
     private String keyPrefix;
 
-    @Value("${app.otp.metric-prefix:sms:cnt:}")
+    @Value("${spring.app.otp.metric-prefix:sms:cnt:}")
     private String metricPrefix;
 
     private String otpKey(String phone) {
@@ -68,6 +70,8 @@ public class SmsOtpService {
     @Transactional
     public void issue(String rawPhone, String purpose) {
         String phone = PhoneNormalizer.normalizeBasic(rawPhone);
+
+
 
         // 1) 일일 한도
         ensureDailyLimit(phone);
@@ -104,6 +108,7 @@ public class SmsOtpService {
         String phone = PhoneNormalizer.normalizeBasic(rawPhone);
         String key = otpKey(phone);
 
+        smsGateService.markSignupOk(phone);
         Map<Object,Object> map = redis.opsForHash().entries(key);
         if (map == null || map.isEmpty() || !map.containsKey("hash")) {
             throw new IllegalArgumentException("인증정보가 없거나 만료되었습니다.");

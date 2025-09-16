@@ -25,8 +25,8 @@ public class User {
     @Column(name = "name", nullable = false, length = 100)
     private String name;
 
-    @Column(name = "phone_enc", nullable = false, length = 512)
-    private String phoneEnc;
+    @Column(name = "phone_enc", nullable = false, columnDefinition = "VARBINARY(512)")
+    private byte[] phoneEnc;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
@@ -48,7 +48,7 @@ public class User {
 
         if (publicId == null) {
             // 26자 Crockford Base32 ULID 생성
-            publicId = UlidCreator.getUlid().toString();
+            publicId = UlidCreator.getMonotonicUlid().toString();
         }
 
     }

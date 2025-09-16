@@ -20,13 +20,13 @@ public class CustomSecurityConfig {
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         return http
-                .csrf(csrf -> csrf
+                .csrf(csrf -> csrf.disable()
                         // SMS OTP는 JSON POST이므로 CSRF 예외 처리(또는 전체 disable)
-                        .ignoringRequestMatchers("/api/auth/sms/**", "/api/auth/sms/dev/**")
+//                        .ignoringRequestMatchers("/api/**","/api/auth/sms/**", "/api/auth/sms/dev/**")
                 )
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/sms/**", "/api/auth/sms/dev/**").permitAll()    // 요청/검증/DEV 헬퍼
+                        .requestMatchers("/api/**","/api/auth/sms/**", "/api/auth/sms/dev/**").permitAll()    // 요청/검증/DEV 헬퍼
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form.disable())
