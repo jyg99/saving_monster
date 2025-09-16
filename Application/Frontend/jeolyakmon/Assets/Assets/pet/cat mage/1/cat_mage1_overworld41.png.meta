@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 57bb6f288e1cff040a8688907c661f38
+guid: 299aec0337a4de44eb7adaebbaae3f82
 TextureImporter:
   internalIDToNameTable:
   - first:
@@ -110,7 +110,7 @@ TextureImporter:
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 4
-    buildTarget: WebGL
+    buildTarget: iOS
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
