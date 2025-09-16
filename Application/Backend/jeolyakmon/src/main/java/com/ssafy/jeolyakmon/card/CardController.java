@@ -32,6 +32,14 @@ public class CardController {
 
         List<DaySpendDto> list = cardService.findDaySpend(requestDto.getPublic_id());
 
+        for(DaySpendDto dto : list){
+            System.out.println("Dayspend 설명");
+            System.out.println("amount : " + dto.getAmount());
+            System.out.println("cat_type : " + dto.getCatType());
+            System.out.println("cat_type : " + dto.getSpendTime());
+            System.out.println("merchant_type : " + dto.getMerchantName());
+        }
+
         return ResponseEntity.ok(list);
     }
 }
