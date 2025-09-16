@@ -76,6 +76,8 @@ public class AutoBattleSystem : MonoBehaviour
             
             // 최종 결과 메시지를 보여주고 결과 창 열기
             StartCoroutine(ShowFinalResult($"승리! 크리스탈 {crystalGained}개 획득!", true, crystalGained));
+            
+            
         }
         else
         {

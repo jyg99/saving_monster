@@ -6,6 +6,7 @@ public class ApiSettings : ScriptableObject
     [Header("API 서버 주소")]
     public string baseUrl;
 
+    //엔드포인트 작성 예시 
     [Header("엔드포인트")]
     public string loginEndpoint = "/auth/login";
     public string userDataEndpoint = "/users/me";
