@@ -50,7 +50,7 @@ public class PetBuffServiceImpl implements PetBuffService {
 
     @Override
     public BuffResponseDTO getPetBuff(String publicId, Long petId) {
-        if (!petRepository.existsByIdAndUserPublicId(petId,publicId)) {
+        if (!petRepository.existsByPetIdAndUserPublicId(petId,publicId)) {
             throw new IllegalArgumentException("해당 펫을 찾을 수 없거나 소유권이 없습니다.");
         }
         Buff buff = buffRepository.findById(petId)
@@ -62,7 +62,7 @@ public class PetBuffServiceImpl implements PetBuffService {
     @Transactional
     public BuffResponseDTO updatePetBuff(String publicId, Long petId, BuffUpdateRequestDTO requestDto) {
         // 1. 펫의 존재 및 소유권 확인
-        if (!petRepository.existsByIdAndUserPublicId(petId, publicId)) {
+        if (!petRepository.existsByPetIdAndUserPublicId(petId, publicId)) {
             throw new IllegalArgumentException("해당 펫을 찾을 수 없거나 소유권이 없습니다.");
         }
         Buff buff = buffRepository.findById(petId)

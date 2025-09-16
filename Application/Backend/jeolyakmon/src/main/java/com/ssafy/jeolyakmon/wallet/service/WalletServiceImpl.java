@@ -25,7 +25,7 @@ public class WalletServiceImpl implements WalletService {
         String publicId = requestDTO.getPublicId();
 
         // 1. 이미 지갑이 있는지 먼저 확인
-        if (walletRepository.existsByPublicId(publicId)) {
+        if (walletRepository.existsByUsers_PublicId(publicId)) {
             throw new IllegalStateException("이미 해당 유저의 지갑이 존재합니다. UUID: " + publicId);
         }
 
@@ -50,7 +50,7 @@ public class WalletServiceImpl implements WalletService {
     @Override
     @Transactional(readOnly = true)
     public WalletResponseDTO getWallet(String publicId) {
-        Wallet wallet = walletRepository.findByPublicId(publicId)
+        Wallet wallet = walletRepository.findByUsers_PublicId(publicId)
                 .orElseThrow(() -> new IllegalArgumentException("해당 유저의 지갑을 찾을 수 없습니다. UUID: " + publicId));
         return WalletResponseDTO.fromEntity(wallet);
     }
@@ -58,7 +58,7 @@ public class WalletServiceImpl implements WalletService {
     @Override
     @Transactional
     public WalletResponseDTO updateWallet(String publicId, WalletUpdateRequestDTO requestDTO) {
-        Wallet wallet = walletRepository.findByPublicId(publicId)
+        Wallet wallet = walletRepository.findByUsers_PublicId(publicId)
                 .orElseThrow(() -> new IllegalArgumentException("해당 유저의 지갑을 찾을 수 없습니다. UUID: " + publicId));
 
         if (requestDTO.getGameCash() != null) {
@@ -75,10 +75,10 @@ public class WalletServiceImpl implements WalletService {
     @Override
     @Transactional
     public void deleteWallet(String publicId) {
-        if (!walletRepository.existsByPublicId(publicId)) {
+        if (!walletRepository.existsByUsers_PublicId(publicId)) {
             throw new IllegalArgumentException("삭제할 지갑을 찾을 수 없습니다. UUID: " + publicId);
         }
-        walletRepository.deleteByPublicId(publicId);
+        walletRepository.deleteByUsers_PublicId(publicId);
     }
 
 
@@ -120,7 +120,7 @@ public class WalletServiceImpl implements WalletService {
 
     // 중복 코드를 줄이기 위한 private 헬퍼 메서드
     private Wallet findWalletById(String publicId) {
-        return walletRepository.findByPublicId(publicId)
+        return walletRepository.findByUsers_PublicId(publicId)
                 .orElseThrow(() -> new IllegalArgumentException("해당 유저의 지갑을 찾을 수 없습니다. UUID: " + publicId));
     }
 

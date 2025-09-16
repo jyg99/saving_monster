@@ -35,7 +35,7 @@ public class GifticonServiceImpl implements GifticonService {
     @Transactional(readOnly = true)
     public List<GifticonInventoryDTO> getUserInventory(String publicId) {
         // 1. 특정 사용자의 모든 인벤토리 항목을 조회합니다.
-        List<GifticonInventory> inventoryList = inventoryRepository.findbyPublicId(publicId);
+        List<GifticonInventory> inventoryList = inventoryRepository.findByUser_PublicId(publicId);
 
         // 2. 각 인벤토리 항목을 DTO로 변환합니다.
         return inventoryList.stream()

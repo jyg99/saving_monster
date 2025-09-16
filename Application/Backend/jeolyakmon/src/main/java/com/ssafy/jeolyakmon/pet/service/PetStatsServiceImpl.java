@@ -25,7 +25,7 @@ public class PetStatsServiceImpl implements PetStatsService {
     @Transactional
     public StatsResponseDTO createPetStats(String publicId, Long petId) {
         // 1. petId로 Pet 엔티티를 조회
-        Pet pet = petRepository.findByIdAndUser_PublicId(petId,publicId)
+        Pet pet = petRepository.findByPetIdAndUserPublicId(petId,publicId)
             .orElseThrow(() -> new IllegalArgumentException("해당 펫을 찾을 수 없습니다."));
 
          if (petStatsRepository.findByPets_Id(petId).isPresent()) {
@@ -53,7 +53,7 @@ public class PetStatsServiceImpl implements PetStatsService {
     // 1. 메서드 시그니처에 userId 파라미터 추가
     public StatsResponseDTO getPetStats(String publicId, Long petId) {
 
-        if (!petRepository.existsByIdAndUserPublicId(petId, publicId)) {
+        if (!petRepository.existsByPetIdAndUserPublicId(petId, publicId)) {
             throw new IllegalArgumentException("해당 펫을 찾을 수 없거나 소유권이 없습니다.");
         }
         PetStat petStats = petStatsRepository.findByPets_Id(petId)
@@ -75,7 +75,7 @@ public class PetStatsServiceImpl implements PetStatsService {
     @Transactional
     // 1. 메서드 시그니처에 userId 파라미터 추가
     public StatsResponseDTO updatePetStats(String publicId, Long petId, StatsUpdateRequestDTO requestDto) {
-        if (!petRepository.existsByIdAndUserPublicId(petId, publicId)) {
+        if (!petRepository.existsByPetIdAndUserPublicId(petId, publicId)) {
             throw new IllegalArgumentException("해당 펫을 찾을 수 없거나 소유권이 없습니다.");
         }
         PetStat petStats = petStatsRepository.findByPets_Id(petId)

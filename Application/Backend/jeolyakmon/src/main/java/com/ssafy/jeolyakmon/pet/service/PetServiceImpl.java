@@ -79,7 +79,7 @@ public class PetServiceImpl implements PetService {
     @Transactional(readOnly = true)
     public PetResponseDTO findPetByPublicIdAndPetId(String publicId, Long petId) {
         // petId와 PublicId로 펫을 조회하여 소유권을 동시에 검증
-        Pet pet = petRepository.findByIdAndUser_PublicId(petId, publicId)
+        Pet pet = petRepository.findByPetIdAndUserPublicId(petId, publicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Pet not found with id " + petId + " for user " + publicId));
 
         return PetResponseDTO.from(pet);
@@ -89,7 +89,7 @@ public class PetServiceImpl implements PetService {
     @Transactional
     public PetResponseDTO updatePet(String publicId, Long petId, PetUpdateRequestsDTO requestDto) {
         // 1. 펫 조회 및 소유권 검증
-        Pet pet = petRepository.findByIdAndUser_PublicId(petId, publicId)
+        Pet pet = petRepository.findByPetIdAndUserPublicId(petId, publicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Pet not found with id " + petId + " for user " + publicId));
 
         // 2. 펫 정보 업데이트 (변경 감지 - Dirty Checking 활용)
@@ -103,7 +103,7 @@ public class PetServiceImpl implements PetService {
     @Transactional
     public void deletePet(String publicId, Long petId) {
         // 1. 펫 조회 및 소유권 검증
-        Pet pet = petRepository.findByIdAndUser_PublicId(petId, publicId)
+        Pet pet = petRepository.findByPetIdAndUserPublicId(petId, publicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Pet not found with id " + petId + " for user " + publicId));
 
         // 2. 펫 삭제
