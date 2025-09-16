@@ -52,7 +52,7 @@ public class CardService {
 
         LocalDate target = LocalDate.now(KST).minusDays(1);
 
-        return tRawRepo.findByUserIdAndSpendDate(user.getId(), target).stream()
+        return tRawRepo.findByUserIdAndSpendDateAndTransactionType(user.getId(), target, "1").stream()
                 .map(t -> DaySpendDto.builder()
                         .amount(t.getAmount())
                         .spendTime(t.getSpendTime().toLocalTime().format(HHMMSS)) // 120530

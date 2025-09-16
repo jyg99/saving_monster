@@ -6,5 +6,5 @@ import java.util.*;
 import java.time.LocalDate;
 
 public interface TransactionsRawRepository extends JpaRepository<TransactionsRaw, Long> {
-    List<TransactionsRaw> findByUserIdAndSpendDate(Long userId, LocalDate spendDate);
+    List<TransactionsRaw> findByUserIdAndSpendDateAndTransactionType(Long userId, LocalDate spendDate, String transactionType);
 }
