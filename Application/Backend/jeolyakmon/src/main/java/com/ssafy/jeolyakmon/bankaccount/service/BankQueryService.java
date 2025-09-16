@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class UserQueryService {
+public class BankQueryService {
 
     private final UserRepository userRepository;
 

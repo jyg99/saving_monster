@@ -2,9 +2,9 @@ package com.ssafy.jeolyakmon.bankaccount.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ssafy.jeolyakmon.bankaccount.repository.BankAccountRepository;
 import com.ssafy.jeolyakmon.entity.User;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientResponseException;
@@ -22,16 +22,21 @@ public class BankService {
 
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper;
-    private final UserQueryService userQueryService;
-    private final BankAccountService bankAccountRepository;
+    private final BankQueryService userQueryService;
     private final BankAccountService bankAccountService;
+
+    @Value("${spring.datasource.bankapi}")
+    private String bankBaseUrl;
+
+    @Value("${spring.datasource.apikey}")
+    private String apiBaseKey;
 
     public boolean creatAccount(String user_id){
 
         User user = userQueryService.getById(user_id);
 
         // BankAccountService로 create 구현
-        String url = "https://finopenapi.ssafy.io/ssafy/api/v1/edu/demandDeposit/createDemandDepositAccount";
+        String url = bankBaseUrl + "demandDeposit/createDemandDepositAccount";
         SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
         Calendar c1 = Calendar.getInstance();
         String strToday = sdf.format(c1.getTime());
@@ -40,7 +45,6 @@ public class BankService {
         String time = nowSeoul.format(f) + "00";
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        String apiKey = "21d116cc1b6d451eb64e072bd09f9260";
         HashMap<String, String> header = new LinkedHashMap<>();
 
 
@@ -52,7 +56,7 @@ public class BankService {
         header.put("fintechAppNo", "001");
         header.put("apiServiceCode", "createDemandDepositAccount");
         header.put("institutionTransactionUniqueNo", String.valueOf(RandomNumber()));
-        header.put("apiKey", apiKey);
+        header.put("apiKey", apiBaseKey);
         header.put("userKey", user.getUserKey());
 
         Map<String, Object> payload = new LinkedHashMap<>();
@@ -105,14 +109,13 @@ public class BankService {
     public List<Map<String,String>> bringAccount(String userId){
 
         // 수시 입출금 계좌 api를 통해 계좌 가져오기
-
+        System.out.println("userId : " + userId);
         User user = userQueryService.getById(userId);
-        //System.out.println("userId : " + user.getId() + " userPulicId : " + user.getPublicId());
+        System.out.println("userId : " + user.getId() + " userPulicId : " + user.getPublicId());
 
-        //System.out.println("사용자 userKey : " + userKey);
+        System.out.println("사용자 userKey : " + user.getUserKey());
 
-        String HTTPURL = "https://finopenapi.ssafy.io/ssafy/api/v1/edu/demandDeposit/inquireDemandDepositAccountList";
-        String apiKey = "21d116cc1b6d451eb64e072bd09f9260";
+        String HTTPURL = bankBaseUrl + "demandDeposit/inquireDemandDepositAccountList";
         String RanNum = RandomNumber();
 
         SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
@@ -136,7 +139,7 @@ public class BankService {
         header.put("fintechAppNo", "001");
         header.put("apiServiceCode", "inquireDemandDepositAccountList");
         header.put("institutionTransactionUniqueNo", RanNum);
-        header.put("apiKey", apiKey);
+        header.put("apiKey", apiBaseKey);
         header.put("userKey", user.getUserKey());
 
         // HttpHeader의 body 생성
@@ -178,7 +181,7 @@ public class BankService {
             List<Map<String,String>> list = objectMapper.convertValue(rec, new TypeReference<List<Map<String,String>>>() {});
             System.out.println("list 크기 : " + list.size());
 
-            int check = bankAccountRepository.insertAll(user, list);
+            int check = bankAccountService.insertAll(user, list);
 
             return objectMapper.convertValue(rec, new TypeReference<List<Map<String,String>>>() {});
         } catch (RestClientResponseException e) {

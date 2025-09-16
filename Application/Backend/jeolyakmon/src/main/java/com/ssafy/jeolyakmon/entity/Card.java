@@ -1,9 +1,6 @@
 package com.ssafy.jeolyakmon.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -14,7 +11,7 @@ import lombok.Setter;
 public class Card {
 
     @Id
-    @Column(name = "id", nullable = false)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(name = "issuer", nullable = false, length = 50)
@@ -32,4 +29,6 @@ public class Card {
     @Column(name = "user_id", nullable = false)
     private Long userId;
 
+    @Column(name = "account_no", nullable = false)
+    private Long accountNo;
 }
