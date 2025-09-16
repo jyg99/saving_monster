@@ -11,8 +11,7 @@ public class BattleTestTrigger : MonoBehaviour
     public MonsterData testMonsterData;
     [Header("API Config")]
     [Tooltip("api url 연결")]
-    public ApiSettings apiSettings; 
-    
+
     private PetStatsResponseDTO playerServerStats;
     private bool isReady = false; // 플레이어 스탯을 성공적으로 받아왔는지 여부
 
@@ -31,9 +30,8 @@ public class BattleTestTrigger : MonoBehaviour
         string publicId = "4"; // 테스트용 임시 ID
         long petId = 1;
         
-        string url = $"{apiSettings.baseUrl}/api/pets/{publicId}/stats/{petId}";
-        
-        StartCoroutine(ApiHelper.GetRequest(url, (json, success) => {
+        string endpoint = $"pets/{publicId}/stats/{petId}";
+        StartCoroutine(ApiHelper.GetRequest(endpoint, (json, success) => {
             if (success)
             {
                 playerServerStats = JsonUtility.FromJson<PetStatsResponseDTO>(json);

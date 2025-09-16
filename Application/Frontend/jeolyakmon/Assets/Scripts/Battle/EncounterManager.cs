@@ -1,0 +1,38 @@
+using UnityEngine;
+
+public class EncounterManager : MonoBehaviour
+{
+    public float maxGauge = 10f;
+
+    private int lastCheckedLevel = 0;
+    private readonly float[] encounterProbabilities = new float[] { 1f, 4f, 8f, 16f, 32f, 64f, 70f, 80f, 90f, 100f };
+    
+    public GameObject encounterPrefab;
+    public GameObject playerPrefab;
+    
+    public void TryCheckEncounter(float encounterGauge)
+    {
+        int currentLevel = Mathf.FloorToInt(encounterGauge);
+
+        if (currentLevel > lastCheckedLevel && currentLevel > 0 && currentLevel <= maxGauge)
+        {
+            lastCheckedLevel = currentLevel;
+            float chance = encounterProbabilities[currentLevel - 1];
+            float roll = Random.Range(0f, 100f);
+            Debug.Log($"Encounter roll at level {currentLevel}: {roll} (need < {chance})");
+
+            if (roll < chance)
+            {
+                EnterBattleScene();
+            }
+        }
+    }
+
+    private void EnterBattleScene()
+    {
+        Debug.Log("배틀 씬 진입!");
+        // 씬 전환 (배틀 오브젝트 켜고, 기존 플레이어 비활성화)
+        
+        // SceneManager.LoadScene("BattleSceneName");
+    }
+}
