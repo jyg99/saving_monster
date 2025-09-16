@@ -1,9 +1,11 @@
+using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
-
+using System.Text;
+using UnityEngine.Networking;
 public class AutoBattleSystem : MonoBehaviour
 {
     public UnitController playerUnit;
@@ -67,6 +69,9 @@ public class AutoBattleSystem : MonoBehaviour
         isBattling = false;
         HandleBattleResult();
     }
+    
+    
+    
 
     private void HandleBattleResult()
     {
@@ -94,24 +99,61 @@ public class AutoBattleSystem : MonoBehaviour
     /// <summary>
     /// 최종 결과 메시지를 표시하고 결과 창을 처리하는 코루틴
     /// </summary>
+    ///
+    /// 
     private IEnumerator ShowFinalResult(string message, bool isVictory, int crystalAmount)
     {
         battleLogText.text = message;
         yield return new WaitForSeconds(1.5f); // 최종 메시지를 잠시 보여줌
-
+        // 임시 uuid :4
+        string publicId = "4";
         if (isVictory)
         {
-            resultWindowController.ShowVictory(crystalAmount);
+            string endpoint = $"wallets/{publicId}/crystal/increase";
+
+            // 요청 Body 예시: {"amount": crystalAmount}
+            string jsonBody = JsonUtility.ToJson(new CrystalIncreaseRequest { amount = crystalAmount });
+
+            bool apiSuccess = false;
+            yield return StartCoroutine(ApiHelper.PostRequest(endpoint, jsonBody, (response, success) =>
+            {
+                apiSuccess = success;
+                if(!success)
+                {
+                    Debug.LogError("크리스탈 증가 API 실패: " + response);
+                }
+            }));
+
+            if(apiSuccess)
+            {
+                resultWindowController.ShowVictory(crystalAmount);
+            }
+            else
+            {
+                // API 실패 시 UI 처리 (필요시)
+                Debug.LogWarning("크리스탈 증가 API 실패로 결과 창 미출력");
+            }
+            
+            
+            
         }
         else
         {
-            // 패배 로직 (배틀 포인트 차감 등)
             if (PlayerDataManager.Instance != null)
             {
                 PlayerDataManager.Instance.OnBattleLost();
             }
-            // 패배 시 전투 창만 닫고, 별도 결과 창은 띄우지 않음
             battleWindow.SetActive(false);
         }
     }
+    
+    
+
+    [Serializable]
+    private class CrystalIncreaseRequest
+    {
+        public int amount;
+    }
+    
+    
 }

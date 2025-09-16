@@ -28,10 +28,10 @@ public class BattleTestTrigger : MonoBehaviour
     public void RequestPlayerStats()
     {
         isReady = false;
-        long userId = 4; // 테스트용 임시 ID
+        string publicId = "4"; // 테스트용 임시 ID
         long petId = 1;
         
-        string url = $"{apiSettings.baseUrl}/api/pets/{userId}/stats/{petId}";
+        string url = $"{apiSettings.baseUrl}/api/pets/{publicId}/stats/{petId}";
         
         StartCoroutine(ApiHelper.GetRequest(url, (json, success) => {
             if (success)

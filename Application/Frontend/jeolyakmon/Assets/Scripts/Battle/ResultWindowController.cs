@@ -70,6 +70,11 @@ public class ResultWindowController : MonoBehaviour
     public void GoToMainScene()
     {
         // "MainScene"은 실제 메인 씬의 이름으로 변경해야 합니다.
-        SceneManager.LoadScene("MainScene");
+        SceneManager.LoadScene("2.Main");
     }
+    public void GoToMap()
+    {
+        SceneManager.LoadScene("4.Map");
+    }
+    
 }
