@@ -1,5 +1,6 @@
 package com.ssafy.jeolyakmon.pet.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ssafy.jeolyakmon.entity.Pet;
 import lombok.Builder;
 import lombok.Data;
@@ -15,6 +16,7 @@ public class PetResponseDTO {
     private String species;
     private int  stage;
     private int  aurasVisualTier;
+
     private LocalDateTime createdAt;
 
     private PetStatsDTO stats; // PetStats 정보

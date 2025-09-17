@@ -23,9 +23,9 @@ public class PetStatsServiceImpl implements PetStatsService {
     private final PetRepository petRepository;
     @Override
     @Transactional
-    public StatsResponseDTO createPetStats(Long userId, Long petId) {
+    public StatsResponseDTO createPetStats(String publicId, Long petId) {
         // 1. petId로 Pet 엔티티를 조회
-        Pet pet = petRepository.findByIdAndUserId(petId,userId)
+        Pet pet = petRepository.findByPetIdAndUserPublicId(petId,publicId)
             .orElseThrow(() -> new IllegalArgumentException("해당 펫을 찾을 수 없습니다."));
 
          if (petStatsRepository.findByPets_Id(petId).isPresent()) {
@@ -34,10 +34,10 @@ public class PetStatsServiceImpl implements PetStatsService {
 
         PetStat newPetStat = PetStat.builder()
                 .pets(pet)
-                .hp(0)
-                .atk(0)
-                .def(0)
-                .spd(0)
+                .hp(50)
+                .atk(10)
+                .def(1)
+                .spd(10)
                 .crit(0)
                 .updatedAt(Instant.now())
                 .build();
@@ -51,9 +51,9 @@ public class PetStatsServiceImpl implements PetStatsService {
 
     @Override
     // 1. 메서드 시그니처에 userId 파라미터 추가
-    public StatsResponseDTO getPetStats(Long userId, Long petId) {
+    public StatsResponseDTO getPetStats(String publicId, Long petId) {
 
-        if (!petRepository.existsByIdAndUserId(petId, userId)) {
+        if (!petRepository.existsByPetIdAndUserPublicId(petId, publicId)) {
             throw new IllegalArgumentException("해당 펫을 찾을 수 없거나 소유권이 없습니다.");
         }
         PetStat petStats = petStatsRepository.findByPets_Id(petId)
@@ -74,8 +74,8 @@ public class PetStatsServiceImpl implements PetStatsService {
     @Override
     @Transactional
     // 1. 메서드 시그니처에 userId 파라미터 추가
-    public StatsResponseDTO updatePetStats(Long userId, Long petId, StatsUpdateRequestDTO requestDto) {
-        if (!petRepository.existsByIdAndUserId(petId, userId)) {
+    public StatsResponseDTO updatePetStats(String publicId, Long petId, StatsUpdateRequestDTO requestDto) {
+        if (!petRepository.existsByPetIdAndUserPublicId(petId, publicId)) {
             throw new IllegalArgumentException("해당 펫을 찾을 수 없거나 소유권이 없습니다.");
         }
         PetStat petStats = petStatsRepository.findByPets_Id(petId)
@@ -100,4 +100,6 @@ public class PetStatsServiceImpl implements PetStatsService {
                 .updatedAt(LocalDateTime.ofInstant(petStats.getUpdatedAt(), ZoneId.systemDefault()))
                 .build();
     }
+
+
 }

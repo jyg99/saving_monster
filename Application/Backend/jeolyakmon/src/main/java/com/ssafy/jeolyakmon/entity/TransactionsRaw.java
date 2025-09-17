@@ -1,10 +1,11 @@
 package com.ssafy.jeolyakmon.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -15,28 +16,31 @@ import lombok.Setter;
 public class TransactionsRaw {
 
     @Id
-    @Column(name = "id", nullable = false)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "happened_at", nullable = false)
-    private Instant happenedAt;
+    @Column(name="spend_date", nullable=false)
+    private LocalDate spendDate;
+
+    @Column(name = "spend_time", nullable = false)
+    private LocalDateTime spendTime;
 
     @Column(name = "amount", nullable = false)
     private Long amount;
 
-    @Column(name = "merchant_name")
+    @Column(name="cat_type" , nullable=false)
+    private String catType;
+
+    @Column(name = "merchant_name", nullable = false)
     private String merchantName;
-
-    @Column(name = "raw_json", length = 4000)
-    private String rawJson;
-
-    @Column(name = "ingested_at", nullable = false)
-    private Instant ingestedAt;
 
     @Column(name = "user_id", nullable = false)
     private Long userId;
 
     @Column(name = "card_id", nullable = false)
     private Long cardId;
+
+    @Column(name="transaction_type", nullable=false)
+    private String transactionType;
 
 }

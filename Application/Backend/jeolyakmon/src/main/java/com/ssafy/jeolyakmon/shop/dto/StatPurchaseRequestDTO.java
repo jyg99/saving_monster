@@ -6,6 +6,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class StatPurchaseRequestDTO {
+    private String publicId;
     private Long userId;
     private Long petId;
     private Long statItemId;

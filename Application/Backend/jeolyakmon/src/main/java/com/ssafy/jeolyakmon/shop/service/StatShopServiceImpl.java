@@ -1,8 +1,8 @@
 package com.ssafy.jeolyakmon.shop.service;
 
+import com.ssafy.jeolyakmon.common.repository.UserRepository;
 import com.ssafy.jeolyakmon.entity.User;
 import com.ssafy.jeolyakmon.pet.dto.StatsUpdateRequestDTO;
-import com.ssafy.jeolyakmon.pet.repository.UserRepository;
 import com.ssafy.jeolyakmon.pet.service.PetStatsService;
 import com.ssafy.jeolyakmon.shop.dto.StatPurchaseRequestDTO;
 import com.ssafy.jeolyakmon.shop.dto.StatPurchaseResponseDTO;
@@ -15,8 +15,6 @@ import com.ssafy.jeolyakmon.wallet.repository.WalletRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Instant;
 
 @Service
 @RequiredArgsConstructor // final 필드에 대한 생성자 자동 생성
@@ -74,7 +72,7 @@ public class StatShopServiceImpl implements StatShopService {
             default: throw new IllegalArgumentException("알 수 없는 스탯 타입입니다: " + item.getStatType());
         }
 
-        petStatsService.updatePetStats(requestDTO.getUserId(), requestDTO.getPetId(), statsUpdateRequest);
+        petStatsService.updatePetStats(requestDTO.getPublicId(), requestDTO.getPetId(), statsUpdateRequest);
 
         // 7. 결과 DTO 생성 및 반환
         return createResponseDTO(savedPurchase, requestDTO, item, wallet);

@@ -1,26 +1,34 @@
 package com.ssafy.jeolyakmon.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
 @Entity
+@AllArgsConstructor
+@NoArgsConstructor
 @Table(name = "gifticon_inventory")
 public class GifticonInventory {
 
-    @Id
-    @Column(name = "id", nullable = false)
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "user_id", nullable = false)
-    private Long userId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
 
-    @Column(name = "gifticon_product_id", nullable = false)
-    private Long gifticonProductId;
+    // Product 대신 Instance를 직접 참조 (1:1 관계)
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "instance_id", unique = true) // 하나의 인스턴스는 한 명의 유저만 가질 수 있음
+    private GifticonInstance gifticonInstance;
 
+
+    public GifticonInventory(User user, GifticonInstance gifticonInstance) {
+        this.user = user;
+        this.gifticonInstance = gifticonInstance;
+    }
 }

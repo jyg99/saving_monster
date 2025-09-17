@@ -1,0 +1,14 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <Style src="../USS/common_components.uss"/>
+  <Style src="../USS/signup_background.uss"/>
+  <ui:Template src="Header.uxml" name="Header"/>
+  <ui:Template src="SignupForm.uxml" name="SignupForm"/>
+
+  <ui:VisualElement name="App" class="page">
+    <ui:VisualElement name="SignupBackground" class="signup-background"/>
+    <ui:Instance template="Header"/>
+    <ui:VisualElement name="Main" class="main">
+      <ui:Instance template="SignupForm"/>
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>
