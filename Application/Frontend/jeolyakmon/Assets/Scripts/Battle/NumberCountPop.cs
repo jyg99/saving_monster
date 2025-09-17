@@ -19,7 +19,7 @@ public class NumberCountPop : MonoBehaviour
 
     private void Start()
     {
-        CountUpTo(GameManager.instance.rewards);
+       // CountUpTo(GameManager.instance.rewards);
     }
 
     public void CountUpTo(int targetNumber)
