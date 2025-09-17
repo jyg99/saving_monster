@@ -23,14 +23,14 @@ public class AutoBattleSystem : MonoBehaviour
     public void StartAutoBattle(PetStatsResponseDTO playerServerStats, MonsterData monsterData)
     {
         if (isBattling) return;
-
+        battleWindow.SetActive(true);
+       
         // 로그 텍스트 초기화
         battleLogText.text = ""; 
 
         playerUnit.SetupAsPlayer(playerServerStats);
         monsterUnit.SetupAsMonster(monsterData);
 
-        resultWindowController.gameObject.SetActive(false); // 결과 창 비활성화
         
         StartCoroutine(BattleRoutine(monsterData.monsterName));
     }
@@ -103,13 +103,18 @@ public class AutoBattleSystem : MonoBehaviour
     /// 
     private IEnumerator ShowFinalResult(string message, bool isVictory, int crystalAmount)
     {
+        resultWindow.SetActive(true);
+        resultWindowController.HideDialogueGroup();
         battleLogText.text = message;
         yield return new WaitForSeconds(1.5f); // 최종 메시지를 잠시 보여줌
         // 임시 uuid :4
-        string publicId = "4";
+
         if (isVictory)
         {
-            string endpoint = $"wallets/{publicId}/crystal/increase";
+            //battleWindow.SetActive(false);
+            //resultWindowController.ShowVictory(crystalAmount); 
+            
+            string endpoint = $"wallets/{GameManager.instance.uuid}/crystal/increase";
 
             // 요청 Body 예시: {"amount": crystalAmount}
             string jsonBody = JsonUtility.ToJson(new CrystalIncreaseRequest { amount = crystalAmount });
@@ -127,6 +132,7 @@ public class AutoBattleSystem : MonoBehaviour
             if(apiSuccess)
             {
                 resultWindowController.ShowVictory(crystalAmount);
+                resultWindowController.defeatGroup.SetActive(false);
             }
             else
             {
@@ -134,11 +140,10 @@ public class AutoBattleSystem : MonoBehaviour
                 Debug.LogWarning("크리스탈 증가 API 실패로 결과 창 미출력");
             }
             
-            
-            
         }
         else
         {
+            resultWindowController.ShowDefeat();
             if (PlayerDataManager.Instance != null)
             {
                 PlayerDataManager.Instance.OnBattleLost();

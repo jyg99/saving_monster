@@ -9,7 +9,8 @@ public class EncounterManager : MonoBehaviour
     
     public GameObject encounterPrefab;
     public GameObject playerPrefab;
-    
+    public GameObject UIWindow;
+    public BattleTestTrigger battleTrigger;
     public void TryCheckEncounter(float encounterGauge)
     {
         int currentLevel = Mathf.FloorToInt(encounterGauge);
@@ -32,7 +33,11 @@ public class EncounterManager : MonoBehaviour
     {
         Debug.Log("배틀 씬 진입!");
         // 씬 전환 (배틀 오브젝트 켜고, 기존 플레이어 비활성화)
-        
+        playerPrefab.SetActive(false);
+        encounterPrefab.SetActive(true);
+        UIWindow.SetActive(false);
         // SceneManager.LoadScene("BattleSceneName");
+        //Camera.main.transform.position = new Vector3(0f, 0f, Camera.main.transform.position.z);
+        battleTrigger.TriggerBattle();
     }
 }

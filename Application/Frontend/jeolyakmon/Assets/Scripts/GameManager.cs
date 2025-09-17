@@ -7,7 +7,7 @@ public class GameManager : MonoBehaviour
     public string baseUrl="http://localhost:8080/api/";
 
     public int ablityIndex = 1;
-    
+    public string uuid = "4";
     private void Awake()
     {
         if (instance == null)
