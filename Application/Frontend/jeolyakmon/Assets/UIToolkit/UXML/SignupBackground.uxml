@@ -1,0 +1,4 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <Style src="../USS/signup_background.uss" />
+  <ui:VisualElement name="SignupBackground" class="signup-background"/>
+</ui:UXML>
