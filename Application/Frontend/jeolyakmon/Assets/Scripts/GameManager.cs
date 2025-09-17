@@ -5,6 +5,9 @@ public class GameManager : MonoBehaviour
     public static GameManager instance;
 
     public string baseUrl="http://localhost:8080/api/";
+
+    public int ablityIndex = 1;
+    
     private void Awake()
     {
         if (instance == null)

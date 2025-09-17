@@ -82,12 +82,12 @@ public class AutoBattleSystem : MonoBehaviour
             // 최종 결과 메시지를 보여주고 결과 창 열기
             StartCoroutine(ShowFinalResult($"승리! 크리스탈 {crystalGained}개 획득!", true, crystalGained));
             
-            
         }
         else
         {
             StartCoroutine(ShowFinalResult("패배... 플레이어가 쓰러졌습니다.", false, 0));
         }
+        // 결과 창 띄워주기
     }
     
     private IEnumerator ShowMessage(string message, float duration)
