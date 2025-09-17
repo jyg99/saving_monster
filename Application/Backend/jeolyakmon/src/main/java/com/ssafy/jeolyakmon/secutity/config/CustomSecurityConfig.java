@@ -1,4 +1,4 @@
-package com.ssafy.jeolyakmon.user.config;
+package com.ssafy.jeolyakmon.secutity.config;
 
 
 import org.springframework.context.annotation.Bean;

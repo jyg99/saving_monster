@@ -1,4 +1,4 @@
-package com.ssafy.jeolyakmon.user.security.filter;
+package com.ssafy.jeolyakmon.secutity.filter;
 
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import jakarta.servlet.FilterChain;

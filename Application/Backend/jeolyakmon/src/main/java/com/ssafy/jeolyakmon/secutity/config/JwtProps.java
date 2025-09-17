@@ -1,4 +1,4 @@
-package com.ssafy.jeolyakmon.user.config;
+package com.ssafy.jeolyakmon.secutity.config;
 
 import lombok.*;
 import org.springframework.boot.context.properties.ConfigurationProperties;

@@ -3,7 +3,7 @@ package com.ssafy.jeolyakmon.user.service;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.interfaces.DecodedJWT;
-import com.ssafy.jeolyakmon.user.config.JwtProps;
+import com.ssafy.jeolyakmon.secutity.config.JwtProps;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.data.redis.core.StringRedisTemplate;

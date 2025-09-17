@@ -20,17 +20,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class SmsOtpService {
 
     private final StringRedisTemplate redis;
-    private final OtpNotifier notifier;
+//    private final OtpNotifier notifier;
     private final PasswordEncoder encoder;
 
     private final SmsGateService smsGateService;
 
     public SmsOtpService(StringRedisTemplate redis,
-                         OtpNotifier notifier,
+//                         OtpNotifier notifier,
                          PasswordEncoder encoder,
                          SmsGateService smsGateService) {
         this.redis = redis;
-        this.notifier = notifier;
+//        this.notifier = notifier;
         this.encoder = encoder;
         this.smsGateService = smsGateService;
     }
@@ -84,8 +84,8 @@ public class SmsOtpService {
         }
 
         // 3) 코드 생성 + 해시 저장 + TTL 설정
-        String code = generateNumeric(otpLen);
-
+//        String code = generateNumeric(otpLen);
+        String code = "123456";
 
         String hash = encoder.encode(code);
 
@@ -99,7 +99,7 @@ public class SmsOtpService {
         });
 
         // 4) 전송 (dev/test=Mock, prod=Real)
-        notifier.send(phone, "[인증번호] " + code + " (유효시간 5분)");
+//        notifier.send(phone, "[인증번호] " + code + " (유효시간 5분)");
     }
 
     /** OTP 검증 */

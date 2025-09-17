@@ -1,4 +1,4 @@
-package com.ssafy.jeolyakmon.user.security.filter;
+package com.ssafy.jeolyakmon.secutity.filter;
 
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.ssafy.jeolyakmon.user.service.TokenService;

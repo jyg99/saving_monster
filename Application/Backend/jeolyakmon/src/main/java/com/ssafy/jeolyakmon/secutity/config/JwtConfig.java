@@ -1,7 +1,6 @@
-package com.ssafy.jeolyakmon.user.config;
+package com.ssafy.jeolyakmon.secutity.config;
 
 import com.auth0.jwt.algorithms.Algorithm;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
