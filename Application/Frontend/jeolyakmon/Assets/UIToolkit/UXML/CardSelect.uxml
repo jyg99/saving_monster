@@ -1,0 +1,20 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="container">
+    <ui:VisualElement class="form" name="CardSelect">
+
+      <ui:VisualElement class="card-select-root">
+        <ui:Toggle name="SelectAllToggle" text="모두 선택" />
+
+        <ui:ListView name="CardList"
+                     selectionType="Multiple"
+                     virtualizationMethod="FixedHeight"
+                     fixedItemHeight="96" />
+      </ui:VisualElement>
+
+    </ui:VisualElement>
+
+    <ui:VisualElement class="form-button-row">
+      <ui:Button class="btn vh-6 vw-80 center" name="NextBtn" text="다음"/>
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>
