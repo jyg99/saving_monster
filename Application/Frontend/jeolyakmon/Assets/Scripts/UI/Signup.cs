@@ -4,10 +4,18 @@ using UnityEngine.UIElements;
 [RequireComponent(typeof(UIDocument))]
 public class Signup : MonoBehaviour
 {
+    public VisualTreeAsset headerTemplate;
+
     UIDocument doc;
     VisualElement root;
+    VisualElement app;
+    VisualElement main;
     VisualElement header;
-    float lastW = -1f, lastH = -1f;
+
+    VisualElement bodiesContainer;
+    VisualElement decorEl;
+
+    float lastScreenW = -1f, lastScreenH = -1f;
 
     void Awake()
     {
@@ -17,61 +25,124 @@ public class Signup : MonoBehaviour
     void OnEnable()
     {
         root = doc.rootVisualElement;
-        header = root.Q<VisualElement>("Header");
-        if (header == null) return;
+        app  = root.Q<VisualElement>("App");
+        main = root.Q<VisualElement>("Main");
 
-        root.RegisterCallback<GeometryChangedEvent>(_ => Rebuild());
+        header = root.Q<VisualElement>("Header");
+        if (header == null && headerTemplate != null && app != null)
+        {
+            var inst = headerTemplate.Instantiate();
+            inst.name = "Header";
+            int insertIndex = main != null ? app.IndexOf(main) : app.childCount;
+            app.Insert(insertIndex, inst);
+            header = inst.Q<VisualElement>("Header") ?? inst;
+        }
+
+        if (header == null || root == null) return;
+
+        bodiesContainer = header.Q<VisualElement>("HeaderBodies");
+        if (bodiesContainer == null)
+        {
+            bodiesContainer = new VisualElement { name = "HeaderBodies" };
+            bodiesContainer.style.flexDirection = FlexDirection.Row;
+            bodiesContainer.style.flexWrap = Wrap.NoWrap;
+            header.Add(bodiesContainer);
+        }
+
+        decorEl = header.Q<VisualElement>("HeaderDecor");
+        if (decorEl == null)
+        {
+            decorEl = new VisualElement { name = "HeaderDecor" };
+            decorEl.AddToClassList("header-decor");
+            header.Add(decorEl);
+        }
+
+        Rebuild(true);
+        root.RegisterCallback<GeometryChangedEvent>(OnGeometryChanged);
     }
 
-    void Rebuild()
+    void OnDisable()
     {
-        if (header == null) return;
+        if (root != null)
+            root.UnregisterCallback<GeometryChangedEvent>(OnGeometryChanged);
+    }
+
+    void OnGeometryChanged(GeometryChangedEvent _)
+    {
+        float w = root.worldBound.width;
+        float h = root.worldBound.height;
+        if (!Mathf.Approximately(w, lastScreenW) || !Mathf.Approximately(h, lastScreenH))
+            Rebuild(false);
+    }
+
+    void Rebuild(bool force)
+    {
+        if (header == null || bodiesContainer == null || decorEl == null || root == null) return;
 
         float screenW = root.worldBound.width;
         float screenH = root.worldBound.height;
-        if (screenW <= 0 || screenH <= 0) return;
+        if (screenW <= 0f || screenH <= 0f) return;
 
         float headerH = screenH * 0.2f;
         float headerW = screenW * 0.8f;
 
-        header.style.width  = new Length(headerW, LengthUnit.Pixel);
-        header.style.height = new Length(headerH, LengthUnit.Pixel);
-        header.style.left   = 0;
-        header.style.top    = 0;
+        header.style.width  = headerW;
+        header.style.height = headerH;
 
-        float h = headerH;
-        float w = headerW;
-        if (Mathf.Approximately(h, lastH) && Mathf.Approximately(w, lastW)) return;
+        int size = Mathf.RoundToInt(headerH);
+        int usable = Mathf.Max(0, Mathf.RoundToInt(headerW) - size);
+        int wantCount = Mathf.Max(1, Mathf.CeilToInt(usable / (float)size));
 
-        header.Clear();
+        int curCount = 0;
+        foreach (var child in bodiesContainer.Children())
+            if (child.ClassListContains("header-body")) curCount++;
 
-        int size = Mathf.RoundToInt(h);
-        int usable = Mathf.Max(0, Mathf.RoundToInt(w) - size);
-        int count = Mathf.Max(1, Mathf.CeilToInt(usable / (float)size));
-
-        for (int i = 0; i < count; i++)
+        for (int i = curCount; i < wantCount; i++)
         {
             var body = new VisualElement();
             body.AddToClassList("header-body");
-            body.style.width = size;
-            body.style.height = size;
-            header.Add(body);
+            bodiesContainer.Add(body);
+        }
+        for (int i = curCount - 1; i >= wantCount; i--)
+        {
+            var last = GetHeaderBodyAt(i);
+            if (last != null) last.RemoveFromHierarchy();
         }
 
-        var decor = new VisualElement();
-        decor.AddToClassList("header-decor");
-        decor.style.width = size;
-        decor.style.height = size;
-        header.Add(decor);
+        foreach (var child in bodiesContainer.Children())
+        {
+            if (child.ClassListContains("header-body"))
+            {
+                child.style.width  = size;
+                child.style.height = size;
+            }
+        }
 
-        var title = new Label("페이지 제목");
-        title.AddToClassList("page-title");
-        float fontSize = screenH * 0.05f;  
-        title.style.fontSize = fontSize;
-        title.BringToFront();
-        header.Add(title);
+        decorEl.style.width  = size;
+        decorEl.style.height = size;
 
-        lastH = h;
-        lastW = w;
+        if (decorEl.parent != header) decorEl.RemoveFromHierarchy();
+        if (decorEl.parent == null || header.IndexOf(decorEl) != header.childCount - 1)
+        {
+            decorEl.RemoveFromHierarchy();
+            header.Add(decorEl);
+        }
+
+        lastScreenW = screenW;
+        lastScreenH = screenH;
+    }
+
+    VisualElement GetHeaderBodyAt(int indexFromZero)
+    {
+        int idx = 0;
+        foreach (var child in bodiesContainer.Children())
+        {
+            if (child.ClassListContains("header-body"))
+            {
+                if (idx == indexFromZero) return child;
+                idx++;
+            }
+        }
+        return null;
     }
 }

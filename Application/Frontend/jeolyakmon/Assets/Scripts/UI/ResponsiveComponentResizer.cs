@@ -17,6 +17,12 @@ public class ResponsiveComponentResizer : MonoBehaviour
     [Range(0.10f, 0.90f)] public float defaultInputWidthPercent  = 0.40f;
     [Range(0.10f, 0.90f)] public float defaultButtonWidthPercent = 0.25f;
 
+    [Range(0.01f, 0.20f)] public float defaultResendPercent = 0.045f;
+    [Range(0.01f, 0.20f)] public float defaultRemindPercent = 0.035f;
+
+    [Range(0.3f, 0.9f)] public float resendFontScale = 0.55f;
+    [Range(0.3f, 0.9f)] public float remindFontScale = 0.45f;
+
     UIDocument doc;
     VisualElement root;
 
@@ -88,6 +94,20 @@ public class ResponsiveComponentResizer : MonoBehaviour
 
             foreach (var mask in root.Query<Label>(className: "rrn-mask").ToList())
                 mask.style.fontSize = sampleInputFontSize;
+        }
+
+        foreach (var rb in root.Query<Button>(className: "resend-btn").ToList())
+        {
+            float ph = ExtractPercent(rb, "vh-", defaultResendPercent);
+            float h  = Mathf.Round(screenH * ph);
+            rb.style.fontSize = h * resendFontScale;
+        }
+
+        foreach (var rt in root.Query<Label>(className: "remind-text").ToList())
+        {
+            float ph = ExtractPercent(rt, "vh-", defaultRemindPercent);
+            float h  = Mathf.Round(screenH * ph);
+            rt.style.fontSize = h * remindFontScale;
         }
     }
 

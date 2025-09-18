@@ -1,68 +1,82 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 [Serializable]
-public struct Route { public string key; public VisualTreeAsset screen; }
+public struct Route
+{
+    public string key;
+    public VisualTreeAsset screen;
+    public string nextKey;
+}
 
 [RequireComponent(typeof(UIDocument))]
 public class AppRouter : MonoBehaviour
 {
     public string mainName = "Main";
-    public List<Route> routes = new();
     public string startKey;
+    public List<Route> routes = new List<Route>();
 
     UIDocument doc;
-    VisualElement root, main;
-    readonly Dictionary<string, TemplateContainer> cache = new();
+    VisualElement root;
+    VisualElement main;
+    TemplateContainer current;
+
+    // PageTitleRouter가 요구하는 멤버
+    public string CurrentKey { get; private set; }
+    public event Action<string> RouteChanged;
 
     void OnEnable()
     {
         doc = GetComponent<UIDocument>();
         root = doc.rootVisualElement;
         main = root.Q<VisualElement>(mainName);
-        if (!string.IsNullOrEmpty(startKey)) Navigate(startKey);
+
+        if (main == null)
+        {
+            Debug.Log("[AppRouter] Main not found");
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(startKey))
+            Navigate(startKey);
     }
 
     public void Navigate(string key)
     {
         if (main == null) return;
-        if (!TryGetView(key, out var view)) return;
 
         main.Clear();
-        main.Add(view);
+        current = null;
 
-        BindNavButtons(view);
-    }
-
-    bool TryGetView(string key, out TemplateContainer view)
-    {
-        if (cache.TryGetValue(key, out view)) return true;
-        var r = routes.Find(x => x.key == key);
-        if (r.screen == null) return false;
-
-        var tc = r.screen.Instantiate();
-        var inner = tc.contentContainer.Children().FirstOrDefault();
-        if (inner != null && string.IsNullOrEmpty(inner.name))
-            inner.name = r.key;
-        cache[key] = tc;
-        view = tc;
-        return true;
-    }
-
-    void BindNavButtons(VisualElement ve)
-    {
-        var buttons = ve.Query<Button>().ToList();
-        foreach (var b in buttons)
+        var route = routes.Find(r => r.key == key);
+        if (route.screen == null)
         {
-            if (b.name.StartsWith("nav-"))
-            {
-                string target = b.name.Substring(4);
-                b.clicked -= () => Navigate(target);
-                b.clicked += () => Navigate(target);
-            }
+            Debug.Log($"[AppRouter] Route not found for key='{key}'");
+            return;
         }
+
+        current = route.screen.Instantiate();
+        current.name = route.key;
+        main.Add(current);
+        Debug.Log($"[AppRouter] Loaded '{route.key}'");
+
+        var nextBtn = current.Q<Button>("NextBtn");
+        if (nextBtn != null && !string.IsNullOrEmpty(route.nextKey))
+        {
+            string next = route.nextKey;
+            nextBtn.clicked += () =>
+            {
+                Debug.Log($"[AppRouter] NextBtn clicked on '{route.key}' -> '{next}'");
+                Navigate(next);
+            };
+        }
+
+        // 여기서만 evoke: 모든 UI 반영이 끝난 후, 현재 키를 갱신하고 이벤트를 발행
+        CurrentKey = route.key;
+        RouteChanged?.Invoke(CurrentKey);
+
+        SendMessage("Apply", SendMessageOptions.DontRequireReceiver);
     }
 }
