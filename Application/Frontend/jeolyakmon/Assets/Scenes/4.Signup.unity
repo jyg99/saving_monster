@@ -226,7 +226,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 1.68
+  orthographic size: 4
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -397,6 +397,7 @@ MonoBehaviour:
     nextKey: PinForm
     logicClassNames:
     - PinInput
+    - AccountVerForm
   - key: PinForm
     screen: {fileID: 9197481963319205126, guid: b92cf84992952914f9bf918685c4b785, type: 3}
     nextKey: CardSelect
