@@ -17,4 +17,9 @@ public class AnalyzeBudget {
     private Integer yDailyBudget;
     private Integer yDailySpend;
 
+    public AnalyzeBudget(Integer monthlyBudget, Long monthToDateSpend) {
+        this.monthlyBudget = monthlyBudget;
+        this.monthToDateSpend = monthToDateSpend;
+    }
+
 }
