@@ -1,5 +1,6 @@
+using System.Collections;
 using UnityEngine;
-
+using UnityEngine.InputSystem;
 public class BattleTestTrigger : MonoBehaviour
 {
     [Header("연결 대상")]
@@ -11,11 +12,12 @@ public class BattleTestTrigger : MonoBehaviour
     public MonsterData testMonsterData;
     [Header("API Config")]
     [Tooltip("api url 연결")]
-    public ApiSettings apiSettings; 
-    
+
     private PetStatsResponseDTO playerServerStats;
     private bool isReady = false; // 플레이어 스탯을 성공적으로 받아왔는지 여부
 
+    public GameObject battleReadyPopup;
+    public GameObject battlePanel;
     void Start()
     {
         // 이 스크립트가 시작되면 자동으로 플레이어 스탯을 요청합니다.
@@ -28,12 +30,11 @@ public class BattleTestTrigger : MonoBehaviour
     public void RequestPlayerStats()
     {
         isReady = false;
-        long userId = 4; // 테스트용 임시 ID
+        string publicId = "4"; // 테스트용 임시 ID
         long petId = 1;
         
-        string url = $"{apiSettings.baseUrl}/api/pets/{userId}/stats/{petId}";
-        
-        StartCoroutine(ApiHelper.GetRequest(url, (json, success) => {
+        string endpoint = $"pets/{publicId}/stats/{petId}";
+        StartCoroutine(ApiHelper.GetRequest(endpoint, (json, success) => {
             if (success)
             {
                 playerServerStats = JsonUtility.FromJson<PetStatsResponseDTO>(json);
@@ -52,24 +53,41 @@ public class BattleTestTrigger : MonoBehaviour
     /// </summary>
     public void TriggerBattle()
     {
-        if (!isReady)
-        {
+        if (!isReady) {
             Debug.LogError("아직 플레이어 스탯을 받아오지 못했습니다. 잠시 후 다시 시도해주세요.");
             return;
         }
-        if (autoBattleSystem == null)
-        {
+        if (autoBattleSystem == null) {
             Debug.LogError("AutoBattleSystem이 연결되지 않았습니다.");
             return;
         }
-        if (testMonsterData == null)
-        {
+        if (testMonsterData == null) {
             Debug.LogError("테스트할 몬스터 데이터가 연결되지 않았습니다.");
             return;
         }
+        StartCoroutine(ShowBattlePopupAndWait());
+    }
+    
+    private IEnumerator ShowBattlePopupAndWait()
+    {
+        battleReadyPopup.SetActive(true);
+
+        bool inputReceived = false;
+        while (!inputReceived)
+        {
+            // PC: 마우스 좌클릭 감지
+            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+                inputReceived = true;
+            // 모바일: 터치 감지
+            else if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+                inputReceived = true;
+
+            yield return null;
+        }
+
+        battleReadyPopup.SetActive(false);
+        battlePanel.SetActive(true);
         
-        // 준비된 데이터로 AutoBattleSystem의 전투 시작 메소드를 호출합니다.
         autoBattleSystem.StartAutoBattle(playerServerStats, testMonsterData);
-        //autoBattleSystem.ShowBattle();
     }
 }

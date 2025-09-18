@@ -16,11 +16,11 @@ public class ResultWindowController : MonoBehaviour
     [Header("패배 UI 요소")]
     public GameObject defeatGroup;
     public Button goToMainButton;
-
+    [Header("전투 다이얼로그")]
+    public GameObject dialogueGroup;
     void Awake()
     {
-        // 버튼에 리스너(클릭 시 실행될 함수)를 미리 연결해 둡니다.
-        closeButton.onClick.AddListener(CloseWindow);
+
         goToMainButton.onClick.AddListener(GoToMainScene);
         
         // 시작 시에는 창을 닫아 둡니다.
@@ -30,6 +30,11 @@ public class ResultWindowController : MonoBehaviour
     /// <summary>
     /// 승리 화면을 설정하고 보여줍니다.
     /// </summary>
+    ///
+    public void HideDialogueGroup()
+    {
+        dialogueGroup.SetActive(false);
+    }
     public void ShowVictory(int crystalAmount)
     {
         // 패배 UI는 끄고, 승리 UI는 켭니다.
@@ -70,6 +75,11 @@ public class ResultWindowController : MonoBehaviour
     public void GoToMainScene()
     {
         // "MainScene"은 실제 메인 씬의 이름으로 변경해야 합니다.
-        SceneManager.LoadScene("MainScene");
+        SceneManager.LoadScene("2.Main");
     }
+    public void GoToMap()
+    {
+        SceneManager.LoadScene("4.Map");
+    }
+    
 }
