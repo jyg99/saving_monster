@@ -2,6 +2,7 @@ package com.ssafy.jeolyakmon.ai.controller;
 
 import com.ssafy.jeolyakmon.ai.dto.UserStateResponse;
 import com.ssafy.jeolyakmon.ai.service.UserStateService;
+import com.ssafy.jeolyakmon.secutity.filter.JWTVerificationFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -18,15 +19,10 @@ public class UserStateController {
 
     private final UserStateService userStateService;
 
-    @GetMapping(value = "/{userId}/state")
+    @GetMapping(value = "/state")
     public ResponseEntity<UserStateResponse> getState(@AuthenticationPrincipal UserDetails userDetails) {
         UserStateResponse response = userStateService.getState(userDetails);
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping(value = "/state/test")
-    public ResponseEntity<UserStateResponse> getStateT(@AuthenticationPrincipal UserDetails userDetails) {
-        UserStateResponse response = userStateService.getStatetest("test");
-        return ResponseEntity.ok(response);
-    }
 }
