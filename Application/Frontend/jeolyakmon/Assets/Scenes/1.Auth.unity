@@ -226,7 +226,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 2.255
+  orthographic size: 2.395
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -475,6 +475,8 @@ GameObject:
   - component: {fileID: 2140946059}
   - component: {fileID: 2140946058}
   - component: {fileID: 2140946061}
+  - component: {fileID: 2140946062}
+  - component: {fileID: 2140946063}
   m_Layer: 5
   m_Name: UIDocument
   m_TagString: Untagged
@@ -537,7 +539,7 @@ MonoBehaviour:
   routes:
   - key: PinLoginForm
     screen: {fileID: 9197481963319205126, guid: 4ac114f297845ec418a384161ea8b29d, type: 3}
-    nextKey: PinLoginForm
+    nextKey: 
 --- !u!114 &2140946059
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -591,6 +593,37 @@ MonoBehaviour:
   defaultRemindPercent: 0.035
   resendFontScale: 0.55
   remindFontScale: 0.45
+--- !u!114 &2140946062
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2140946055}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba80281bf3cf45a46aa04228343a1304, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Pin
+  doc: {fileID: 2140946056}
+  hiddenFieldName: PinHidden
+  slotClass: pin-input
+--- !u!114 &2140946063
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2140946055}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8f21a478dd080144981456a1254d90a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Login
+  doc: {fileID: 2140946056}
+  loginButtonName: LoginBtn
+  pinFieldName: PinHidden
+  nextSceneName: 2.Main
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

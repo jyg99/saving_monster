@@ -18,7 +18,7 @@
     </ui:VisualElement>
 
     <ui:VisualElement class="form-button-row">
-      <ui:Button class="btn vh-6 vw-80 center" name="NextBtn" text="로그인"/>
+      <ui:Button class="btn vh-6 vw-80 center" name="LoginBtn" text="로그인"/>
     </ui:VisualElement>
   </ui:VisualElement>
 </ui:UXML>
