@@ -226,7 +226,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 1.735
+  orthographic size: 1.845
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -395,12 +395,23 @@ MonoBehaviour:
   - key: SignupForm
     screen: {fileID: 9197481963319205126, guid: 9964402bfda2b464e9ff6a6c4957687d, type: 3}
     nextKey: SmsForm
+    logicClassNames: []
   - key: SmsForm
     screen: {fileID: 9197481963319205126, guid: 9a06f67111d4ee74a85bac795f389809, type: 3}
-    nextKey: SmsForm
+    nextKey: AccountForm
+    logicClassNames: []
+  - key: AccountForm
+    screen: {fileID: 9197481963319205126, guid: 86a6ef8c05bc95e4fb3b2f0fe7ba1c4f, type: 3}
+    nextKey: AccountVerForm
+    logicClassNames: []
+  - key: AccountVerForm
+    screen: {fileID: 9197481963319205126, guid: 441e501115c6b0641966f660705cb1b2, type: 3}
+    nextKey: PinForm
+    logicClassNames: []
   - key: PinForm
     screen: {fileID: 9197481963319205126, guid: b92cf84992952914f9bf918685c4b785, type: 3}
     nextKey: PinForm
+    logicClassNames: []
 --- !u!114 &52772025
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -419,8 +430,12 @@ MonoBehaviour:
     title: "\uD68C\uC6D0\uAC00\uC785"
   - key: SmsForm
     title: "\uBB38\uC790\uC778\uC99D"
+  - key: AccountForm
+    title: "\uACC4\uC88C\uC778\uC99D"
+  - key: AccountVerForm
+    title: "\uACC4\uC88C\uC778\uC99D"
   - key: PinForm
-    title: "PIN \uC124\uC815"
+    title: "PIN\uC124\uC815"
 --- !u!1 &128709036
 GameObject:
   m_ObjectHideFlags: 0

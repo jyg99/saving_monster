@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
+using System.Reflection;
 
 [Serializable]
 public struct Route
@@ -9,6 +10,9 @@ public struct Route
     public string key;
     public VisualTreeAsset screen;
     public string nextKey;
+
+    // 여러 개의 전용 스크립트 클래스명 (Inspector에서 배열로 입력)
+    public string[] logicClassNames;
 }
 
 [RequireComponent(typeof(UIDocument))]
@@ -23,7 +27,10 @@ public class AppRouter : MonoBehaviour
     VisualElement main;
     TemplateContainer current;
 
-    // PageTitleRouter가 요구하는 멤버
+    // 현재 활성화된 페이지 로직들
+    List<MonoBehaviour> _activeLogics = new List<MonoBehaviour>();
+
+    // PageTitleRouter 등 외부에서 구독하는 멤버
     public string CurrentKey { get; private set; }
     public event Action<string> RouteChanged;
 
@@ -47,6 +54,7 @@ public class AppRouter : MonoBehaviour
     {
         if (main == null) return;
 
+        // 기존 화면 제거
         main.Clear();
         current = null;
 
@@ -57,11 +65,13 @@ public class AppRouter : MonoBehaviour
             return;
         }
 
+        // 새 화면 인스턴스화
         current = route.screen.Instantiate();
         current.name = route.key;
         main.Add(current);
         Debug.Log($"[AppRouter] Loaded '{route.key}'");
 
+        // NextBtn 처리 (기존 로직 유지)
         var nextBtn = current.Q<Button>("NextBtn");
         if (nextBtn != null && !string.IsNullOrEmpty(route.nextKey))
         {
@@ -73,7 +83,55 @@ public class AppRouter : MonoBehaviour
             };
         }
 
-        // 여기서만 evoke: 모든 UI 반영이 끝난 후, 현재 키를 갱신하고 이벤트를 발행
+        // 🔹 기존 로직 제거
+        if (_activeLogics.Count > 0)
+        {
+            foreach (var mb in _activeLogics)
+                if (mb != null) Destroy(mb);
+            _activeLogics.Clear();
+        }
+
+        // 🔹 이번 페이지의 전용 스크립트들 부착
+        if (route.logicClassNames != null && route.logicClassNames.Length > 0)
+        {
+            foreach (var rawName in route.logicClassNames)
+            {
+                var name = (rawName ?? "").Trim();
+                if (string.IsNullOrEmpty(name)) continue;
+
+                // 타입 찾기 (간단 입력 + Assembly-CSharp 보정)
+                var type =
+                    Type.GetType(name) ??
+                    Type.GetType($"{name}, Assembly-CSharp");
+
+                if (type == null)
+                {
+                    Debug.LogError($"[AppRouter] Cannot find script type '{name}'");
+                    continue;
+                }
+                if (!typeof(MonoBehaviour).IsAssignableFrom(type))
+                {
+                    Debug.LogError($"[AppRouter] '{name}' is not a MonoBehaviour");
+                    continue;
+                }
+
+                // AppRouter GO에 부착 → 동일 UIDocument 공유
+                var logic = (MonoBehaviour)this.gameObject.AddComponent(type);
+
+                // UIDocument 자동 주입 (필드명이 'doc'일 경우)
+                var docField = type.GetField("doc",
+                    BindingFlags.Instance |
+                    BindingFlags.NonPublic |
+                    BindingFlags.Public);
+                if (docField != null && docField.FieldType == typeof(UIDocument))
+                    docField.SetValue(logic, doc);
+
+                _activeLogics.Add(logic);
+                Debug.Log($"[AppRouter] Attached logic {type.Name} for '{route.key}'");
+            }
+        }
+
+        // 🔹 외부 구독자 알림 및 후처리 (기존 유지)
         CurrentKey = route.key;
         RouteChanged?.Invoke(CurrentKey);
 
