@@ -4,10 +4,10 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager instance;
 
-    public string baseUrl="http://localhost:8080/api/";
+    public string baseUrl="http://J13C106.p.ssafy.io:8080/api/";
 
     public int ablityIndex = 1;
-    public string uuid = "4";
+    public string uuid = "4";   
     private void Awake()
     {
         if (instance == null)
