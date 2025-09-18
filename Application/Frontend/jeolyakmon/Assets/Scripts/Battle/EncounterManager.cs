@@ -5,13 +5,13 @@ public class EncounterManager : MonoBehaviour
     public float maxGauge = 10f;
 
     private int lastCheckedLevel = 0;
-    private readonly float[] encounterProbabilities = new float[] { 1f, 4f, 8f, 16f, 32f, 64f, 70f, 80f, 90f, 100f };
+    private readonly float[] encounterProbabilities = new float[] { 100f, 4f, 8f, 16f, 32f, 64f, 70f, 80f, 90f, 100f };
     
     public GameObject encounterPrefab;
     public GameObject playerPrefab;
     public GameObject UIWindow;
     public BattleTestTrigger battleTrigger;
-    public void TryCheckEncounter(float encounterGauge)
+    public bool TryCheckEncounter(float encounterGauge)
     {
         int currentLevel = Mathf.FloorToInt(encounterGauge);
 
@@ -25,8 +25,10 @@ public class EncounterManager : MonoBehaviour
             if (roll < chance)
             {
                 EnterBattleScene();
+                return true;
             }
         }
+        return false;
     }
 
     private void EnterBattleScene()
@@ -36,6 +38,8 @@ public class EncounterManager : MonoBehaviour
         playerPrefab.SetActive(false);
         encounterPrefab.SetActive(true);
         UIWindow.SetActive(false);
+        //인카운터 레벨 초기화
+        lastCheckedLevel = 0;
         // SceneManager.LoadScene("BattleSceneName");
         //Camera.main.transform.position = new Vector3(0f, 0f, Camera.main.transform.position.z);
         battleTrigger.TriggerBattle();

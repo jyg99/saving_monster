@@ -97,8 +97,11 @@ public class PlayerController : MonoBehaviour
                 encounterSlider.value = encounterGauge;
 
             // EncounterManager에 확률 체크 요청
-            if (encounterManager != null)
-                encounterManager.TryCheckEncounter(encounterGauge);
+            if (encounterManager != null && encounterManager.TryCheckEncounter(encounterGauge))
+            {
+                encounterGauge = 0f; // 직접 초기화
+            }
+
         }
 
         // 이동 방향 계산

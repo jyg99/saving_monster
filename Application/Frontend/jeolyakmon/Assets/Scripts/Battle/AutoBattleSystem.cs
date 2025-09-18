@@ -2,19 +2,23 @@ using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
-using System.Collections.Generic;
-using System.Text;
-using UnityEngine.Networking;
+using UnityEngine.InputSystem;
+
 public class AutoBattleSystem : MonoBehaviour
 {
     public UnitController playerUnit;
     public UnitController monsterUnit;
     public GameObject resultWindow;
     public GameObject battleWindow;
-    
+    public GameObject dialogWindow;
     public ResultWindowController resultWindowController;
-    
+
+    public GameObject uiPanel;
+    public GameObject player;
+    public TextMeshProUGUI rewardCrystalText;
+    public GameObject clearPanel;
+    public GameObject defeatPanel;
+    public GameObject battlePanel;
     [Header("UI References")]
     public TextMeshProUGUI battleLogText; // 인스펙터에서 LogText 연결
     
@@ -43,6 +47,7 @@ public class AutoBattleSystem : MonoBehaviour
     private IEnumerator BattleRoutine(string monsterName)
     {
         isBattling = true;
+        dialogWindow.SetActive(true);
         yield return ShowMessage($"전투 시작! 상대: {monsterName}", 1.0f);
 
         while (playerUnit.IsAlive() && monsterUnit.IsAlive())
@@ -75,6 +80,7 @@ public class AutoBattleSystem : MonoBehaviour
 
     private void HandleBattleResult()
     {
+        dialogWindow.SetActive(false);
         if (!monsterUnit.IsAlive())
         {
             int crystalGained = monsterUnit.monsterStats.crystalYield;
@@ -104,7 +110,7 @@ public class AutoBattleSystem : MonoBehaviour
     private IEnumerator ShowFinalResult(string message, bool isVictory, int crystalAmount)
     {
         resultWindow.SetActive(true);
-        resultWindowController.HideDialogueGroup();
+        
         battleLogText.text = message;
         yield return new WaitForSeconds(1.5f); // 최종 메시지를 잠시 보여줌
         // 임시 uuid :4
@@ -131,8 +137,8 @@ public class AutoBattleSystem : MonoBehaviour
 
             if(apiSuccess)
             {
-                resultWindowController.ShowVictory(crystalAmount);
-                resultWindowController.defeatGroup.SetActive(false);
+                //승리 시 켜지는 윈도우
+                clearPanel.SetActive(true);
             }
             else
             {
@@ -143,16 +149,38 @@ public class AutoBattleSystem : MonoBehaviour
         }
         else
         {
-            resultWindowController.ShowDefeat();
+            defeatPanel.SetActive(true);
+            //패배 시 켜지는 윈도우
+            
             if (PlayerDataManager.Instance != null)
             {
                 PlayerDataManager.Instance.OnBattleLost();
             }
             battleWindow.SetActive(false);
         }
+        
+        bool inputReceived = false;
+        while (!inputReceived)
+        {
+            // PC: 마우스 좌클릭 감지
+            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+                inputReceived = true;
+            // 모바일: 터치 감지
+            else if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+                inputReceived = true;
+
+            yield return null;
+        }
+        
+        //터치 감지 시, 플레이어 살리고 ui살리기. 결과화면끄기,배틀패널끄기,인카운터 게이지 초기화
+        resultWindow.SetActive(false);
+        battlePanel.SetActive(false);
+        player.SetActive(true);
+        uiPanel.SetActive(true);
+        
     }
     
-    
+
 
     [Serializable]
     private class CrystalIncreaseRequest
