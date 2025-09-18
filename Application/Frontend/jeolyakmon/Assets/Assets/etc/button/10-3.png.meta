@@ -1,10 +1,19 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Application/Frontend/jeolyakmon/Assets/UIToolkit/Sprites/Headers/header_body.png.meta
+guid: 76ef11e639aea7b4a8b517c4ef04bfec
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7028616704906629411
+    second: 7_0
+========
 guid: 543deb63e4de9d1409bfdeb42c3b5ad3
 TextureImporter:
   internalIDToNameTable:
   - first:
       213: -7846752472595235773
     second: 10-3_0
+>>>>>>>> 3dca3e144e688288959aaa58d33ed1131e3be719:Application/Frontend/jeolyakmon/Assets/Assets/etc/button/10-3.png.meta
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -37,7 +46,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -46,7 +55,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -126,6 +135,15 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
+<<<<<<<< HEAD:Application/Frontend/jeolyakmon/Assets/UIToolkit/Sprites/Headers/header_body.png.meta
+      name: 7_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 15
+        width: 112
+        height: 57
+========
       name: 10-3_0
       rect:
         serializedVersion: 2
@@ -133,6 +151,7 @@ TextureImporter:
         y: 0
         width: 72
         height: 36
+>>>>>>>> 3dca3e144e688288959aaa58d33ed1131e3be719:Application/Frontend/jeolyakmon/Assets/Assets/etc/button/10-3.png.meta
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +160,13 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
+<<<<<<<< HEAD:Application/Frontend/jeolyakmon/Assets/UIToolkit/Sprites/Headers/header_body.png.meta
+      spriteID: 321165667a9aa8160800000000000000
+      internalID: 7028616704906629411
+========
       spriteID: 34cfa86333cba1390800000000000000
       internalID: -7846752472595235773
+>>>>>>>> 3dca3e144e688288959aaa58d33ed1131e3be719:Application/Frontend/jeolyakmon/Assets/Assets/etc/button/10-3.png.meta
       vertices: []
       indices: 
       edges: []
@@ -151,7 +175,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -161,7 +185,11 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
+<<<<<<<< HEAD:Application/Frontend/jeolyakmon/Assets/UIToolkit/Sprites/Headers/header_body.png.meta
+      7_0: 7028616704906629411
+========
       10-3_0: -7846752472595235773
+>>>>>>>> 3dca3e144e688288959aaa58d33ed1131e3be719:Application/Frontend/jeolyakmon/Assets/Assets/etc/button/10-3.png.meta
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
