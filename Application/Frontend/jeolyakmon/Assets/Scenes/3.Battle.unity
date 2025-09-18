@@ -2853,6 +2853,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 724048112}
+  - component: {fileID: 724048113}
   m_Layer: 5
   m_Name: WalletPanel
   m_TagString: Untagged
@@ -2881,6 +2882,20 @@ RectTransform:
   m_AnchoredPosition: {x: 279.9472, y: 530.2028}
   m_SizeDelta: {x: 212.8145, y: 231.3939}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &724048113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 724048111}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4dfb7c434a9d2142b7c564626d45ab2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WalletViewer
+  cashText: {fileID: 459000780}
+  crystalText: {fileID: 573820174}
 --- !u!1 &750167005
 GameObject:
   m_ObjectHideFlags: 0
