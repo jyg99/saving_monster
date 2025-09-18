@@ -22,4 +22,9 @@ public class AnalyzeBudget {
     @JsonProperty("yDailySpend")
     private Integer yDailySpend;
 
+    public AnalyzeBudget(Integer monthlyBudget, Long monthToDateSpend) {
+        this.monthlyBudget = monthlyBudget;
+        this.monthToDateSpend = monthToDateSpend;
+    }
+
 }
