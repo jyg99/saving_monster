@@ -48,6 +48,7 @@ public class PetBuffController {
     /**
      * 펫 버프 수정
      * PUT /api/pets/{publicId}/buffs/{petId}
+     * 로직 변경되어 현재 사용하지 않음!
      */
     @PutMapping("/{petId}")
     public ResponseEntity<BuffResponseDTO> updatePetBuff(

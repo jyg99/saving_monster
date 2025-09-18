@@ -11,8 +11,6 @@ import lombok.Setter;
 public class DailyCategorySpendItem {
     private String category;
     private Long amount;
-
-    @JsonProperty("tx_count")
     private Integer txCount;
 
 }

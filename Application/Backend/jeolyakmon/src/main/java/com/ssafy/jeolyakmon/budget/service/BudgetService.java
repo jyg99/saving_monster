@@ -39,7 +39,7 @@ public class BudgetService {
     }
 
 
-    public BudgetResponse test(String publicId){
+    public BudgetResponse getDailyReport(String publicId){
 
         List<String> CATEGORY_NAMES = List.of(
                 "주유", "대형마트", "교통", "교육, 육아", "통신", "해외직구",

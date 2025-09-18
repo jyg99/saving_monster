@@ -109,6 +109,31 @@ public class ResponsiveComponentResizer : MonoBehaviour
             float h  = Mathf.Round(screenH * ph);
             rt.style.fontSize = h * remindFontScale;
         }
+
+        foreach (var slot in root.Query<Label>(className: "pin-input").ToList())
+        {
+            float ph = ExtractPercent(slot, "vh-", defaultInputPercent);
+            float h  = Mathf.Round(screenH * ph);
+            slot.style.height = h;
+
+            float pw = ExtractPercent(slot, "vw-", defaultInputWidthPercent);
+            float w  = Mathf.Round(screenW * pw);
+            slot.style.width = w;
+
+            float f = h * inputFontScale;
+            slot.style.fontSize = f;
+
+            if (sampleInputFontSize <= 0f)
+            {
+                sampleInputFontSize = f;
+
+                foreach (var dash in root.Query<Label>(className: "rrn-dash").ToList())
+                    dash.style.fontSize = sampleInputFontSize;
+
+                foreach (var mask in root.Query<Label>(className: "rrn-mask").ToList())
+                    mask.style.fontSize = sampleInputFontSize;
+            }
+        }
     }
 
     float ExtractPercent(VisualElement ve, string prefix, float fallback)

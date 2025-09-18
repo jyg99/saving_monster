@@ -21,7 +21,7 @@
   align-items: center;
   justify-content: center;
 
-  color: #000000;
+  color: #ede6df;
   border-width: 0;
 }
 
@@ -30,7 +30,7 @@
 }
 
 .btn.danger {
-  color: #ffffff;
+  color: #ede6df;
   background-image: url("../Sprites/Buttons/button_danger.png");
 }
 
@@ -116,6 +116,46 @@
   background-color: rgba(0,0,0,0);
   color: #302520;
   -unity-text-align: middle-left;
+}
+
+.pin-input {
+  border-width: 0;
+  background-color: rgba(0,0,0,0);
+  background-image: url("../Sprites/Inputs/input.png");
+  background-repeat: no-repeat;
+  -unity-background-scale-mode: stretch-to-fill;
+  -unity-slice-left: 9;
+  -unity-slice-right: 9;
+  -unity-slice-top: 8;
+  -unity-slice-bottom: 8;
+
+  -unity-text-align: middle-center;
+  color: #302520;
+  -unity-font-style: bold;
+  font-size: 20px;
+
+  margin-left: 6px;
+  margin-right: 6px;
+  margin-bottom: 8px;
+}
+
+.pin-input.filled { }
+.pin-input.active { border-width: 2px; border-color: #4a3b34; }
+
+#PinHidden {
+  opacity: 0;
+  width: 0px;
+  height: 0px;
+  padding: 0;
+  margin: 0;
+  position: absolute;
+  left: -10000px;
+}
+#PinHidden .unity-base-field__input,
+#PinHidden .unity-text-input {
+  background-color: rgba(0,0,0,0);
+  border-width: 0;
+  padding: 0;
 }
 
 .input-timer {

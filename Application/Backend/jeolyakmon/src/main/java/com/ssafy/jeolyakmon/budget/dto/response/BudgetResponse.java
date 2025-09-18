@@ -20,7 +20,6 @@ public class BudgetResponse {
     private AnalyzeBudget budget;
 
 
-    @JsonProperty("daily_category_spend")
     private List<DailyCategorySpendItem> dailyCategorySpend;
 
     @JsonProperty("transactions")

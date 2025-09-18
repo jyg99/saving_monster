@@ -29,7 +29,7 @@ public class BudgetController {
     @PostMapping("/requestOfDaySpendTest")
     public ResponseEntity<BudgetResponse> generateDailyReports(@RequestBody RequestCardDto requestDto) {
 
-        BudgetResponse body = budgetService.test(requestDto.getPublic_id());
+        BudgetResponse body = budgetService.getDailyReport(requestDto.getPublic_id());
 
         return ResponseEntity.ok(body);
     }

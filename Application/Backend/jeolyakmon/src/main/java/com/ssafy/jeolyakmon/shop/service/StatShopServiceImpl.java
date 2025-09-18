@@ -39,7 +39,7 @@ public class StatShopServiceImpl implements StatShopService {
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 상품입니다."));
 
         // 2. 유저 정보 조회 (지갑 및 구매 기록에 사용)
-        User user = userRepository.findById(requestDTO.getUserId())
+        User user = userRepository.findByPublicId(requestDTO.getPublicId())
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 유저입니다."));
 
         Wallet wallet = walletRepository.findById(user.getId())
@@ -90,7 +90,7 @@ public class StatShopServiceImpl implements StatShopService {
 
         return new StatPurchaseResponseDTO(
                 purchase.getId(),
-                request.getUserId(),
+                request.getPublicId(),
                 request.getPetId(),
                 itemInfo,
                 wallet.getGameCash()
