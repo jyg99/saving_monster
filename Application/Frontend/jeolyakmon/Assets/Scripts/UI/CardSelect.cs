@@ -1,10 +1,12 @@
+// Assets/Scripts/UI/CardSelect.cs
 using System;
-using System.Collections;   
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEngine;
+using UnityEngine.Networking;
 using UnityEngine.UIElements;
-using UnityEngine.Networking; // API 호출용
 
 [RequireComponent(typeof(UIDocument))]
 public class CardSelect : MonoBehaviour
@@ -19,7 +21,7 @@ public class CardSelect : MonoBehaviour
     [Serializable] public class CardListResponse { public List<CardData> REC; }
 
     [Header("데이터 소스 선택")]
-    [SerializeField] private bool useApi = true; // false면 dummyJson, true면 API 호출
+    [SerializeField] private bool useApi = true; // false면 더미 JSON 사용
 
     [Header("API 설정")]
     [SerializeField] private string apiUrl = "http://localhost:8080/api/card/init";
@@ -40,16 +42,38 @@ public class CardSelect : MonoBehaviour
     public IReadOnlyList<CardData> SelectedCards => _selected;
     public event Action<IReadOnlyList<CardData>> OnSelectionChangedMulti;
 
+    void Awake()
+    {
+        Debug.Log("[CardSelect] Awake");
+    }
+
     void OnEnable()
     {
+        Debug.Log("[CardSelect] OnEnable");
+
         _doc = GetComponent<UIDocument>();
-        _scope = _doc.rootVisualElement.Q<VisualElement>("CardSelect") ?? _doc.rootVisualElement;
+        var root = _doc.rootVisualElement;
+        if (root == null)
+        {
+            Debug.LogError("[CardSelect] rootVisualElement is null");
+            return;
+        }
+
+        // UXML 컨테이너 name과 일치하도록 수정(IncomeSelect UXML이면 "IncomeSelect")
+        _scope = root.Q<VisualElement>("CardSelect") ?? root;
 
         _selectAll = _scope.Q<Toggle>("SelectAllToggle");
         _list      = _scope.Q<ListView>("CardList");
         _selWrap   = _scope.Q<VisualElement>("SelWrap");
         _selHelper = _scope.Q<Label>("SelHelper");
 
+        if (_list == null)
+        {
+            Debug.LogError("[CardSelect] CardList not found in scope");
+            return;
+        }
+
+        // ListView 설정
         _list.selectionType   = SelectionType.Multiple;
         _list.itemsSource     = _items;
         _list.fixedItemHeight = 96;
@@ -64,12 +88,12 @@ public class CardSelect : MonoBehaviour
 
         if (useApi)
         {
-            // API에서 가져오기
+            Debug.Log("[CardSelect] Start API fetch");
             StartCoroutine(FetchCardsFromApi());
         }
         else
         {
-            // 더미 JSON에서 가져오기
+            Debug.Log("[CardSelect] Use dummy JSON");
             string dummyJson = @"
             {
               ""REC"": [
@@ -82,12 +106,13 @@ public class CardSelect : MonoBehaviour
         }
     }
 
-    // === API POST 호출 전용 ===
+    // ================== 네트워크 ==================
+
     private IEnumerator FetchCardsFromApi()
     {
         if (string.IsNullOrWhiteSpace(apiUrl))
         {
-            Debug.LogError("[CardSelect] apiUrl이 비어있습니다.");
+            Debug.LogError("[CardSelect] apiUrl is empty");
             yield break;
         }
 
@@ -99,8 +124,9 @@ public class CardSelect : MonoBehaviour
             req.SetRequestHeader("Content-Type", "application/json");
             if (!string.IsNullOrEmpty(bearerToken))
                 req.SetRequestHeader("Authorization", $"Bearer {bearerToken}");
-            req.timeout = requestTimeoutSec;
+            req.timeout = Mathf.Max(1, requestTimeoutSec);
 
+            Debug.Log($"[CardSelect] POST {apiUrl}\nREQ body: {apiRequestBody}");
             yield return req.SendWebRequest();
 
 #if UNITY_2020_2_OR_NEWER
@@ -111,31 +137,75 @@ public class CardSelect : MonoBehaviour
 
             if (hasError)
             {
-                Debug.LogError($"[CardSelect] API 요청 실패: {req.responseCode} {req.error}");
+                string body = req.downloadHandler != null ? req.downloadHandler.text : null;
+
+                // 응답 헤더 덤프
+                var headers = req.GetResponseHeaders();
+                if (headers != null)
+                {
+                    foreach (var kv in headers)
+                        Debug.Log($"[CardSelect] RESP HDR {kv.Key}: {kv.Value}");
+                }
+
+                string parsed = TryExtractErrorMessage(body);
+
+                Debug.LogError(
+                    "[CardSelect] API 요청 실패\n" +
+                    $"- URL: {apiUrl}\n" +
+                    $"- Status: {(int)req.responseCode} {req.responseCode}\n" +
+                    $"- UnityWebRequest.error: {req.error}\n" +
+                    $"- Parsed message: {parsed}\n" +
+                    $"- Raw body:\n{body}"
+                );
                 yield break;
             }
 
             string json = req.downloadHandler.text;
+            Debug.Log($"[CardSelect] API OK, code={(int)req.responseCode}, bytes={(json?.Length ?? 0)}");
+
+            var preview = json != null && json.Length > 200 ? json.Substring(0, 200) + "..." : json;
+            Debug.Log($"[CardSelect] body preview: {preview}");
+
             try
             {
                 SetCardsFromJson(json);
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[CardSelect] JSON 파싱 실패: {ex.Message}\n원문: {json}");
+                Debug.LogError($"[CardSelect] JSON parse error: {ex.Message}\nRAW: {json}");
             }
         }
     }
 
-    // === UI 바인딩 ===
+    private string TryExtractErrorMessage(string json)
+    {
+        if (string.IsNullOrEmpty(json)) return null;
+
+        // 대표 키들을 우선 추출
+        var keys = new[] { "message", "error_description", "detail", "error", "reason" };
+        foreach (var key in keys)
+        {
+            var m = Regex.Match(json, $"\"{key}\"\\s*:\\s*\"(?<msg>.*?)\"", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+            if (m.Success) return $"{key}: {m.Groups["msg"].Value}";
+        }
+
+        // JSON이 아니거나 구조가 다른 경우 앞 부분 미리보기
+        if (json.Length <= 300) return json;
+        return json.Substring(0, 300) + "...";
+    }
+
+    // ================== UI 바인딩 ==================
+
     VisualElement MakeRow()
     {
         var row = new VisualElement { name = "card-item" };
         row.AddToClassList("card-item");
+
         var name = new Label { name = "name" };
         var sub  = new Label { name = "sub"  };
         name.AddToClassList("card-item__name");
         sub.AddToClassList("card-item__sub");
+
         row.Add(name);
         row.Add(sub);
         return row;
@@ -145,8 +215,7 @@ public class CardSelect : MonoBehaviour
     {
         var d = _items[index];
         row.Q<Label>("name").text = string.IsNullOrEmpty(d.cardName) ? "카드이름" : d.cardName;
-        string masked = ShortNo(d.cardNo);
-        row.Q<Label>("sub").text  = $"{masked}, {d.cardIssuerName ?? ""}";
+        row.Q<Label>("sub").text  = $"{ShortNo(d.cardNo)}, {d.cardIssuerName ?? ""}";
         row.EnableInClassList("selected", _list.selectedIndices.Contains(index));
     }
 
@@ -156,21 +225,21 @@ public class CardSelect : MonoBehaviour
         if (selected != null) _selected.AddRange(selected.OfType<CardData>());
         _list.RefreshItems();
         RenderSelected();
-        if (_selectAll != null)
-            _selectAll.SetValueWithoutNotify(_items.Count > 0 && _selected.Count == _items.Count);
+        _selectAll?.SetValueWithoutNotify(_items.Count > 0 && _selected.Count == _items.Count);
         OnSelectionChangedMulti?.Invoke(_selected);
     }
 
     void RenderSelected()
     {
         if (_selWrap == null) return;
+
         _selWrap.Clear();
         if (_selected.Count == 0)
         {
-            if (_selHelper != null) _selHelper.style.display = DisplayStyle.Flex;
+            if (_selHelper != null) _selHelper.style.display = DisplayStyle.Flex;  // ★ null-conditional 제거
             return;
         }
-        if (_selHelper != null) _selHelper.style.display = DisplayStyle.None;
+        if (_selHelper != null) _selHelper.style.display = DisplayStyle.None;      // ★ null-conditional 제거
 
         foreach (var c in _selected)
         {
@@ -193,10 +262,8 @@ public class CardSelect : MonoBehaviour
 
     void OnSelectAllChanged(ChangeEvent<bool> evt)
     {
-        if (evt.newValue)
-            _list.SetSelection(Enumerable.Range(0, _items.Count));
-        else
-            _list.ClearSelection();
+        if (evt.newValue) _list.SetSelection(Enumerable.Range(0, _items.Count));
+        else _list.ClearSelection();
         HandleSelection(_list.selectedItems);
     }
 
@@ -206,12 +273,14 @@ public class CardSelect : MonoBehaviour
         return s.Length <= 4 ? s : $"****-****-****-{s[^4..]}";
     }
 
-    // ====== 외부 주입 API ======
+    // ================== 데이터 주입 ==================
+
     public void SetCardsFromJson(string json)
     {
         var parsed = string.IsNullOrWhiteSpace(json) ? null : JsonUtility.FromJson<CardListResponse>(json);
         SetCards(parsed?.REC);
     }
+
     public void SetCards(IEnumerable<CardData> cards)
     {
         _items.Clear();
