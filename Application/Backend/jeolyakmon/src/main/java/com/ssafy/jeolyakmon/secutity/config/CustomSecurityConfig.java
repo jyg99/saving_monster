@@ -26,7 +26,7 @@ public class CustomSecurityConfig {
                 )
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/**","/api/auth/sms/**", "/api/auth/sms/dev/**").permitAll()    // 요청/검증/DEV 헬퍼
+                        .requestMatchers("**","/api/**","/api/auth/sms/**", "/api/auth/sms/dev/**").permitAll()    // 요청/검증/DEV 헬퍼
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form.disable())
