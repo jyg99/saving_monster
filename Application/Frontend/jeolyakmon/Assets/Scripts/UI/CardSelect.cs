@@ -38,7 +38,8 @@ public class CardSelect : MonoBehaviour
     UIDocument _doc;
     VisualElement _scope;
     ListView _list;
-    Toggle _selectAll; // 선택일괄 토글(있을 때만)
+    Toggle _selectAll;           // 선택일괄 토글(있을 때만)
+    Button _nextBtn;             // ★ 추가: Next 버튼
 
     // ====== 상태 ======
     readonly List<CardData> _items = new();
@@ -68,6 +69,19 @@ public class CardSelect : MonoBehaviour
 
         _selectAll?.RegisterValueChangedCallback(OnSelectAllChanged);
 
+        // ★ 추가: NextBtn 바인딩
+        _nextBtn = _scope.Q<Button>("NextBtn");
+        if (_nextBtn == null)
+        {
+            Debug.LogWarning("[CardSelect] NextBtn not found in scope");
+        }
+        else
+        {
+            _nextBtn.clicked -= GoNext; // 중복 방지
+            _nextBtn.clicked += GoNext;
+            Debug.Log("[CardSelect] NextBtn bound to GoNext()");
+        }
+
         if (useApi) StartCoroutine(FetchCardsFromApi());
         else
         {
@@ -81,8 +95,12 @@ public class CardSelect : MonoBehaviour
         }
     }
 
-    // ================== 네트워크 ==================
+    void OnDisable()
+    {
+        if (_nextBtn != null) _nextBtn.clicked -= GoNext;
+    }
 
+    // ================== 네트워크 ==================
     private IEnumerator FetchCardsFromApi()
     {
         if (string.IsNullOrWhiteSpace(apiUrl)) { Debug.LogError("[CardSelect] apiUrl is empty"); yield break; }
@@ -145,7 +163,6 @@ public class CardSelect : MonoBehaviour
     }
 
     // ================== ListView 행 구성 ==================
-
     VisualElement MakeRow()
     {
         var row = new VisualElement { name = "card-item" };
@@ -234,8 +251,6 @@ public class CardSelect : MonoBehaviour
     }
 
     // ================== 데이터 주입 ==================
-
-    // 루트가 배열일 때만 처리
     public void SetCardsFromJson(string json)
     {
         if (string.IsNullOrWhiteSpace(json)) { SetCards(null); return; }
@@ -263,7 +278,35 @@ public class CardSelect : MonoBehaviour
         _selected.Clear();
 
         _list.RefreshItems();
-        // 초기에는 아무것도 선택되지 않음
         OnSelectionChangedMulti?.Invoke(_selected);
     }
-}
+
+    // ================== Next 이동 & 전달 ==================
+    void GoNext()
+    {
+        // 1) 선택된 카드들의 cardNo만 수집
+        var cardNos = _selIndices
+            .Where(i => i >= 0 && i < _items.Count)
+            .Select(i => _items[i]?.cardNo)
+            .Where(s => !string.IsNullOrEmpty(s))
+            .Distinct()
+            .ToList();
+
+        // 2) RouteData에 저장
+        RouteData.SelectedCardNos = new List<string>(cardNos);
+
+        // 3) 로그
+        Debug.Log($"[CardSelect] Next → RouteData.SelectedCardNos[{cardNos.Count}] = [{string.Join(", ", cardNos)}]");
+
+        // 4) 다음 라우트로 이동
+        var router = UnityEngine.Object.FindFirstObjectByType<AppRouter>();
+        if (router != null)
+        {
+            router.Navigate("IncomeSelect");
+        }
+        else
+        {
+            Debug.LogWarning("[CardSelect] AppRouter not found. Navigation skipped.");
+        }
+    }
+} // 여기서 클래스 종료
