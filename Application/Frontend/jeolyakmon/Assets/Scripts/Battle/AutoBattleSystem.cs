@@ -84,13 +84,15 @@ public class AutoBattleSystem : MonoBehaviour
         if (!monsterUnit.IsAlive())
         {
             int crystalGained = monsterUnit.monsterStats.crystalYield;
-            
+            rewardCrystalText.text = crystalGained.ToString();
             // 최종 결과 메시지를 보여주고 결과 창 열기
             StartCoroutine(ShowFinalResult($"승리! 크리스탈 {crystalGained}개 획득!", true, crystalGained));
             
         }
         else
         {
+            defeatPanel.SetActive(true);
+            //패배 시 켜지는 윈도우
             StartCoroutine(ShowFinalResult("패배... 플레이어가 쓰러졌습니다.", false, 0));
         }
         // 결과 창 띄워주기
@@ -109,7 +111,7 @@ public class AutoBattleSystem : MonoBehaviour
     /// 
     private IEnumerator ShowFinalResult(string message, bool isVictory, int crystalAmount)
     {
-        resultWindow.SetActive(true);
+        //resultWindow.SetActive(true);
         
         battleLogText.text = message;
         yield return new WaitForSeconds(1.5f); // 최종 메시지를 잠시 보여줌
@@ -149,14 +151,13 @@ public class AutoBattleSystem : MonoBehaviour
         }
         else
         {
-            defeatPanel.SetActive(true);
-            //패배 시 켜지는 윈도우
+
             
             if (PlayerDataManager.Instance != null)
             {
                 PlayerDataManager.Instance.OnBattleLost();
             }
-            battleWindow.SetActive(false);
+           
         }
         
         bool inputReceived = false;

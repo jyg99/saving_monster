@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MonsterData
   monsterName: slime
   monsterPrefab: {fileID: 6146239000383075551, guid: 16dbf598d8a6157408bf25ff524dd7dd, type: 3}
-  maxHp: 40
-  attack: 2
+  maxHp: 100
+  attack: 5
   defense: 0
-  crystalYield: 1
+  crystalYield: 50

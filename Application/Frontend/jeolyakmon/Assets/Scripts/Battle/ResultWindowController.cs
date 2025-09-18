@@ -20,8 +20,7 @@ public class ResultWindowController : MonoBehaviour
     public GameObject dialogueGroup;
     void Awake()
     {
-        // 버튼에 리스너(클릭 시 실행될 함수)를 미리 연결해 둡니다.
-        closeButton.onClick.AddListener(CloseWindow);
+
         goToMainButton.onClick.AddListener(GoToMainScene);
         
         // 시작 시에는 창을 닫아 둡니다.
