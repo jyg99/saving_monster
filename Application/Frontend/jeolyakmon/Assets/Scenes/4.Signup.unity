@@ -226,7 +226,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 1.68
+  orthographic size: 1.945
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -413,6 +413,11 @@ MonoBehaviour:
     nextKey: 
     logicClassNames:
     - IncomeSelect
+  - key: GoalShow
+    screen: {fileID: 9197481963319205126, guid: 5b8066a6365ccbb43a937ba77e7130fc, type: 3}
+    nextKey: 
+    logicClassNames:
+    - GoalShow
 --- !u!114 &52772025
 MonoBehaviour:
   m_ObjectHideFlags: 0
