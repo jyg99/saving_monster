@@ -226,7 +226,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 1.845
+  orthographic size: 0.31
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -390,7 +390,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AppRouter
   mainName: Main
-  startKey: SignupForm
+  startKey: CardSelect
   routes:
   - key: SignupForm
     screen: {fileID: 9197481963319205126, guid: 9964402bfda2b464e9ff6a6c4957687d, type: 3}
@@ -410,8 +410,14 @@ MonoBehaviour:
     logicClassNames: []
   - key: PinForm
     screen: {fileID: 9197481963319205126, guid: b92cf84992952914f9bf918685c4b785, type: 3}
-    nextKey: PinForm
-    logicClassNames: []
+    nextKey: CardSelect
+    logicClassNames:
+    - CardSelect
+  - key: CardSelect
+    screen: {fileID: 9197481963319205126, guid: 1dbc2fd82e9f7f54c8bf044b573dd10a, type: 3}
+    nextKey: CardSelect
+    logicClassNames:
+    - CardSelect
 --- !u!114 &52772025
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -436,6 +442,8 @@ MonoBehaviour:
     title: "\uACC4\uC88C\uC778\uC99D"
   - key: PinForm
     title: "PIN\uC124\uC815"
+  - key: CardSelect
+    title: "\uCE74\uB4DC\uC120\uD0DD"
 --- !u!1 &128709036
 GameObject:
   m_ObjectHideFlags: 0
