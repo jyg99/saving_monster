@@ -9,7 +9,7 @@ public class AccountVerForm : MonoBehaviour
     [Header("API")]
     [SerializeField] private string apiUrl = "http://J13C106.p.ssafy.io:8080/api/kyc/one-won/start";
     [SerializeField] private string publicId = "01K5EH84AHVD08NADY6F5DP11T";
-    [SerializeField] private string accountNo = "0012240755282606";
+    [SerializeField] private string accountNo = "9991157739764190";
     [SerializeField] private int requestTimeoutSec = 10;
     [SerializeField] private string bearerToken = ""; // 필요 시 토큰 세팅
 
