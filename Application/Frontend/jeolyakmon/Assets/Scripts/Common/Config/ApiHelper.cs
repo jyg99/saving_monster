@@ -6,16 +6,14 @@ using UnityEngine.Networking;
 
 public static class ApiHelper
 {
-    // GET 요청을 위한 헬퍼 함수
-    public static IEnumerator GetRequest(string uri, Action<string, bool> callback)
+    // GET 요청
+    public static IEnumerator GetRequest(string endpoint, Action<string, bool> callback)
     {
-        using (UnityWebRequest webRequest = UnityWebRequest.Get(uri))
+        string fullUrl = GameManager.instance.baseUrl + endpoint;
+
+        using (UnityWebRequest webRequest = UnityWebRequest.Get(fullUrl))
         {
-            // 토큰이 있다면 헤더에 추가
-            if (!string.IsNullOrEmpty(TokenManager.JwtToken))
-            {
-                webRequest.SetRequestHeader("Authorization", "Bearer " + TokenManager.JwtToken);
-            }
+            AddAuthorizationHeader(webRequest);
 
             yield return webRequest.SendWebRequest();
 
@@ -23,21 +21,19 @@ public static class ApiHelper
         }
     }
 
-    // POST 요청을 위한 헬퍼 함수
-    public static IEnumerator PostRequest(string uri, string jsonData, Action<string, bool> callback)
+    // POST 요청
+    public static IEnumerator PostRequest(string endpoint, string jsonData, Action<string, bool> callback)
     {
-        using (UnityWebRequest webRequest = new UnityWebRequest(uri, "POST"))
+        string fullUrl = GameManager.instance.baseUrl + endpoint;
+
+        using (UnityWebRequest webRequest = new UnityWebRequest(fullUrl, "POST"))
         {
             byte[] bodyRaw = Encoding.UTF8.GetBytes(jsonData);
             webRequest.uploadHandler = new UploadHandlerRaw(bodyRaw);
             webRequest.downloadHandler = new DownloadHandlerBuffer();
             webRequest.SetRequestHeader("Content-Type", "application/json");
 
-            // 토큰이 있다면 헤더에 추가
-            if (!string.IsNullOrEmpty(TokenManager.JwtToken))
-            {
-                webRequest.SetRequestHeader("Authorization", "Bearer " + TokenManager.JwtToken);
-            }
+            AddAuthorizationHeader(webRequest);
 
             yield return webRequest.SendWebRequest();
 
@@ -45,7 +41,14 @@ public static class ApiHelper
         }
     }
 
-    // 공통 응답 처리 로직
+    private static void AddAuthorizationHeader(UnityWebRequest request)
+    {
+        if (!string.IsNullOrEmpty(TokenManager.JwtToken))
+        {
+            request.SetRequestHeader("Authorization", "Bearer " + TokenManager.JwtToken);
+        }
+    }
+
     private static void HandleResponse(UnityWebRequest webRequest, Action<string, bool> callback)
     {
         switch (webRequest.result)

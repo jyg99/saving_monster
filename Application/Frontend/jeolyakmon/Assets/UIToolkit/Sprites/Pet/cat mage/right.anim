@@ -6,7 +6,7 @@ AnimationClip:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: idle
+  m_Name: right
   serializedVersion: 7
   m_Legacy: 0
   m_Compressed: 0
@@ -21,13 +21,13 @@ AnimationClip:
   - serializedVersion: 2
     curve:
     - time: 0
-      value: {fileID: 1075993247170539406, guid: e56af0209f7e1ba46a359b4cc3824a32, type: 3}
+      value: {fileID: -1673087972339076513, guid: 8a3f2428e242a22499f97c89543149cc, type: 3}
     - time: 0.083333336
-      value: {fileID: 8903766432266672828, guid: 988e9aa11ee7f7540978fa2e9c8628b4, type: 3}
+      value: {fileID: 1333317113659491242, guid: 524b02248b3c36b4db79f614682e7046, type: 3}
     - time: 0.16666667
-      value: {fileID: -8011232210612190053, guid: e84a8c02923744f47b46be89fe674c52, type: 3}
+      value: {fileID: 4148808594570086881, guid: a87c909b140fbec4da9beb2603ee7de9, type: 3}
     - time: 0.25
-      value: {fileID: -990096894683158560, guid: 1d3ab88afdc259a4fa5a3296ddbc1f7b, type: 3}
+      value: {fileID: -6615378876837067587, guid: 2415a60d2e633e643b3148247129ba92, type: 3}
     attribute: m_Sprite
     path: 
     classID: 212
@@ -50,10 +50,10 @@ AnimationClip:
       isIntCurve: 0
       isSerializeReferenceCurve: 0
     pptrCurveMapping:
-    - {fileID: 1075993247170539406, guid: e56af0209f7e1ba46a359b4cc3824a32, type: 3}
-    - {fileID: 8903766432266672828, guid: 988e9aa11ee7f7540978fa2e9c8628b4, type: 3}
-    - {fileID: -8011232210612190053, guid: e84a8c02923744f47b46be89fe674c52, type: 3}
-    - {fileID: -990096894683158560, guid: 1d3ab88afdc259a4fa5a3296ddbc1f7b, type: 3}
+    - {fileID: -1673087972339076513, guid: 8a3f2428e242a22499f97c89543149cc, type: 3}
+    - {fileID: 1333317113659491242, guid: 524b02248b3c36b4db79f614682e7046, type: 3}
+    - {fileID: 4148808594570086881, guid: a87c909b140fbec4da9beb2603ee7de9, type: 3}
+    - {fileID: -6615378876837067587, guid: 2415a60d2e633e643b3148247129ba92, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}

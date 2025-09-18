@@ -82,11 +82,11 @@ public class PetStatsServiceImpl implements PetStatsService {
                 .orElseThrow(() -> new IllegalArgumentException("해당 펫의 스탯 정보를 찾을 수 없습니다. petId=" + petId));
 
         petStats.updateStats(
-                requestDto.getHp(),
-                requestDto.getAtk(),
-                requestDto.getDef(),
-                requestDto.getSpd(),
-                requestDto.getCrit()
+                petStats.getHp()+requestDto.getHp(),
+                petStats.getAtk()+requestDto.getAtk(),
+                petStats.getDef()+requestDto.getDef(),
+                petStats.getSpd()+requestDto.getSpd(),
+                petStats.getCrit()+requestDto.getCrit()
         );
 
         // 변경 감지(Dirty Checking)에 의해 트랜잭션 종료 시 자동 업데이트됨

@@ -13,7 +13,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class StatPurchaseResponseDTO {
     private Long purchaseId;
-    private Long userId;
+    private String publicId;
     private Long appliedPetId;
     private PurchasedItemInfo purchasedItem;
     private Long remainingCash; // 남은 재화
