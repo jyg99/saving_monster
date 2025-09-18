@@ -4,6 +4,7 @@ package com.ssafy.jeolyakmon.card.service;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ssafy.jeolyakmon.card.dto.Response.DailySpendDto;
 import com.ssafy.jeolyakmon.card.repository.BudgetRepository;
 import com.ssafy.jeolyakmon.card.dto.Response.BudgetResponseDto;
 import com.ssafy.jeolyakmon.card.dto.Response.DaySpendDto;
@@ -52,6 +53,19 @@ public class CardService {
 
     @Value("${spring.datasource.apikey}")
     private String apiBaseKey;
+
+
+    @Transactional(readOnly = true)
+    public List<DailySpendDto> findDailySpend(User user, LocalDate start, LocalDate end){
+
+        if (user == null || start == null || end == null || end.isBefore(start)) {
+            return Collections.emptyList();
+        }
+
+        return tRawRepo.findDailyRowsByDate(user.getId(), "1" ,start, end);
+
+    }
+
 
     @Transactional
     public Long calDayMoney(String publicId, String transactionType){
