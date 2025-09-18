@@ -19,6 +19,7 @@ public class UserService {
     private final MemberRepository memberRepository;
     private final CryptoUtil cryptoUtil;
     private final SmsGateService smsGate;
+    private final ExternalService externalService;
 
     @Transactional
     public User signUp(SignUpRequest req) {
@@ -37,6 +38,8 @@ public class UserService {
                 user.setPhoneEnc(cryptoUtil.encrypt(phoneNorm));
                 // publicId는 @PrePersist에서 자동 생성
                 User saved = memberRepository.saveAndFlush(user); // 즉시 flush해서 제약 위반을 여기서 잡음
+                String userKey = externalService.registerMemberAndSaveUserKey(saved);
+                saved.setUserKey(userKey);
 
                 // ✅ 가입 직후 ENROLL 윈도우 부여 (publicId 기준)
                 smsGate.grantEnrollWindow(saved.getPublicId());
@@ -50,4 +53,8 @@ public class UserService {
             }
         }
     }
+
+
+
+
 }
