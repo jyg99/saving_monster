@@ -226,7 +226,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 1.935
+  orthographic size: 1.68
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -291,7 +291,6 @@ GameObject:
   m_Component:
   - component: {fileID: 52772021}
   - component: {fileID: 52772020}
-  - component: {fileID: 52772022}
   - component: {fileID: 52772023}
   - component: {fileID: 52772024}
   - component: {fileID: 52772025}
@@ -340,19 +339,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &52772022
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 52772019}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 02f507dbe85a6e44092795294a554941, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::QuickUITKImage
-  headerTemplate: {fileID: 0}
 --- !u!114 &52772023
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -390,16 +376,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AppRouter
   mainName: Main
-  startKey: CardSelect
+  startKey: SignupForm
   routes:
   - key: SignupForm
     screen: {fileID: 9197481963319205126, guid: 9964402bfda2b464e9ff6a6c4957687d, type: 3}
     nextKey: SmsForm
-    logicClassNames: []
+    logicClassNames:
+    - SignupFormController
   - key: SmsForm
     screen: {fileID: 9197481963319205126, guid: 9a06f67111d4ee74a85bac795f389809, type: 3}
     nextKey: AccountForm
-    logicClassNames: []
+    logicClassNames:
+    - SmsFormController
   - key: AccountForm
     screen: {fileID: 9197481963319205126, guid: 86a6ef8c05bc95e4fb3b2f0fe7ba1c4f, type: 3}
     nextKey: AccountVerForm
@@ -407,12 +395,14 @@ MonoBehaviour:
   - key: AccountVerForm
     screen: {fileID: 9197481963319205126, guid: 441e501115c6b0641966f660705cb1b2, type: 3}
     nextKey: PinForm
-    logicClassNames: []
+    logicClassNames:
+    - PinInput
   - key: PinForm
     screen: {fileID: 9197481963319205126, guid: b92cf84992952914f9bf918685c4b785, type: 3}
     nextKey: CardSelect
     logicClassNames:
     - CardSelect
+    - PinInput
   - key: CardSelect
     screen: {fileID: 9197481963319205126, guid: 1dbc2fd82e9f7f54c8bf044b573dd10a, type: 3}
     nextKey: 
@@ -605,6 +595,53 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1104817932
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1104817934}
+  - component: {fileID: 1104817933}
+  m_Layer: 0
+  m_Name: GameManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1104817933
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1104817932}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ccf2656c440448c46a8b8fdb135034dd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameManager
+  baseUrl: http://J13C106.p.ssafy.io:8080/api/
+  ablityIndex: 1
+  uuid: 4
+--- !u!4 &1104817934
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1104817932}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -613,3 +650,4 @@ SceneRoots:
   - {fileID: 710681653}
   - {fileID: 18536894}
   - {fileID: 52772021}
+  - {fileID: 1104817934}

@@ -24,7 +24,10 @@ public static class ApiHelper
     // POST 요청
     public static IEnumerator PostRequest(string endpoint, string jsonData, Action<string, bool> callback)
     {
-        string fullUrl = GameManager.instance.baseUrl + endpoint;
+        string baseUrl = GameManager.instance?.baseUrl ?? "http://J13C106.p.ssafy.io:8080/api/";
+        string fullUrl = baseUrl + endpoint;
+        
+        Debug.Log($"API 요청: {fullUrl}");
 
         using (UnityWebRequest webRequest = new UnityWebRequest(fullUrl, "POST"))
         {
@@ -32,8 +35,9 @@ public static class ApiHelper
             webRequest.uploadHandler = new UploadHandlerRaw(bodyRaw);
             webRequest.downloadHandler = new DownloadHandlerBuffer();
             webRequest.SetRequestHeader("Content-Type", "application/json");
+            webRequest.SetRequestHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
 
-            AddAuthorizationHeader(webRequest);
+            // AddAuthorizationHeader(webRequest); // 임시로 비활성화 - SMS 인증에는 Authorization 불필요
 
             yield return webRequest.SendWebRequest();
 
@@ -55,15 +59,15 @@ public static class ApiHelper
         {
             case UnityWebRequest.Result.ConnectionError:
             case UnityWebRequest.Result.DataProcessingError:
-                Debug.LogError("Error: " + webRequest.error);
+                Debug.LogError($"API 연결 오류: {webRequest.error} | URL: {webRequest.url}");
                 callback?.Invoke(webRequest.error, false);
                 break;
             case UnityWebRequest.Result.ProtocolError:
-                Debug.LogError("HTTP Error: " + webRequest.error);
+                Debug.LogError($"API HTTP 오류: {webRequest.responseCode} | {webRequest.error}");
                 callback?.Invoke(webRequest.error, false);
                 break;
             case UnityWebRequest.Result.Success:
-                Debug.Log("Received: " + webRequest.downloadHandler.text);
+                Debug.Log($"API 성공: {webRequest.responseCode}");
                 callback?.Invoke(webRequest.downloadHandler.text, true);
                 break;
         }

@@ -8,16 +8,6 @@
     </ui:VisualElement>
 
     <ui:VisualElement class="form-row">
-      <ui:Label class="input-label rrn-label" text="주민번호"/>
-      <ui:VisualElement class="rrn-row">
-        <ui:TextField class="pill-input vw-40 vh-4"/>
-        <ui:Label class="rrn-dash" text=" - "/>
-        <ui:TextField class="pill-input vw-10 vh-4"/>
-        <ui:Label class="rrn-mask" text=" ******"/>
-      </ui:VisualElement>
-    </ui:VisualElement>
-
-    <ui:VisualElement class="form-row">
       <ui:Label class="input-label" text="전화번호"/>
       <ui:TextField class="pill-input vh-4 vw-80" name="PhoneField"/>
     </ui:VisualElement>
