@@ -56,4 +56,10 @@ public class StatViewer : MonoBehaviour
             hpText.text = "Failed to load pet stats: " + response;
         }
     }
+    public void RefreshStat()
+    {
+        string publicId = GameManager.instance.uuid;
+        string endpoint = $"pets/{publicId}/stats/1"; // petId 1 고정
+        StartCoroutine(ApiHelper.GetRequest(endpoint, OnApiResponse));
+    }
 }
