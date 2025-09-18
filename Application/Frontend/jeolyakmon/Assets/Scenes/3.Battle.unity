@@ -5417,6 +5417,7 @@ MonoBehaviour:
   defeatPanel: {fileID: 78876733}
   battlePanel: {fileID: 1867185322}
   battleLogText: {fileID: 491968337}
+  walletViewer: {fileID: 724048113}
 --- !u!1 &1950471501
 GameObject:
   m_ObjectHideFlags: 0
