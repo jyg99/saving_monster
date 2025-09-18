@@ -34,9 +34,30 @@ dependencies {
     annotationProcessor 'org.projectlombok:lombok'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // Redis
+    implementation "org.springframework.boot:spring-boot-starter-data-redis"
+
+    // spring security
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+
+    // jwt
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+
+    // Valudation
+    implementation "org.springframework.boot:spring-boot-starter-validation"
+
+    // ULID
+    implementation "com.github.f4b6a3:ulid-creator:5.2.3"
+
+    // Auth0
+    implementation 'com.auth0:java-jwt:4.4.0'
+
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.7.0'
 
 }
+
 
 tasks.named('test') {
     useJUnitPlatform()
