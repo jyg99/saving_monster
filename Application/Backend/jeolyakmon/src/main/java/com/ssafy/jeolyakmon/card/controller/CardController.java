@@ -1,7 +1,8 @@
-package com.ssafy.jeolyakmon.card;
+package com.ssafy.jeolyakmon.card.controller;
 
 
 import com.ssafy.jeolyakmon.card.dto.Request.BudgetRequestDto;
+import com.ssafy.jeolyakmon.card.dto.Request.RequestCardListDto;
 import com.ssafy.jeolyakmon.card.dto.Response.BudgetResponseDto;
 import com.ssafy.jeolyakmon.card.dto.Response.DaySpendDto;
 import com.ssafy.jeolyakmon.card.dto.Request.RequestCardDto;
@@ -34,9 +35,12 @@ public class CardController {
 
 
     @PostMapping("/income")
-    public ResponseEntity<List<IncomeResponseDto>> incomeAll(@RequestBody RequestCardDto requestDto){
+    public ResponseEntity<List<IncomeResponseDto>> incomeAll(@RequestBody RequestCardListDto requestDto){
 
-        List<IncomeResponseDto> list = cardService.findAllIncome(requestDto.getPublic_id());
+
+        List<String> chk = requestDto.getCardsNo();
+
+        List<IncomeResponseDto> list = cardService.findAllIncome(requestDto.getPublic_id(), requestDto.getCardsNo());
 
         return ResponseEntity.ok(list);
     }
@@ -53,14 +57,6 @@ public class CardController {
     public ResponseEntity<List<DaySpendDto>> DaySpend(@RequestBody RequestCardDto requestDto){
 
         List<DaySpendDto> list = cardService.findDaySpend(requestDto.getPublic_id());
-
-        for(DaySpendDto dto : list){
-            System.out.println("Dayspend 설명");
-            System.out.println("amount : " + dto.getAmount());
-            System.out.println("cat_type : " + dto.getCatType());
-            System.out.println("cat_type : " + dto.getSpendTime());
-            System.out.println("merchant_type : " + dto.getMerchantName());
-        }
 
         return ResponseEntity.ok(list);
     }

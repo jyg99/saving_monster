@@ -4,6 +4,7 @@ package com.ssafy.jeolyakmon.card.service;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ssafy.jeolyakmon.card.dto.Response.DailySpendDto;
 import com.ssafy.jeolyakmon.card.repository.BudgetRepository;
 import com.ssafy.jeolyakmon.card.dto.Response.BudgetResponseDto;
 import com.ssafy.jeolyakmon.card.dto.Response.DaySpendDto;
@@ -52,6 +53,19 @@ public class CardService {
 
     @Value("${spring.datasource.apikey}")
     private String apiBaseKey;
+
+
+    @Transactional(readOnly = true)
+    public List<DailySpendDto> findDailySpend(User user, LocalDate start, LocalDate end){
+
+        if (user == null || start == null || end == null || end.isBefore(start)) {
+            return Collections.emptyList();
+        }
+
+        return tRawRepo.findDailyRowsByDate(user.getId(), "1" ,start, end);
+
+    }
+
 
     @Transactional
     public Long calDayMoney(String publicId, String transactionType){
@@ -129,9 +143,24 @@ public class CardService {
     }
 
 
-    public List<IncomeResponseDto>  findAllIncome(String publicId){
+    public List<IncomeResponseDto>  findAllIncome(String publicId, List<String> cardNos){
 
         User user = cardQueryService.getById(publicId);
+
+        List<String> targetCards = Optional.ofNullable(cardNos)
+                .orElseGet(Collections::emptyList)
+                .stream()
+                .filter(Objects::nonNull)
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .distinct()
+                .toList();
+
+        if (targetCards.isEmpty()) {
+            return Collections.emptyList(); // 카드 선택이 없으면 바로 종료
+        }
+
+
 
         ZoneId KST = ZoneId.of("Asia/Seoul");
         LocalDate today = LocalDate.now(KST);
@@ -141,15 +170,32 @@ public class CardService {
         DateTimeFormatter HHMMSS = DateTimeFormatter.ofPattern("HHmmss");
 
         List<TransactionsRaw> rows =
-                tRawRepo.findByUserIdAndSpendDateBetweenAndTransactionType(user.getId(), start, end, "2");
+                tRawRepo.findByUserIdAndCardIdInAndSpendDateBetweenAndTransactionTypeOrderBySpendDateDescSpendTimeDesc(
+                        user.getId(), targetCards, start, end, "2");
+
+//        return rows.stream()
+//                .map(t -> IncomeResponseDto.builder()
+//                        .amount(t.getAmount())
+//                        .date(t.getSpendDate())                               // 필요시 .format(DateTimeFormatter.BASIC_ISO_DATE) -> "yyyyMMdd"
+//                        .time(t.getSpendTime().toLocalTime().format(HHMMSS))  // "HHmmss" 예: 120530
+//                        .merchantName(t.getMerchantName())
+//                        .build())
+//                .toList();
 
         return rows.stream()
-                .map(t -> IncomeResponseDto.builder()
-                        .amount(t.getAmount())
-                        .date(t.getSpendDate())                               // 필요시 .format(DateTimeFormatter.BASIC_ISO_DATE) -> "yyyyMMdd"
-                        .time(t.getSpendTime().toLocalTime().format(HHMMSS))  // "HHmmss" 예: 120530
-                        .merchantName(t.getMerchantName())
-                        .build())
+                .map(t -> {
+                    String timeStr = null;
+                    if (t.getSpendTime() != null) {
+                        // spendTime이 LocalDateTime 가정
+                        timeStr = t.getSpendTime().toLocalTime().format(HHMMSS);
+                    }
+                    return IncomeResponseDto.builder()
+                            .amount(t.getAmount())
+                            .date(t.getSpendDate())       // 필요하면 .format(DateTimeFormatter.BASIC_ISO_DATE)
+                            .time(timeStr)                // "HHmmss"
+                            .merchantName(t.getMerchantName())
+                            .build();
+                })
                 .toList();
     }
 

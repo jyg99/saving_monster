@@ -8,8 +8,10 @@ import com.ssafy.jeolyakmon.card.dto.Response.IncomeResponseDto;
 import com.ssafy.jeolyakmon.card.repository.TransactionsRawRepository;
 import com.ssafy.jeolyakmon.card.service.CardQueryService;
 import com.ssafy.jeolyakmon.card.service.CardService;
+import com.ssafy.jeolyakmon.common.repository.UserRepository;
 import com.ssafy.jeolyakmon.entity.Budget;
 import com.ssafy.jeolyakmon.entity.User;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -23,9 +25,18 @@ import java.time.ZoneId;
 @RequiredArgsConstructor
 public class BudgetService {
 
+    private final UserRepository userRepository;
     private final CardQueryService cardQueryService;
     private final CardService cardService;
     private final TransactionsRawRepository tRawRepo;
+
+    public AnalyzeBudget getBudgetById(String publicId){
+
+        User user = userRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new EntityNotFoundException("User not found: " + publicId));
+
+        return null;
+    }
 
 
     public BudgetResponse getDailyReport(String publicId){
