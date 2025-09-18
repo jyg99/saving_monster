@@ -21,7 +21,8 @@ public class AutoBattleSystem : MonoBehaviour
     public GameObject battlePanel;
     [Header("UI References")]
     public TextMeshProUGUI battleLogText; // 인스펙터에서 LogText 연결
-    
+
+    public WalletViewer walletViewer;
     private bool isBattling = false;
 
     public void StartAutoBattle(PetStatsResponseDTO playerServerStats, MonsterData monsterData)
@@ -141,6 +142,8 @@ public class AutoBattleSystem : MonoBehaviour
             {
                 //승리 시 켜지는 윈도우
                 clearPanel.SetActive(true);
+                //지갑 갱신
+                walletViewer.RefreshWallet();
             }
             else
             {

@@ -1,16 +1,48 @@
+using System;
+using TMPro;
 using UnityEngine;
 
 public class WalletViewer : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+
+    [Serializable]
+    public class WalletResponse
     {
-        
+        public int userId;
+        public long gameCash;
+        public long crystal;
     }
 
-    // Update is called once per frame
-    void Update()
+    public TextMeshProUGUI cashText;
+    public TextMeshProUGUI crystalText;
+
+    private void Start()
     {
-        
+        string publicId = GameManager.instance.uuid;
+        string endpoint = $"wallets/{publicId}";
+
+        StartCoroutine(ApiHelper.GetRequest(endpoint, OnApiResponse));
+    }
+
+    private void OnApiResponse(string response, bool success)
+    {
+        if (success)
+        {
+            WalletResponse wallet = JsonUtility.FromJson<WalletResponse>(response);
+
+            cashText.text = wallet.gameCash.ToString();
+            crystalText.text = wallet.crystal.ToString();
+        }
+        else
+        {
+            cashText.text = "Failed to load cash";
+            crystalText.text = "Failed to load crystal";
+        }
+    }
+    public void RefreshWallet()
+    {
+        string publicId = GameManager.instance.uuid;
+        string endpoint = $"wallets/{publicId}";
+        StartCoroutine(ApiHelper.GetRequest(endpoint, OnApiResponse));
     }
 }
