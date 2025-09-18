@@ -213,6 +213,39 @@
   -unity-font-definition: url("../../Assets/Fonts/NeoDunggeunmoPro-Regular.ttf");
 }
 
+.card {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border-width: 1px;
+  border-color: #dcdcdc;
+  background-color: #ffffff;
+  margin-bottom: 8px;
+}
+
+/* 선택된 카드 */
+.selected-card {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border-width: 2px;
+  border-color: #4a8ef7;
+  background-color: #eef4ff;
+  margin-bottom: 8px;
+  /* 살짝 그림자 */
+  -unity-font-style: bold;
+}
+
+/* 텍스트 라벨들 */
+.card__name {
+  font-size: 14px;
+  -unity-font-style: bold;
+  margin-bottom: 3px;
+}
+
+.card__sub {
+  font-size: 12px;
+  color: #666666;
+}
+
 .form-button-row {
   display: flex;
   justify-content: center;
