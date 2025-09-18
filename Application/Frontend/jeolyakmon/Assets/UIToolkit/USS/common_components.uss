@@ -158,16 +158,6 @@
   padding: 0;
 }
 
-.input-timer {
-  position: absolute;
-  margin-right: 5%;
-  top: 0;
-  bottom: 0;
-  -unity-text-align: middle-right;
-  color: #C64;
-  pointer-events: none;
-}
-
 .rrn-row {
   display: flex;
   flex-direction: row;
@@ -213,38 +203,53 @@
   -unity-font-definition: url("../../Assets/Fonts/NeoDunggeunmoPro-Regular.ttf");
 }
 
+#CardList {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 .card {
-  padding: 10px 12px;
-  border-radius: 10px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 16px;
   border-width: 1px;
   border-color: #dcdcdc;
   background-color: #ffffff;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
+
+  min-height: 100px;
+  flex-direction: column;
 }
 
-/* 선택된 카드 */
 .selected-card {
-  padding: 10px 12px;
-  border-radius: 10px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 16px;
   border-width: 2px;
   border-color: #4a8ef7;
   background-color: #eef4ff;
-  margin-bottom: 8px;
-  /* 살짝 그림자 */
-  -unity-font-style: bold;
+  margin-bottom: 12px;
+
+  min-height: 100px;
+  flex-direction: column;
 }
 
-/* 텍스트 라벨들 */
 .card__name {
-  font-size: 14px;
+  font-size: 32px;
   -unity-font-style: bold;
-  margin-bottom: 3px;
+  margin-bottom: 6px;
+  color: #2b2b2b;
+  -unity-font-definition: url("../../Assets/Fonts/NeoDunggeunmoPro-Regular.ttf");
 }
 
 .card__sub {
-  font-size: 12px;
+  font-size: 24px;
   color: #666666;
+  -unity-font-definition: url("../../Assets/Fonts/NeoDunggeunmoPro-Regular.ttf");
 }
+
 
 .form-button-row {
   display: flex;

@@ -7,8 +7,7 @@
 
         <ui:ListView name="CardList"
                      selectionType="Multiple"
-                     virtualizationMethod="FixedHeight"
-                     fixedItemHeight="96" />
+                     virtualizationMethod="FixedHeight" />
       </ui:VisualElement>
 
     </ui:VisualElement>

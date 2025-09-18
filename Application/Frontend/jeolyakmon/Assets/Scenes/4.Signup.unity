@@ -226,7 +226,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 0.31
+  orthographic size: 1.935
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -415,9 +415,14 @@ MonoBehaviour:
     - CardSelect
   - key: CardSelect
     screen: {fileID: 9197481963319205126, guid: 1dbc2fd82e9f7f54c8bf044b573dd10a, type: 3}
-    nextKey: CardSelect
+    nextKey: 
     logicClassNames:
     - CardSelect
+  - key: IncomeSelect
+    screen: {fileID: 9197481963319205126, guid: 6dcddd150f85e8544b8010633e4a317b, type: 3}
+    nextKey: 
+    logicClassNames:
+    - IncomeSelect
 --- !u!114 &52772025
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -444,6 +449,8 @@ MonoBehaviour:
     title: "PIN\uC124\uC815"
   - key: CardSelect
     title: "\uCE74\uB4DC\uC120\uD0DD"
+  - key: IncomeSelect
+    title: "\uACC4\uC88C\uBD84\uC11D"
 --- !u!1 &128709036
 GameObject:
   m_ObjectHideFlags: 0
