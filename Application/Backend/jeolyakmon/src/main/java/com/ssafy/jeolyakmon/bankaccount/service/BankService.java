@@ -31,7 +31,7 @@ public class BankService {
     @Value("${spring.datasource.apikey}")
     private String apiBaseKey;
 
-    public boolean creatAccount(String user_id){
+    public String creatAccount(String user_id){
 
         User user = userQueryService.getById(user_id);
 
@@ -82,24 +82,26 @@ public class BankService {
             }
 
             JsonNode rec = root.path("REC");
-            String account = root.path("REC").path("accountNo").asText();
-
+            String account = root.path("REC").path("accountNo").asText(null);
+            if (account == null || account.isBlank()) {
+                throw new IllegalStateException("FinOpenAPI 응답에 accountNo 없음");
+            }
             //System.out.println(account);
             //DB 저장
             boolean chk = bankAccountService.addAccount(user, account);
 
+            if (!chk) {
+                throw new IllegalStateException("계좌 DB 저장 실패 (userId=" + user.getId() + ", account=" + account + ")");
+            }
 
 
-
-            return true;
+            return account;
         }catch (RestClientResponseException e) {
             throw new IllegalStateException("FinOpenAPI HTTP 오류: " + e.getRawStatusCode() + " - " + e.getResponseBodyAsString(), e);
         } catch (Exception e) {
             throw new IllegalStateException("FinOpenAPI 처리 중 예외", e);
         }
 
-
-        // 적금 계좌 생성 후 DB에 저장.
 
 
     }

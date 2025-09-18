@@ -24,21 +24,33 @@ public class BankAccountController {
         return ResponseEntity.ok(list);
     }
 
-    // 사용할 지는 모르겠지만 우선 CRUD 구현
-
     // 계좌 생성.
     @PostMapping("/create")
-    public ResponseEntity<Void> create(@RequestBody RequestAccountDto requestDto){
+    public ResponseEntity<Map<String, Object>> create(@RequestBody RequestAccountDto requestDto){
 
-        // 적금 계좌 생성.
-        System.out.println("Succeed create");
+        try{
+            String accountNo = bankService.creatAccount(requestDto.getPublic_id());
 
-
-        boolean check = bankService.creatAccount(requestDto.getPublic_id());
-        //System.out.println("check : " + check);
-
-        return ResponseEntity.noContent().build();
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(Map.of(
+                    "success", true,
+                    "message", "계좌 생성 성공",
+                    "accountNo" , accountNo
+            ));
+        }catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
+                    "success", false,
+                    "message", e.getMessage()
+            ));
+        } catch (org.springframework.web.client.RestClientResponseException e) {
+            return ResponseEntity.status(e.getRawStatusCode()).body(Map.of(
+                    "success", false,
+                    "message", e.getResponseBodyAsString()
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+                    "success", false,
+                    "message", "서버 내부 오류가 발생했습니다."
+            ));
+        }
     }
-
-
 }

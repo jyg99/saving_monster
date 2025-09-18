@@ -4,9 +4,14 @@ package com.ssafy.jeolyakmon.card.service;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ssafy.jeolyakmon.card.dto.Request.DaySpendDto;
-import com.ssafy.jeolyakmon.card.repository.CardAccountRepository;
+import com.ssafy.jeolyakmon.card.repository.BudgetRepository;
+import com.ssafy.jeolyakmon.card.dto.Response.BudgetResponseDto;
+import com.ssafy.jeolyakmon.card.dto.Response.DaySpendDto;
+import com.ssafy.jeolyakmon.card.dto.Response.IncomeResponseDto;
+import com.ssafy.jeolyakmon.card.repository.BudgetRepository;
 import com.ssafy.jeolyakmon.card.repository.TransactionsRawRepository;
+import com.ssafy.jeolyakmon.entity.Budget;
+import com.ssafy.jeolyakmon.entity.TransactionsRaw;
 import com.ssafy.jeolyakmon.entity.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,14 +20,19 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.RestTemplate;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 
 
@@ -35,6 +45,7 @@ public class CardService {
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper;
     private final TransactionsRawRepository tRawRepo;
+    private final BudgetRepository budgetRepository;
 
     @Value("${spring.datasource.bankapi}")
     private String bankBaseApi;
@@ -42,6 +53,105 @@ public class CardService {
     @Value("${spring.datasource.apikey}")
     private String apiBaseKey;
 
+    @Transactional
+    public Long calDayMoney(String publicId, String transactionType){
+
+        User user = cardQueryService.getById(publicId);
+
+        ZoneId KST = ZoneId.of("Asia/Seoul");
+        LocalDate start = YearMonth.now(KST).atDay(1);
+        LocalDate end = LocalDate.now(KST).minusDays(1);
+
+        if(end.isBefore(start)) return 0L;
+
+        Long sum;
+        if (transactionType == null || transactionType.isBlank()) {
+            sum = tRawRepo.sumAmountByUserAndDateBetween(user.getId(), start, end);
+        } else {
+            sum = tRawRepo.sumAmountByUserAndTypeAndDateBetween(user.getId(), transactionType, start, end);
+        }
+        return (sum == null) ? 0L : sum;
+
+    }
+
+
+    @Transactional
+    public Budget findBudget(String publicId){
+
+        User user = cardQueryService.getById(publicId);
+
+        ZoneId KST = ZoneId.of("Asia/Seoul");
+        LocalDate thisMonth = YearMonth.now(KST).atDay(1);
+
+        Budget budget = budgetRepository.findByUserIdAndMonth(user.getId(), thisMonth);
+
+
+        return budget;
+    }
+
+
+    @Transactional
+    public BudgetResponseDto setBudget(String publicId, int money){
+
+        User user = cardQueryService.getById(publicId);
+//        BudgetResponseDto budget = new BudgetResponseDto();
+//        budget.setIncome(money);
+//        int totalBudget = money*30/100;
+//        int WeekBudget = totalBudget/4;
+//        int DayBudget = (totalBudget/4)/7;
+//        budget.setTotalAvailableBudget(totalBudget);
+//        budget.setWeekIncomeBudget(WeekBudget);
+//        budget.setDayIncomeBudget(DayBudget);
+
+        ZoneId KST = ZoneId.of("Asia/Seoul");
+        LocalDate thisMonth = YearMonth.now(KST).atDay(1);
+
+        BigDecimal incomeBase  = BigDecimal.valueOf(money).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal rulePercent = new BigDecimal("30.00");
+
+        BigDecimal monthlyBudget = incomeBase
+                .multiply(rulePercent)
+                .divide(new BigDecimal("100"), 2, RoundingMode.HALF_UP);
+
+        BigDecimal total = monthlyBudget;
+        BigDecimal weekBudget = total.divide(BigDecimal.valueOf(4), 2, RoundingMode.HALF_UP);          // 주간 예산
+        BigDecimal dayBudget  = weekBudget.divide(BigDecimal.valueOf(7), 2, RoundingMode.HALF_UP);
+
+        cardAccountService.insertBudget(user.getId(), thisMonth, incomeBase, rulePercent, monthlyBudget, weekBudget, dayBudget);
+
+
+        BudgetResponseDto dto = new BudgetResponseDto();
+        dto.setIncome(money);
+        dto.setTotalMonthBudget(total.setScale(0, RoundingMode.DOWN).intValueExact());
+        dto.setWeekIncomeBudget(weekBudget.setScale(0, RoundingMode.DOWN).intValueExact());
+        dto.setDayIncomeBudget(dayBudget.setScale(0, RoundingMode.DOWN).intValueExact());
+        return dto;
+    }
+
+
+    public List<IncomeResponseDto>  findAllIncome(String publicId){
+
+        User user = cardQueryService.getById(publicId);
+
+        ZoneId KST = ZoneId.of("Asia/Seoul");
+        LocalDate today = LocalDate.now(KST);
+        LocalDate start = today.minusMonths(1).withDayOfMonth(1);
+        LocalDate end = today.with(TemporalAdjusters.lastDayOfMonth());
+
+        DateTimeFormatter HHMMSS = DateTimeFormatter.ofPattern("HHmmss");
+
+        List<TransactionsRaw> rows =
+                tRawRepo.findByUserIdAndSpendDateBetweenAndTransactionType(user.getId(), start, end, "2");
+
+        return rows.stream()
+                .map(t -> IncomeResponseDto.builder()
+                        .amount(t.getAmount())
+                        .date(t.getSpendDate())                               // 필요시 .format(DateTimeFormatter.BASIC_ISO_DATE) -> "yyyyMMdd"
+                        .time(t.getSpendTime().toLocalTime().format(HHMMSS))  // "HHmmss" 예: 120530
+                        .merchantName(t.getMerchantName())
+                        .build())
+                .toList();
+    }
 
     public List<DaySpendDto> findDaySpend(String publicId){
 
@@ -54,10 +164,10 @@ public class CardService {
 
         return tRawRepo.findByUserIdAndSpendDateAndTransactionType(user.getId(), target, "1").stream()
                 .map(t -> DaySpendDto.builder()
-                        .amount(t.getAmount())
-                        .spendTime(t.getSpendTime().toLocalTime().format(HHMMSS)) // 120530
-                        .catType(t.getCatType())
+                        .spendTime(t.getSpendTime())
                         .merchantName(t.getMerchantName())
+                        .amount(t.getAmount())
+                        .catType(t.getCatType())
                         .build())
                 .toList();
     }
