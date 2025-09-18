@@ -10,7 +10,7 @@ public class Login : MonoBehaviour
     [SerializeField] UIDocument doc;
     [SerializeField] string loginButtonName = "LoginBtn";
     [SerializeField] string pinFieldName = "PinHidden"; 
-    [SerializeField] string nextSceneName = "HomeScene";
+    [SerializeField] string nextSceneName = "2.Main";
 
     Button loginButton;
     TextField pinHidden;
@@ -44,6 +44,7 @@ public class Login : MonoBehaviour
 
         if (pin.Length == 6 && pin.All(char.IsDigit))
         {
+            // 여기에 서버 측에다가 pin을 대조해서 로그인 승인 처리
             Debug.Log($"[Login] PIN OK -> loading scene '{nextSceneName}'");
             SceneManager.LoadScene(nextSceneName);
         }
