@@ -1,8 +1,8 @@
+using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
-using System.Collections.Generic;
+using UnityEngine.InputSystem;
 
 public class AutoBattleSystem : MonoBehaviour
 {
@@ -10,25 +10,32 @@ public class AutoBattleSystem : MonoBehaviour
     public UnitController monsterUnit;
     public GameObject resultWindow;
     public GameObject battleWindow;
-    
+    public GameObject dialogWindow;
     public ResultWindowController resultWindowController;
-    
+
+    public GameObject uiPanel;
+    public GameObject player;
+    public TextMeshProUGUI rewardCrystalText;
+    public GameObject clearPanel;
+    public GameObject defeatPanel;
+    public GameObject battlePanel;
     [Header("UI References")]
     public TextMeshProUGUI battleLogText; // 인스펙터에서 LogText 연결
-    
+
+    public WalletViewer walletViewer;
     private bool isBattling = false;
 
     public void StartAutoBattle(PetStatsResponseDTO playerServerStats, MonsterData monsterData)
     {
         if (isBattling) return;
-
+        battleWindow.SetActive(true);
+       
         // 로그 텍스트 초기화
         battleLogText.text = ""; 
 
         playerUnit.SetupAsPlayer(playerServerStats);
         monsterUnit.SetupAsMonster(monsterData);
 
-        resultWindowController.gameObject.SetActive(false); // 결과 창 비활성화
         
         StartCoroutine(BattleRoutine(monsterData.monsterName));
     }
@@ -41,6 +48,7 @@ public class AutoBattleSystem : MonoBehaviour
     private IEnumerator BattleRoutine(string monsterName)
     {
         isBattling = true;
+        dialogWindow.SetActive(true);
         yield return ShowMessage($"전투 시작! 상대: {monsterName}", 1.0f);
 
         while (playerUnit.IsAlive() && monsterUnit.IsAlive())
@@ -67,20 +75,28 @@ public class AutoBattleSystem : MonoBehaviour
         isBattling = false;
         HandleBattleResult();
     }
+    
+    
+    
 
     private void HandleBattleResult()
     {
+        dialogWindow.SetActive(false);
         if (!monsterUnit.IsAlive())
         {
             int crystalGained = monsterUnit.monsterStats.crystalYield;
-            
+            rewardCrystalText.text = crystalGained.ToString();
             // 최종 결과 메시지를 보여주고 결과 창 열기
             StartCoroutine(ShowFinalResult($"승리! 크리스탈 {crystalGained}개 획득!", true, crystalGained));
+            
         }
         else
         {
+            defeatPanel.SetActive(true);
+            //패배 시 켜지는 윈도우
             StartCoroutine(ShowFinalResult("패배... 플레이어가 쓰러졌습니다.", false, 0));
         }
+        // 결과 창 띄워주기
     }
     
     private IEnumerator ShowMessage(string message, float duration)
@@ -92,24 +108,89 @@ public class AutoBattleSystem : MonoBehaviour
     /// <summary>
     /// 최종 결과 메시지를 표시하고 결과 창을 처리하는 코루틴
     /// </summary>
+    ///
+    /// 
     private IEnumerator ShowFinalResult(string message, bool isVictory, int crystalAmount)
     {
+        //resultWindow.SetActive(true);
+        
         battleLogText.text = message;
         yield return new WaitForSeconds(1.5f); // 최종 메시지를 잠시 보여줌
+        // 임시 uuid :4
 
         if (isVictory)
         {
-            resultWindowController.ShowVictory(crystalAmount);
+            //battleWindow.SetActive(false);
+            //resultWindowController.ShowVictory(crystalAmount); 
+            
+            string endpoint = $"wallets/{GameManager.instance.uuid}/crystal/increase";
+
+            // 요청 Body 예시: {"amount": crystalAmount}
+            string jsonBody = JsonUtility.ToJson(new CrystalIncreaseRequest { amount = crystalAmount });
+
+            bool apiSuccess = false;
+            yield return StartCoroutine(ApiHelper.PostRequest(endpoint, jsonBody, (response, success) =>
+            {
+                apiSuccess = success;
+                if(!success)
+                {
+                    Debug.LogError("크리스탈 증가 API 실패: " + response);
+                }
+            }));
+
+            if(apiSuccess)
+            {
+                //승리 시 켜지는 윈도우
+                clearPanel.SetActive(true);
+                //지갑 갱신
+                walletViewer.RefreshWallet();
+            }
+            else
+            {
+                // API 실패 시 UI 처리 (필요시)
+                Debug.LogWarning("크리스탈 증가 API 실패로 결과 창 미출력");
+            }
+            
         }
         else
         {
-            // 패배 로직 (배틀 포인트 차감 등)
+
+            
             if (PlayerDataManager.Instance != null)
             {
                 PlayerDataManager.Instance.OnBattleLost();
             }
-            // 패배 시 전투 창만 닫고, 별도 결과 창은 띄우지 않음
-            battleWindow.SetActive(false);
+           
         }
+        
+        bool inputReceived = false;
+        while (!inputReceived)
+        {
+            // PC: 마우스 좌클릭 감지
+            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+                inputReceived = true;
+            // 모바일: 터치 감지
+            else if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+                inputReceived = true;
+
+            yield return null;
+        }
+        
+        //터치 감지 시, 플레이어 살리고 ui살리기. 결과화면끄기,배틀패널끄기,인카운터 게이지 초기화
+        resultWindow.SetActive(false);
+        battlePanel.SetActive(false);
+        player.SetActive(true);
+        uiPanel.SetActive(true);
+        
     }
+    
+
+
+    [Serializable]
+    private class CrystalIncreaseRequest
+    {
+        public int amount;
+    }
+    
+    
 }

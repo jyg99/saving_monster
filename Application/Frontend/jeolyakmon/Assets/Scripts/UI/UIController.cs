@@ -31,7 +31,10 @@ public class UIController : MonoBehaviour
     private GameObject StatPanel;
     [SerializeField]
     private GameObject battleBtn;
-
+    [SerializeField]
+    private GameObject GoldShopPanel;
+    [SerializeField]
+    private GameObject CrystalShopPanel;
     public void OnReportBtnClicked()
     {
         reportPanel.SetActive(true);
@@ -50,6 +53,8 @@ public class UIController : MonoBehaviour
         walletPanel.SetActive(true);
         StatPanel.SetActive(false);
         battleBtn.SetActive(false);
+        GoldShopPanel.SetActive(true);
+        CrystalShopPanel.SetActive(false);
     }
 
     public void OnMyPageBtnClicked()
@@ -69,11 +74,21 @@ public class UIController : MonoBehaviour
         shopPanel.SetActive(false);
         myPagePanel.SetActive(false);
         walletPanel.SetActive(true);
-        StatPanel.SetActive(true); 
+        StatPanel.SetActive(true);
         battleBtn.SetActive(true);
     }
-      public void OnBattleBtnClicked()
+    public void OnBattleBtnClicked()
     {
         SceneManager.LoadScene("3.Battle", LoadSceneMode.Single);
+    }
+    public void OnGoldShopBtnClicked()
+    {
+        GoldShopPanel.SetActive(true);
+        CrystalShopPanel.SetActive(false);
+    }
+    public void OnCrystalShopBtnClicked()
+    {
+        GoldShopPanel.SetActive(false);
+        CrystalShopPanel.SetActive(true);
     }
 }

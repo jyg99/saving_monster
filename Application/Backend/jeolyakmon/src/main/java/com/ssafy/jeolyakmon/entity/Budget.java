@@ -1,9 +1,7 @@
 package com.ssafy.jeolyakmon.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import lombok.Getter;
@@ -16,7 +14,7 @@ import lombok.Setter;
 public class Budget {
 
     @Id
-    @Column(name = "id", nullable = false)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(name = "month", nullable = false)
@@ -30,6 +28,12 @@ public class Budget {
 
     @Column(name = "monthly_budget", nullable = false, precision = 14, scale = 2)
     private BigDecimal monthlyBudget;
+
+    @Column(name="weekly_budget", nullable = false)
+    private BigDecimal weeklyBudget;
+
+    @Column(name="yDailyBudget", nullable = false)
+    private BigDecimal yDailyBudget;
 
     @Column(name = "user_id", nullable = false)
     private Long userId;

@@ -1,0 +1,23 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="container">
+    <ui:VisualElement class="form" name="PinForm">
+      <ui:VisualElement class="form-row">
+        <ui:Label class="input-label" text="PIN번호"/>
+        <ui:VisualElement class="pin-row">
+          <ui:TextField name="PinHidden"/>
+
+          <ui:Label class="pin-input vh-8 vw-12"/>
+          <ui:Label class="pin-input vh-8 vw-12"/>
+          <ui:Label class="pin-input vh-8 vw-12"/>
+          <ui:Label class="pin-input vh-8 vw-12"/>
+          <ui:Label class="pin-input vh-8 vw-12"/>
+          <ui:Label class="pin-input vh-8 vw-12"/>
+        </ui:VisualElement>
+      </ui:VisualElement>
+    </ui:VisualElement>
+
+    <ui:VisualElement class="form-button-row">
+      <ui:Button class="btn vh-6 vw-80 center" name="NextBtn" text="확인"/>
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>
