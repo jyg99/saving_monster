@@ -40,9 +40,7 @@ public class CardController {
 
         List<String> chk = requestDto.getCardsNo();
 
-        List<IncomeResponseDto> list = cardService.findAllIncome(requestDto.getPublic_id());
-
-
+        List<IncomeResponseDto> list = cardService.findAllIncome(requestDto.getPublic_id(), requestDto.getCardsNo());
 
         return ResponseEntity.ok(list);
     }

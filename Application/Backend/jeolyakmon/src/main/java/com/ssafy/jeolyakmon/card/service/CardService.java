@@ -143,9 +143,24 @@ public class CardService {
     }
 
 
-    public List<IncomeResponseDto>  findAllIncome(String publicId){
+    public List<IncomeResponseDto>  findAllIncome(String publicId, List<String> cardNos){
 
         User user = cardQueryService.getById(publicId);
+
+        List<String> targetCards = Optional.ofNullable(cardNos)
+                .orElseGet(Collections::emptyList)
+                .stream()
+                .filter(Objects::nonNull)
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .distinct()
+                .toList();
+
+        if (targetCards.isEmpty()) {
+            return Collections.emptyList(); // 카드 선택이 없으면 바로 종료
+        }
+
+
 
         ZoneId KST = ZoneId.of("Asia/Seoul");
         LocalDate today = LocalDate.now(KST);
@@ -155,15 +170,32 @@ public class CardService {
         DateTimeFormatter HHMMSS = DateTimeFormatter.ofPattern("HHmmss");
 
         List<TransactionsRaw> rows =
-                tRawRepo.findByUserIdAndSpendDateBetweenAndTransactionType(user.getId(), start, end, "2");
+                tRawRepo.findByUserIdAndCardIdInAndSpendDateBetweenAndTransactionTypeOrderBySpendDateDescSpendTimeDesc(
+                        user.getId(), targetCards, start, end, "2");
+
+//        return rows.stream()
+//                .map(t -> IncomeResponseDto.builder()
+//                        .amount(t.getAmount())
+//                        .date(t.getSpendDate())                               // 필요시 .format(DateTimeFormatter.BASIC_ISO_DATE) -> "yyyyMMdd"
+//                        .time(t.getSpendTime().toLocalTime().format(HHMMSS))  // "HHmmss" 예: 120530
+//                        .merchantName(t.getMerchantName())
+//                        .build())
+//                .toList();
 
         return rows.stream()
-                .map(t -> IncomeResponseDto.builder()
-                        .amount(t.getAmount())
-                        .date(t.getSpendDate())                               // 필요시 .format(DateTimeFormatter.BASIC_ISO_DATE) -> "yyyyMMdd"
-                        .time(t.getSpendTime().toLocalTime().format(HHMMSS))  // "HHmmss" 예: 120530
-                        .merchantName(t.getMerchantName())
-                        .build())
+                .map(t -> {
+                    String timeStr = null;
+                    if (t.getSpendTime() != null) {
+                        // spendTime이 LocalDateTime 가정
+                        timeStr = t.getSpendTime().toLocalTime().format(HHMMSS);
+                    }
+                    return IncomeResponseDto.builder()
+                            .amount(t.getAmount())
+                            .date(t.getSpendDate())       // 필요하면 .format(DateTimeFormatter.BASIC_ISO_DATE)
+                            .time(timeStr)                // "HHmmss"
+                            .merchantName(t.getMerchantName())
+                            .build();
+                })
                 .toList();
     }
 

@@ -13,6 +13,14 @@ import java.time.LocalDate;
 public interface TransactionsRawRepository extends JpaRepository<TransactionsRaw, Long> {
     List<TransactionsRaw> findByUserIdAndSpendDateAndTransactionType(Long userId, LocalDate spendDate, String transactionType);
 
+    List<TransactionsRaw> findByUserIdAndCardIdInAndSpendDateBetweenAndTransactionTypeOrderBySpendDateDescSpendTimeDesc(
+            Long userId,
+            List<String> cardNos,
+            LocalDate start,
+            LocalDate end,
+            String transactionType
+    );
+
     List<TransactionsRaw> findByUserIdAndSpendDateBetweenAndTransactionType(
             Long userId, LocalDate startDate, LocalDate endDate, String transactionType
     );

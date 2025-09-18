@@ -1,14 +1,13 @@
 package com.ssafy.jeolyakmon.budget;
 
+import com.ssafy.jeolyakmon.budget.dto.response.AnalyzeBudget;
 import com.ssafy.jeolyakmon.budget.dto.response.BudgetResponse;
 import com.ssafy.jeolyakmon.budget.service.BudgetService;
 import com.ssafy.jeolyakmon.card.dto.Request.RequestCardDto;
+import com.ssafy.jeolyakmon.entity.Budget;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 
 @RestController
@@ -17,6 +16,15 @@ import org.springframework.web.bind.annotation.RestController;
 public class BudgetController {
 
     private final BudgetService budgetService;
+
+    @GetMapping("/getBudget/{publicID}")
+    public ResponseEntity<AnalyzeBudget> getBudget(@RequestParam String publicId){
+
+        AnalyzeBudget budget = budgetService.getBudgetById(publicId);
+
+        return null;
+    }
+
 
     @PostMapping("/requestOfDaySpendTest")
     public ResponseEntity<BudgetResponse> generateDailyReports(@RequestBody RequestCardDto requestDto) {
