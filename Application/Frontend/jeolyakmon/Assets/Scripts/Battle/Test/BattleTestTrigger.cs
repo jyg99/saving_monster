@@ -30,10 +30,10 @@ public class BattleTestTrigger : MonoBehaviour
     public void RequestPlayerStats()
     {
         isReady = false;
-        string publicId = "4"; // 테스트용 임시 ID
+        //string publicId = "4"; // 테스트용 임시 ID
         long petId = 1;
         
-        string endpoint = $"pets/{publicId}/stats/{petId}";
+        string endpoint = $"pets/{GameManager.instance.uuid}/stats/{petId}";
         StartCoroutine(ApiHelper.GetRequest(endpoint, (json, success) => {
             if (success)
             {
