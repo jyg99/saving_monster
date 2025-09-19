@@ -397,6 +397,7 @@ MonoBehaviour:
     nextKey: PinForm
     logicClassNames:
     - PinInput
+    - AccountVerForm
   - key: PinForm
     screen: {fileID: 9197481963319205126, guid: b92cf84992952914f9bf918685c4b785, type: 3}
     nextKey: CardSelect
