@@ -376,7 +376,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AppRouter
   mainName: Main
-  startKey: SignupForm
+  startKey: CardSelect
   routes:
   - key: SignupForm
     screen: {fileID: 9197481963319205126, guid: 9964402bfda2b464e9ff6a6c4957687d, type: 3}

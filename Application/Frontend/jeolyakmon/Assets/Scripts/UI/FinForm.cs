@@ -91,7 +91,7 @@ public class PinForm : MonoBehaviour
                     router.Navigate("CardSelect");
                 }
             }
-            elsex
+            else
             {
                 Debug.LogError($"Request failed: {req.error}");
                 Debug.LogError($"Body: {req.downloadHandler?.text}");

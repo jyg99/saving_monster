@@ -119,7 +119,7 @@ void OnEnable()
         if (string.IsNullOrWhiteSpace(apiUrl)) { Debug.LogError("[IncomeSelect] apiUrl is empty"); yield break; }
 
         // baseUrl을 기준으로 최종 URL을 구성한다
-        string baseUrl = GameManager.instance?.baseUrl ?? "http://J13C106.p.ssafy.io:8080/api/";
+        string baseUrl ="http://localhost:8080/api/";
         string endpoint = apiUrl;
         try
         {

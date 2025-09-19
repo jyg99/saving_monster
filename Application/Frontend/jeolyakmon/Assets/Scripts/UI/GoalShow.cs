@@ -12,7 +12,7 @@ using UnityEngine.UIElements;      // UIDocument 사용 시 필요
 public class GoalShow : MonoBehaviour
 {
     [Header("API")]
-    [SerializeField] private string apiUrl = "http://J13C106.p.ssafy.io:8080/api/kyc/one-won/start";
+    [SerializeField] private string apiUrl = "http://localhost:8080/api/card/init/budgets";
     [SerializeField] private string publicId = "10";
     [SerializeField] private int requestTimeoutSec = 10;
 
