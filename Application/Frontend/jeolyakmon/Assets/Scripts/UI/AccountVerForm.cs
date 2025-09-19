@@ -1,0 +1,399 @@
+// Assets/Scripts/UI/AccountVerForm.cs
+using System.Collections;
+using System.Text;
+using UnityEngine;
+using UnityEngine.Networking;
+using UnityEngine.UIElements;
+
+public class AccountVerForm : MonoBehaviour
+{
+    [Header("API")]
+    [SerializeField] private string startApiUrl = "http://J13C106.p.ssafy.io:8080/api/kyc/one-won/start";
+    [SerializeField] private string verifyApiUrl = "http://J13C106.p.ssafy.io:8080/api/kyc/one-won/verify";
+    [SerializeField] private string publicId = "01K5EH84AHVD08NADY6F5DP11T";
+    [SerializeField] private string accountNo = "9991157739764190";
+    [SerializeField] private int requestTimeoutSec = 10;
+    [SerializeField] private string bearerToken = ""; // 필요 시 토큰 세팅
+    
+    [Header("Runtime Data")]
+    private string receivedAuthCode = ""; // start API에서 받은 authCode
+    
+    // 중복 호출 방지 플래그
+    private bool startRequested = false;
+    private bool uiSetupDone = false;
+    private bool navigatedToPin = false; // 성공 시 1회만 PinForm으로 이동
+    
+    // UI 참조
+    private UIDocument doc;
+    private TextField pinHidden;
+
+    void OnEnable()
+    {
+        Debug.Log("🔥🔥🔥 [CRITICAL] AccountVerForm OnEnable 호출됨!");
+        
+        // 1원 인증 시작
+        if (!startRequested)
+        {
+            startRequested = true;
+        StartCoroutine(PostStartKyc(publicId, accountNo));
+        }
+        
+        // UI 버튼 이벤트 연결
+        if (!uiSetupDone)
+        {
+            SetupUI();
+            uiSetupDone = true;
+        }
+    }
+    
+    void SetupUI()
+    {
+        doc = GetComponent<UIDocument>();
+        if (doc == null) return;
+        
+        var root = doc.rootVisualElement;
+        var nextBtn = root.Q<Button>("NextBtn");
+        pinHidden = root.Q<TextField>("PinHidden");
+        Debug.Log($"[AccountVerForm] UI wired: PinHidden={(pinHidden!=null)}");
+        
+        if (nextBtn != null)
+        {
+            nextBtn.clicked += () =>
+            {
+                Debug.Log("[AccountVerForm] 확인 버튼 클릭 - 계좌 인증 검증 시작");
+                VerifyAccount();
+            };
+        }
+    }
+
+    IEnumerator PostStartKyc(string publicId, string accountNo)
+    {
+        if (string.IsNullOrWhiteSpace(startApiUrl))
+        {
+            Debug.LogError("[AccountVerForm] startApiUrl is empty");
+            yield break;
+        }
+
+        // 요청 바디
+        // {
+        //   "publicId" : "01K5EH84AHVD08NADY6F5DP11T",
+        //   "accountNo" : "9991157739764190"
+        // }
+        string body = "{\"publicId\":\"" + Escape(publicId) + "\",\"accountNo\":\"" + Escape(accountNo) + "\"}";
+        // 상세 로깅: 전송 값과 길이, 트림 비교
+        var dbgPub = publicId ?? ""; var dbgAcc = accountNo ?? "";
+        Debug.Log($"[AccountVerForm] START fields: publicId='" + dbgPub + "' (len=" + dbgPub.Length + ")");
+        Debug.Log($"[AccountVerForm] START fields: accountNo='" + dbgAcc + "' (len=" + dbgAcc.Length + ")");
+
+        using (var req = new UnityWebRequest(startApiUrl, "POST"))
+        {
+            var bodyRaw = Encoding.UTF8.GetBytes(body);
+            req.uploadHandler   = new UploadHandlerRaw(bodyRaw);
+            req.downloadHandler = new DownloadHandlerBuffer();
+            req.SetRequestHeader("Content-Type", "application/json");
+            req.SetRequestHeader("Accept", "application/json");
+            // Authorization 헤더 제거 (MVP용 - SMS와 동일한 403 문제 해결)
+            // if (!string.IsNullOrWhiteSpace(bearerToken))
+            //     req.SetRequestHeader("Authorization", "Bearer " + bearerToken.Trim());
+            req.timeout = Mathf.Max(1, requestTimeoutSec);
+
+            Debug.Log($"[AccountVerForm] 1원 인증 시작 - POST {startApiUrl}");
+            Debug.Log($"[AccountVerForm] REQ body: {body}");
+            Debug.Log($"[AccountVerForm] REQ body length(bytes): {bodyRaw.Length}");
+            Debug.Log($"[AccountVerForm] REQ body hex preview: {ToHexPreview(bodyRaw, 128)}");
+            Debug.Log($"[AccountVerForm] REQ headers: Content-Type=application/json, Accept=application/json");
+            var t0 = Time.realtimeSinceStartup;
+
+            yield return req.SendWebRequest();
+
+            var elapsedMsStart = (Time.realtimeSinceStartup - t0) * 1000f;
+            Debug.Log($"[AccountVerForm] 🔎 start 응답 수신: url={req.url}, code={(int)req.responseCode}, result={req.result}, error='{req.error}', elapsedMs={(int)elapsedMsStart}");
+
+#if UNITY_2020_2_OR_NEWER
+            bool hasError = req.result != UnityWebRequest.Result.Success;
+#else
+            bool hasError = req.isNetworkError || req.isHttpError;
+#endif
+            if (hasError)
+            {
+                string resp = req.downloadHandler != null ? req.downloadHandler.text : null;
+                Debug.LogError($"[AccountVerForm] 🔥🔥🔥 1원 인증 시작 HTTP 에러!");
+                Debug.LogError($"[AccountVerForm] 🔥🔥🔥 응답 코드: {(int)req.responseCode}");
+                Debug.LogError($"[AccountVerForm] 🔥🔥🔥 에러 메시지: {req.error}");
+                Debug.LogError($"[AccountVerForm] 🔥🔥🔥 서버 응답: {resp}");
+                
+                // 401, 403 같은 특정 에러도 서버에서 실제 응답을 받을 수 있음
+                if ((int)req.responseCode >= 400 && !string.IsNullOrEmpty(resp))
+                {
+                    Debug.Log("[AccountVerForm] 🔥🔥🔥 에러지만 서버 응답이 있음. 파싱 시도:");
+                    
+                    try
+                    {
+                        var errorResponse = JsonUtility.FromJson<AccountStartResponse>(resp);
+                        Debug.Log($"[AccountVerForm] 🔥🔥🔥 에러 응답 파싱 성공: transactionUniqueNo='{errorResponse.transactionUniqueNo}', accountNo='{errorResponse.accountNo}'");
+                        if (!string.IsNullOrEmpty(errorResponse.transactionUniqueNo))
+                        {
+                            Debug.Log($"[AccountVerForm] 🔥🔥🔥 에러 응답에서 transactionUniqueNo 발견: {errorResponse.transactionUniqueNo}");
+                            receivedAuthCode = errorResponse.transactionUniqueNo;
+                        }
+                    }
+                    catch (System.Exception e)
+                    {
+                        Debug.LogError($"[AccountVerForm] 🔥🔥🔥 에러 응답 파싱 실패: {e.Message}");
+                    }
+                }
+                
+                yield break;
+            }
+
+            var responseText = req.downloadHandler.text;
+            Debug.Log($"[AccountVerForm] 1원 인증 시작 응답: {responseText}");
+
+            // 응답에서 authCode 파싱
+            try
+            {
+                Debug.Log($"[AccountVerForm] 🔥🔥🔥 원본 응답 전체: {responseText}");
+        Debug.Log($"[AccountVerForm] 🔥🔥🔥 응답 길이: {responseText?.Length}");
+        Debug.Log($"[AccountVerForm] 🔥🔥🔥 응답 타입: {responseText?.GetType()}");
+                
+                var startResponse = JsonUtility.FromJson<AccountStartResponse>(responseText);
+                Debug.Log($"[AccountVerForm] 🔍 파싱된 transactionUniqueNo: '{startResponse.transactionUniqueNo}'");
+                Debug.Log($"[AccountVerForm] 🔍 파싱된 accountNo: '{startResponse.accountNo}'");
+                
+                if (!string.IsNullOrEmpty(startResponse.transactionUniqueNo))
+                {
+                    receivedAuthCode = startResponse.transactionUniqueNo;  // transactionUniqueNo가 실제 인증코드
+                    Debug.Log($"[AccountVerForm] ✅ authCode 수신 완료: {receivedAuthCode}");
+                }
+                else
+                {
+                    Debug.LogError("[AccountVerForm] ⚠️ transactionUniqueNo가 비어있습니다!");
+                }
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError($"[AccountVerForm] 🔥🔥🔥 JSON 파싱 오류: {e.Message}");
+                Debug.LogError($"[AccountVerForm] 🔥🔥🔥 예외 타입: {e.GetType()}");
+                Debug.LogError($"[AccountVerForm] 🔥🔥🔥 스택 트레이스: {e.StackTrace}");
+                Debug.LogError($"[AccountVerForm] 🔥🔥🔥 전체 응답 내용: '{responseText}'");
+                
+                // 응답이 null이거나 비어있는지 확인
+                if (string.IsNullOrEmpty(responseText))
+                {
+                    Debug.LogError("[AccountVerForm] 🔥🔥🔥 응답이 null 또는 비어있음!");
+                }
+                else
+                {
+                    Debug.Log($"[AccountVerForm] 🔥🔥🔥 응답 첫 문자: '{responseText[0]}'");
+                    Debug.Log($"[AccountVerForm] 🔥🔥🔥 응답 마지막 문자: '{responseText[responseText.Length - 1]}'");
+                    
+                    // 혹시 다른 구조인지 확인하기 위해 키워드 검색
+                    if (responseText.Contains("success"))
+                        Debug.Log("[AccountVerForm] 🔥🔥🔥 응답에 'success' 키워드 발견!");
+                    if (responseText.Contains("statusCode"))
+                        Debug.Log("[AccountVerForm] 🔥🔥🔥 응답에 'statusCode' 키워드 발견!");
+                    if (responseText.Contains("authCode"))
+                        Debug.Log("[AccountVerForm] 🔥🔥🔥 응답에 'authCode' 키워드 발견!");
+                    if (responseText.Contains("data"))
+                        Debug.Log("[AccountVerForm] 🔥🔥🔥 응답에 'data' 키워드 발견!");
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// 1원 인증 검증 (받은 authCode로 검증)
+    /// </summary>
+    public void VerifyAccount()
+    {
+        Debug.Log("[AccountVerForm] 🔥🔥🔥 VerifyAccount 호출됨!");
+        var inputCode = pinHidden != null ? (pinHidden.value ?? "").Trim() : "";
+        Debug.Log($"[AccountVerForm] 🔥🔥🔥 입력된 authCode(PinHidden): '{inputCode}' (len={inputCode.Length})");
+        Debug.Log($"[AccountVerForm] 🔥🔥🔥 수신된 authCode(receivedAuthCode): '{receivedAuthCode}' (len={receivedAuthCode.Length})");
+        var codeToUse = string.IsNullOrEmpty(inputCode) ? receivedAuthCode : inputCode;
+        Debug.Log($"[AccountVerForm] 🔥🔥🔥 최종 사용 authCode: '{codeToUse}'");
+        Debug.Log($"[AccountVerForm] 🔥🔥🔥 publicId: '{publicId}'");
+        Debug.Log($"[AccountVerForm] 🔥🔥🔥 accountNo: '{accountNo}'");
+        
+        if (string.IsNullOrEmpty(codeToUse))
+        {
+            Debug.LogError("[AccountVerForm] 🔥🔥🔥 authCode가 없습니다. 먼저 1원 인증을 시작해주세요.");
+            return;
+        }
+        
+        Debug.Log("[AccountVerForm] 🔥🔥🔥 PostVerifyKyc 코루틴 시작");
+        StartCoroutine(PostVerifyKyc(publicId, accountNo, codeToUse));
+    }
+
+    IEnumerator PostVerifyKyc(string publicId, string accountNo, string authCode)
+    {
+        Debug.Log("[AccountVerForm] 🔥🔥🔥 PostVerifyKyc 시작!");
+        Debug.Log($"[AccountVerForm] 🔥🔥🔥 verifyApiUrl: '{verifyApiUrl}'");
+        Debug.Log($"[AccountVerForm] 🔥🔥🔥 전달받은 publicId: '{publicId}'");
+        Debug.Log($"[AccountVerForm] 🔥🔥🔥 전달받은 accountNo: '{accountNo}'");
+        Debug.Log($"[AccountVerForm] 🔥🔥🔥 전달받은 authCode: '{authCode}'");
+        
+        if (string.IsNullOrWhiteSpace(verifyApiUrl))
+        {
+            Debug.LogError("[AccountVerForm] 🔥🔥🔥 verifyApiUrl이 비어있음!");
+            yield break;
+        }
+
+        // 요청 바디
+        // {
+        //   "publicId" : "01K5EH84AHVD08NADY6F5DP11T",
+        //   "accountNo" : "9991157739764190",
+        //   "authCode" : "7035"
+        // }
+        string body = "{\"publicId\":\"" + Escape(publicId) + "\",\"accountNo\":\"" + Escape(accountNo) + "\",\"authCode\":\"" + Escape(authCode) + "\"}";
+        // 상세 로깅: 각 필드 값/길이/트림 비교
+        var dbgPub2 = publicId ?? "";
+        var dbgAcc2 = accountNo ?? "";
+        var dbgAuth2 = authCode ?? "";
+        Debug.Log($"[AccountVerForm] VERIFY fields: publicId='" + dbgPub2 + "' (len=" + dbgPub2.Length + ", trimmedLen=" + dbgPub2.Trim().Length + ")");
+        Debug.Log($"[AccountVerForm] VERIFY fields: accountNo='" + dbgAcc2 + "' (len=" + dbgAcc2.Length + ", trimmedLen=" + dbgAcc2.Trim().Length + ")");
+        Debug.Log($"[AccountVerForm] VERIFY fields: authCode='" + dbgAuth2 + "' (len=" + dbgAuth2.Length + ", trimmedLen=" + dbgAuth2.Trim().Length + ")");
+        Debug.Log($"[AccountVerForm] 🔥🔥🔥 요청 바디: {body}");
+
+        using (var req = new UnityWebRequest(verifyApiUrl, "POST"))
+        {
+            var bodyRaw = Encoding.UTF8.GetBytes(body);
+            req.uploadHandler   = new UploadHandlerRaw(bodyRaw);
+            req.downloadHandler = new DownloadHandlerBuffer();
+            req.SetRequestHeader("Content-Type", "application/json");
+            req.SetRequestHeader("Accept", "application/json");
+            // Authorization 헤더 제거 (MVP용 - SMS와 동일한 403 문제 해결)
+            // if (!string.IsNullOrWhiteSpace(bearerToken))
+            //     req.SetRequestHeader("Authorization", "Bearer " + bearerToken.Trim());
+            req.timeout = Mathf.Max(1, requestTimeoutSec);
+
+            Debug.Log($"[AccountVerForm] 🔥🔥🔥 계좌 인증 검증 요청 시작");
+            Debug.Log($"[AccountVerForm] 🔥🔥🔥 POST URL: {verifyApiUrl}");
+            Debug.Log($"[AccountVerForm] 🔥🔥🔥 REQ body: {body}");
+            Debug.Log($"[AccountVerForm] 🔥🔥🔥 REQ body length(bytes): {bodyRaw.Length}");
+            Debug.Log($"[AccountVerForm] 🔥🔥🔥 REQ body hex preview: {ToHexPreview(bodyRaw, 128)}");
+            Debug.Log($"[AccountVerForm] 🔥🔥🔥 REQ headers: Content-Type=application/json, Accept=application/json");
+            var t1 = Time.realtimeSinceStartup;
+
+            yield return req.SendWebRequest();
+            
+            Debug.Log($"[AccountVerForm] 🔥🔥🔥 verify 요청 완료 - 결과: {req.result}");
+            // 반드시 바디를 먼저 찍어준다 (성공/실패 무관)
+            var rawVerifyBody = req.downloadHandler != null ? req.downloadHandler.text : null;
+            Debug.Log($"[AccountVerForm] >>> VERIFY RESPONSE BODY: {rawVerifyBody}");
+            var elapsedMsVerify = (Time.realtimeSinceStartup - t1) * 1000f;
+            Debug.Log($"[AccountVerForm] 🔎 verify 응답 수신: url={req.url}, code={(int)req.responseCode}, result={req.result}, error='{req.error}', elapsedMs={(int)elapsedMsVerify}");
+
+#if UNITY_2020_2_OR_NEWER
+            bool hasError = req.result != UnityWebRequest.Result.Success;
+#else
+            bool hasError = req.isNetworkError || req.isHttpError;
+#endif
+            if (hasError)
+            {
+                string resp = rawVerifyBody;
+                Debug.LogError($"[AccountVerForm] 계좌 인증 검증 실패: {(int)req.responseCode} {req.error}\n[Body]{resp}");
+                yield break;
+            }
+
+            var responseText = rawVerifyBody;
+            Debug.Log($"[AccountVerForm] 계좌 인증 검증 응답: {responseText}");
+
+            // 응답 파싱 (1) 기존 형태(statusCode/message) 시도
+            bool parsed = false;
+            try
+            {
+                var verifyResponse = JsonUtility.FromJson<AccountVerifyResponse>(responseText);
+                if (verifyResponse != null && (verifyResponse.statusCode == 200 || verifyResponse.statusCode == 201))
+                {
+                    Debug.Log($"[AccountVerForm] ✅ Verify 성공(statusCode): {verifyResponse.statusCode}, message='{verifyResponse.message}'");
+                    if (!navigatedToPin)
+                    {
+                        var router = GetComponent<AppRouter>();
+                        if (router != null)
+                        {
+                            navigatedToPin = true;
+                            router.Navigate("PinForm");
+                        }
+                    }
+                    parsed = true;
+                }
+            }
+            catch {}
+
+            // 응답 파싱 (2) SUCCESS 포맷(status/transactionUniqueNo/accountNo)
+            if (!parsed)
+            {
+                try
+                {
+                    var basic = JsonUtility.FromJson<VerifySuccessBasic>(responseText);
+                    if (basic != null && string.Equals(basic.status, "SUCCESS", System.StringComparison.OrdinalIgnoreCase))
+                    {
+                        Debug.Log($"[AccountVerForm] ✅ Verify 성공(status): {basic.status}, transactionUniqueNo='{basic.transactionUniqueNo}', accountNo='{basic.accountNo}'");
+                        if (!navigatedToPin)
+                        {
+                            var router = GetComponent<AppRouter>();
+                            if (router != null)
+                            {
+                                navigatedToPin = true;
+                                router.Navigate("PinForm");
+                            }
+                        }
+                        parsed = true;
+                    }
+                }
+                catch {}
+            }
+
+            if (!parsed)
+            {
+                Debug.LogWarning("[AccountVerForm] ⚠️ Verify 응답 형식을 인식하지 못했습니다. 원문을 확인하세요.");
+            }
+        }
+    }
+
+    static string Escape(string s)
+    {
+        if (string.IsNullOrEmpty(s)) return "";
+        return s.Replace("\\", "\\\\").Replace("\"", "\\\"");
+    }
+
+    // 바이트 배열을 16진 미리보기 문자열로 변환 (디버그용)
+    static string ToHexPreview(byte[] bytes, int max)
+    {
+        if (bytes == null) return "(null)";
+        int n = Mathf.Min(bytes.Length, Mathf.Max(0, max));
+        System.Text.StringBuilder sb = new System.Text.StringBuilder(n * 3);
+        for (int i = 0; i < n; i++)
+        {
+            sb.Append(bytes[i].ToString("X2"));
+            if (i < n - 1) sb.Append(' ');
+        }
+        if (bytes.Length > n) sb.Append(" ...");
+        return sb.ToString();
+    }
+}
+
+// 1원 인증 시작 응답 DTO (실제 서버 응답 구조에 맞춤)
+[System.Serializable]
+public class AccountStartResponse
+{
+    public string transactionUniqueNo;  // 실제 인증코드
+    public string accountNo;
+}
+
+// 1원 인증 검증 응답 DTO
+[System.Serializable]
+public class AccountVerifyResponse
+{
+    public int statusCode;
+    public string message;
+}
+
+[System.Serializable]
+public class VerifySuccessBasic
+{
+    public string status;                // SUCCESS
+    public string transactionUniqueNo;   // 성공 시 회신되는 고유 번호
+    public string accountNo;
+}

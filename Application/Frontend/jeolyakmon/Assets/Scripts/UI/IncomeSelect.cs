@@ -39,9 +39,6 @@ public class IncomeSelect : MonoBehaviour
     [SerializeField] private int requestTimeoutSec = 10;
     [SerializeField] private string publicId = "10";   // 요청 body의 public_id 값
 
-    [Header("Route 이동 (선택)")]
-    [SerializeField] private string nextSceneName = "";  // 비워두면 씬 이동 안 함
-
     // ====== UI ======
     UIDocument _doc;
     VisualElement _scope;
@@ -83,7 +80,7 @@ void OnEnable()
 
     _list.selectionType   = SelectionType.None;
     _list.itemsSource     = _items;
-    _list.fixedItemHeight = 96;
+    _list.fixedItemHeight = 256;
     _list.makeItem        = MakeRow;
     _list.bindItem        = BindRow;
 
@@ -265,31 +262,6 @@ void OnEnable()
         OnSelectionChangedMulti?.Invoke(_selected);
     }
 
-    // ================== Next 이동 & amount 전달 ==================
-    void GoNext()
-    {
-        // 1) 선택된 income들의 amount만 수집
-        var amounts = _selIndices
-            .Where(i => i >= 0 && i < _items.Count)
-            .Select(i => _items[i].amount)
-            .ToList();
-
-        // 2) 라우팅 간 공유 버스에 저장 (전역, 메모리 보존)
-        // ⚠️ RouteData에 public static List<long> SelectedIncomeAmounts = new(); 를 추가해 주세요.
-        RouteData.SelectedIncomeAmounts = new List<long>(amounts);
-
-        // 2-1) PlayerPrefs에도 저장 (선택)
-        var wrap = new LongListWrapper { items = amounts };
-        string json = JsonUtility.ToJson(wrap);
-        PlayerPrefs.SetString("selected_income_amounts", json);
-        PlayerPrefs.Save();
-
-        Debug.Log($"[IncomeSelect] Next → amounts[{amounts.Count}] = [{string.Join(", ", amounts)}]");
-
-        if (!string.IsNullOrEmpty(nextSceneName))
-            SceneManager.LoadScene(nextSceneName);
-    }
-
     // ================== 데이터 주입 ==================
     public void SetIncomesFromJson(string json)
     {
@@ -326,4 +298,30 @@ void OnEnable()
         // 천단위 콤마 + 원
         return string.Format("{0:#,0}원", amt);
     }
+
+    void GoNext()
+{
+    // 1) 선택된 income들의 amount만 수집 (소문자!)
+    var amounts = _selIndices
+        .Where(i => i >= 0 && i < _items.Count)
+        .Select(i => _items[i].amount)
+        .ToList();
+
+    // 2) RouteData에 저장 (List<long>)
+    RouteData.SelectedIncomes = new List<long>(amounts);
+
+    // 3) 로그
+    Debug.Log($"[IncomeSelect] Next → RouteData.SelectedIncomes[{amounts.Count}] = [{string.Join(", ", amounts)}]");
+
+    // 4) 다음 라우트로 이동
+    var router = UnityEngine.Object.FindFirstObjectByType<AppRouter>();
+    if (router != null)
+    {
+        router.Navigate("GoalShow");
+    }
+    else
+    {
+        Debug.LogWarning("[IncomeSelect] AppRouter not found. Navigation skipped.");
+    }
+}
 }
