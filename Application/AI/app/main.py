@@ -317,6 +317,11 @@ async def ws_voice(websocket: WebSocket):
             logger.info("[STT %s] '%s'", turn_id, _short(user_text))
             tm.lap("STT")
 
+            await websocket.send_text(json.dumps({
+                "type": "stt",
+                "text": user_text,
+            }))
+
             # 히스토리(최근 4턴)
             hist = session_histories[session_id]
             hist.add_user_message(user_text)
@@ -389,6 +394,14 @@ async def ws_voice(websocket: WebSocket):
             async def tts_prefetcher():
                 async with seg_recv:
                     async for segment in seg_recv:
+                        try:
+                            await websocket.send_text(json.dumps({
+                                "type": "llm_segment",
+                                "text": segment,
+                            }))
+                        except Exception as e:
+                            logger.warning("[WS %s] failed to send llm_segment: %s", turn_id, e)
+
                         tts_s = time.perf_counter()
                         wav_bytes = await anyio.to_thread.run_sync(tts_render_wav_bytes, segment)
                         tts_e = time.perf_counter()

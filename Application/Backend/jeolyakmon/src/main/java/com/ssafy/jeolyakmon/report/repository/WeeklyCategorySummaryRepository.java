@@ -1,0 +1,11 @@
+package com.ssafy.jeolyakmon.report.repository;
+
+import com.ssafy.jeolyakmon.entity.WeeklyCategorySummary;
+import com.ssafy.jeolyakmon.entity.WeeklySummary;
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface WeeklyCategorySummaryRepository extends JpaRepository<WeeklyCategorySummary, Long> {
+    List<WeeklyCategorySummary> findByWeeklySummary(WeeklySummary weeklySummary);
+    void deleteByWeeklySummary(WeeklySummary weeklySummary);
+}

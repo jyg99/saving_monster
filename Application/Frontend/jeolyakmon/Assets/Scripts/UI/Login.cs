@@ -9,7 +9,7 @@ public class Login : MonoBehaviour
 {
     [SerializeField] UIDocument doc;
     [SerializeField] string loginButtonName = "LoginBtn";
-    [SerializeField] string pinFieldName = "PinHidden"; 
+    // [SerializeField] string pinFieldName = "PinHidden"; 
     [SerializeField] string nextSceneName = "2.Main";
 
     Button loginButton;
@@ -39,19 +39,21 @@ public class Login : MonoBehaviour
     }
 
     void OnLoginClicked()
-    {
-        string pin = pinHidden.value?.Trim() ?? "";
+    {   
+        Debug.Log($"[Login] PIN OK -> loading scene '{nextSceneName}'");
+        // string pin = pinHidden.value?.Trim() ?? "";
 
-        if (pin.Length == 6 && pin.All(char.IsDigit))
-        {
-            // 여기에 서버 측에다가 pin을 대조해서 로그인 승인 처리
-            Debug.Log($"[Login] PIN OK -> loading scene '{nextSceneName}'");
-            SceneManager.LoadScene(nextSceneName);
-        }
-        else
-        {
-            Debug.Log("[Login] PIN incomplete -> scene not loaded");
-        }
+
+        // if (pin.Length == 6 && pin.All(char.IsDigit))
+        // {
+        //     // 여기에 서버 측에다가 pin을 대조해서 로그인 승인 처리
+            
+        //     SceneManager.LoadScene(nextSceneName);
+        // }
+        // else
+        // {
+        //     Debug.Log("[Login] PIN incomplete -> scene not loaded");
+        // }
     }
 
 }

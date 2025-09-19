@@ -1,0 +1,24 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="container">
+    <ui:VisualElement class="form" name="CardSelect">
+
+    <ui:VisualElement class="card-select-root">
+        <ui:ListView name="CardList"
+                    selectionType="Multiple"
+                    virtualizationMethod="FixedHeight"
+                    fixedItemHeight="64" />
+
+        <ui:VisualElement name="SelectedCard" class="selected-card">
+            <ui:Label name="SelTitle"  text="선택된 카드" class="sel-title"/>
+            <ui:VisualElement name="SelWrap"   class="sel-wrap"/>
+            <ui:Label name="SelHelper" text="카드를 선택하면 여기에 표시됩니다." class="sel-helper"/>
+        </ui:VisualElement>
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+
+    <ui:VisualElement class="form-button-row">
+      <ui:Button class="btn vh-6 vw-80 center" name="NextBtn" text="완료"/>
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

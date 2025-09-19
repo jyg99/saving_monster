@@ -6,8 +6,10 @@ import com.ssafy.jeolyakmon.common.repository.UserRepository;
 import com.ssafy.jeolyakmon.entity.DailyAdvice;
 import com.ssafy.jeolyakmon.entity.User;
 import com.ssafy.jeolyakmon.report.dto.DailyInsightResponse;
+import com.ssafy.jeolyakmon.report.dto.WeeklyReportDto;
 import com.ssafy.jeolyakmon.report.exception.DuplicateDailyAdviceException;
 import com.ssafy.jeolyakmon.report.repository.DailyAdviceRepository;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
@@ -82,5 +84,15 @@ public class ReportServiceImpl implements ReportService {
         }
 
         return req;
+    }
+
+    @Override
+    public void generateWeeklyReport(String publicId, LocalDate weekStartMonday) {
+
+    }
+
+    @Override
+    public WeeklyReportDto getWeeklyReport(String publicId, LocalDate weekStartMonday) {
+        return null;
     }
 }
