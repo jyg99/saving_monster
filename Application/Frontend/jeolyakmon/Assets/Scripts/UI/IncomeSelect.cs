@@ -118,6 +118,30 @@ void OnEnable()
     {
         if (string.IsNullOrWhiteSpace(apiUrl)) { Debug.LogError("[IncomeSelect] apiUrl is empty"); yield break; }
 
+        // baseUrl을 기준으로 최종 URL을 구성한다
+        string baseUrl = GameManager.instance?.baseUrl ?? "http://J13C106.p.ssafy.io:8080/api/";
+        string endpoint = apiUrl;
+        try
+        {
+            int idx = apiUrl.IndexOf("/api/", StringComparison.OrdinalIgnoreCase);
+            if (idx >= 0)
+            {
+                endpoint = apiUrl.Substring(idx + 5);
+            }
+            else if (apiUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+            {
+                var uri = new Uri(apiUrl);
+                endpoint = uri.AbsolutePath.TrimStart('/');
+            }
+            else
+            {
+                endpoint = apiUrl.TrimStart('/');
+            }
+        }
+        catch { endpoint = apiUrl.TrimStart('/'); }
+
+        string fullUrl = baseUrl.TrimEnd('/') + "/" + endpoint;
+
         string arr = (cardNos == null || cardNos.Count == 0)
             ? "[]"
             : "[" + string.Join(",", cardNos.Select(s => $"\"{EscapeJsonString(s)}\"")) + "]";
@@ -128,7 +152,7 @@ void OnEnable()
                     + "}";
 
         byte[] bodyRaw = Encoding.UTF8.GetBytes(body);
-        using (var req = new UnityWebRequest(apiUrl, "POST"))
+        using (var req = new UnityWebRequest(fullUrl, "POST"))
         {
             req.uploadHandler   = new UploadHandlerRaw(bodyRaw);
             req.downloadHandler = new DownloadHandlerBuffer();
@@ -141,7 +165,7 @@ void OnEnable()
 
             req.timeout = Mathf.Max(1, requestTimeoutSec);
 
-            Debug.Log($"[IncomeSelect] POST {apiUrl}\nREQ body: {body}");
+            Debug.Log($"[IncomeSelect] POST {fullUrl}\nREQ body: {body}");
 
             yield return req.SendWebRequest();
 
@@ -157,7 +181,7 @@ void OnEnable()
                 if (headers != null) foreach (var kv in headers) Debug.Log($"[IncomeSelect] RESP HDR {kv.Key}: {kv.Value}");
                 string parsed = TryExtractErrorMessage(resp);
                 Debug.LogError("[IncomeSelect] API 요청 실패\n" +
-                               $"- URL: {apiUrl}\n" +
+                               $"- URL: {fullUrl}\n" +
                                $"- Status: {(int)req.responseCode} {req.responseCode}\n" +
                                $"- UnityWebRequest.error: {req.error}\n" +
                                $"- Parsed message: {parsed}\n" +
