@@ -105,8 +105,32 @@ public class CardSelect : MonoBehaviour
     {
         if (string.IsNullOrWhiteSpace(apiUrl)) { Debug.LogError("[CardSelect] apiUrl is empty"); yield break; }
 
+        // baseUrl을 기준으로 최종 URL을 구성한다 (apiUrl에 절대경로가 들어와도 /api/ 이하를 추출)
+        string baseUrl = GameManager.instance?.baseUrl ?? "http://J13C106.p.ssafy.io:8080/api/";
+        string endpoint = apiUrl;
+        try
+        {
+            int idx = apiUrl.IndexOf("/api/", System.StringComparison.OrdinalIgnoreCase);
+            if (idx >= 0)
+            {
+                endpoint = apiUrl.Substring(idx + 5); // '/api/' 이후
+            }
+            else if (apiUrl.StartsWith("http", System.StringComparison.OrdinalIgnoreCase))
+            {
+                var uri = new System.Uri(apiUrl);
+                endpoint = uri.AbsolutePath.TrimStart('/');
+            }
+            else
+            {
+                endpoint = apiUrl.TrimStart('/');
+            }
+        }
+        catch { endpoint = apiUrl.TrimStart('/'); }
+
+        string fullUrl = baseUrl.TrimEnd('/') + "/" + endpoint;
+
         byte[] bodyRaw = System.Text.Encoding.UTF8.GetBytes(apiRequestBody ?? "");
-        using (var req = new UnityWebRequest(apiUrl, "POST"))
+        using (var req = new UnityWebRequest(fullUrl, "POST"))
         {
             req.uploadHandler   = new UploadHandlerRaw(bodyRaw);
             req.downloadHandler = new DownloadHandlerBuffer();
@@ -133,7 +157,7 @@ public class CardSelect : MonoBehaviour
                 if (headers != null) foreach (var kv in headers) Debug.Log($"[CardSelect] RESP HDR {kv.Key}: {kv.Value}");
                 string parsed = TryExtractErrorMessage(body);
                 Debug.LogError("[CardSelect] API 요청 실패\n" +
-                               $"- URL: {apiUrl}\n" +
+                               $"- URL: {fullUrl}\n" +
                                $"- Status: {(int)req.responseCode} {req.responseCode}\n" +
                                $"- UnityWebRequest.error: {req.error}\n" +
                                $"- Parsed message: {parsed}\n" +

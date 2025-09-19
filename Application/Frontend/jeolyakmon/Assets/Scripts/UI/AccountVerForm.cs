@@ -74,6 +74,30 @@ public class AccountVerForm : MonoBehaviour
             yield break;
         }
 
+        // baseUrl을 기준으로 최종 URL을 구성한다
+        string baseUrl = GameManager.instance?.baseUrl ?? "http://J13C106.p.ssafy.io:8080/api/";
+        string endpointStart = startApiUrl;
+        try
+        {
+            int idx = startApiUrl.IndexOf("/api/", System.StringComparison.OrdinalIgnoreCase);
+            if (idx >= 0)
+            {
+                endpointStart = startApiUrl.Substring(idx + 5);
+            }
+            else if (startApiUrl.StartsWith("http", System.StringComparison.OrdinalIgnoreCase))
+            {
+                var uri = new System.Uri(startApiUrl);
+                endpointStart = uri.AbsolutePath.TrimStart('/');
+            }
+            else
+            {
+                endpointStart = startApiUrl.TrimStart('/');
+            }
+        }
+        catch { endpointStart = startApiUrl.TrimStart('/'); }
+
+        string fullStartUrl = baseUrl.TrimEnd('/') + "/" + endpointStart;
+
         // 요청 바디
         // {
         //   "publicId" : "01K5EH84AHVD08NADY6F5DP11T",
@@ -85,7 +109,7 @@ public class AccountVerForm : MonoBehaviour
         Debug.Log($"[AccountVerForm] START fields: publicId='" + dbgPub + "' (len=" + dbgPub.Length + ")");
         Debug.Log($"[AccountVerForm] START fields: accountNo='" + dbgAcc + "' (len=" + dbgAcc.Length + ")");
 
-        using (var req = new UnityWebRequest(startApiUrl, "POST"))
+        using (var req = new UnityWebRequest(fullStartUrl, "POST"))
         {
             var bodyRaw = Encoding.UTF8.GetBytes(body);
             req.uploadHandler   = new UploadHandlerRaw(bodyRaw);
@@ -97,7 +121,7 @@ public class AccountVerForm : MonoBehaviour
             //     req.SetRequestHeader("Authorization", "Bearer " + bearerToken.Trim());
             req.timeout = Mathf.Max(1, requestTimeoutSec);
 
-            Debug.Log($"[AccountVerForm] 1원 인증 시작 - POST {startApiUrl}");
+            Debug.Log($"[AccountVerForm] 1원 인증 시작 - POST {fullStartUrl}");
             Debug.Log($"[AccountVerForm] REQ body: {body}");
             Debug.Log($"[AccountVerForm] REQ body length(bytes): {bodyRaw.Length}");
             Debug.Log($"[AccountVerForm] REQ body hex preview: {ToHexPreview(bodyRaw, 128)}");
@@ -239,6 +263,30 @@ public class AccountVerForm : MonoBehaviour
             yield break;
         }
 
+        // baseUrl을 기준으로 최종 URL을 구성한다
+        string baseUrl = GameManager.instance?.baseUrl ?? "http://J13C106.p.ssafy.io:8080/api/";
+        string endpointVerify = verifyApiUrl;
+        try
+        {
+            int idx = verifyApiUrl.IndexOf("/api/", System.StringComparison.OrdinalIgnoreCase);
+            if (idx >= 0)
+            {
+                endpointVerify = verifyApiUrl.Substring(idx + 5);
+            }
+            else if (verifyApiUrl.StartsWith("http", System.StringComparison.OrdinalIgnoreCase))
+            {
+                var uri = new System.Uri(verifyApiUrl);
+                endpointVerify = uri.AbsolutePath.TrimStart('/');
+            }
+            else
+            {
+                endpointVerify = verifyApiUrl.TrimStart('/');
+            }
+        }
+        catch { endpointVerify = verifyApiUrl.TrimStart('/'); }
+
+        string fullVerifyUrl = baseUrl.TrimEnd('/') + "/" + endpointVerify;
+
         // 요청 바디
         // {
         //   "publicId" : "01K5EH84AHVD08NADY6F5DP11T",
@@ -255,7 +303,7 @@ public class AccountVerForm : MonoBehaviour
         Debug.Log($"[AccountVerForm] VERIFY fields: authCode='" + dbgAuth2 + "' (len=" + dbgAuth2.Length + ", trimmedLen=" + dbgAuth2.Trim().Length + ")");
         Debug.Log($"[AccountVerForm] 🔥🔥🔥 요청 바디: {body}");
 
-        using (var req = new UnityWebRequest(verifyApiUrl, "POST"))
+        using (var req = new UnityWebRequest(fullVerifyUrl, "POST"))
         {
             var bodyRaw = Encoding.UTF8.GetBytes(body);
             req.uploadHandler   = new UploadHandlerRaw(bodyRaw);
@@ -268,7 +316,7 @@ public class AccountVerForm : MonoBehaviour
             req.timeout = Mathf.Max(1, requestTimeoutSec);
 
             Debug.Log($"[AccountVerForm] 🔥🔥🔥 계좌 인증 검증 요청 시작");
-            Debug.Log($"[AccountVerForm] 🔥🔥🔥 POST URL: {verifyApiUrl}");
+            Debug.Log($"[AccountVerForm] 🔥🔥🔥 POST URL: {fullVerifyUrl}");
             Debug.Log($"[AccountVerForm] 🔥🔥🔥 REQ body: {body}");
             Debug.Log($"[AccountVerForm] 🔥🔥🔥 REQ body length(bytes): {bodyRaw.Length}");
             Debug.Log($"[AccountVerForm] 🔥🔥🔥 REQ body hex preview: {ToHexPreview(bodyRaw, 128)}");
