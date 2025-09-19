@@ -120,6 +120,6 @@ public class UserStateServiceImpl implements UserStateService {
                 .dailySpend(dailySpend)
                 .build();
 
-        return response; // ✅ null 반환 대신 응답 반환
+        return response;
     }
 }

@@ -1,0 +1,52 @@
+package com.ssafy.jeolyakmon.config;
+
+import java.time.*;
+import java.time.temporal.*;
+import java.util.Locale;
+
+public class WeekOfYearUtils {
+
+    /** ISO/KR 기준 1년 단위 주차 (1~52/53) */
+    public static int weekOfYear(LocalDate date) {
+        if (date == null) date = LocalDate.now();
+        WeekFields wf = WeekFields.of(Locale.KOREA);
+        return date.get(wf.weekOfYear());
+    }
+
+    /** ISO/KR 기준 월 단위 주차 */
+    public static int weekOfMonth(LocalDate date) {
+        if (date == null) date = LocalDate.now();
+        WeekFields wf = WeekFields.of(Locale.KOREA);
+        return date.get(wf.weekOfMonth());
+    }
+
+    /** 연도 (ISO 규칙으로 주차가 다른 해에 속할 수 있음 주의) */
+    public static int weekBasedYear(LocalDate date) {
+        WeekFields wf = WeekFields.of(Locale.KOREA);
+        return date.get(wf.weekBasedYear());
+    }
+
+    /** 특정 연도 + 주차 → 그 주차의 시작일(월요일) */
+    public static LocalDate weekStart(int year, int week) {
+        WeekFields wf = WeekFields.of(Locale.KOREA);
+        LocalDate date = LocalDate.of(year, 1, 4); // ISO: 1월 4일은 항상 첫 주에 속함
+        return date.with(wf.weekOfYear(), week)
+                .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+    }
+
+    /** 특정 연도 + 주차 → 그 주차의 종료일(일요일) */
+    public static LocalDate weekEnd(int year, int week) {
+        return weekStart(year, week).with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
+    }
+
+//    public static void main(String[] args) {
+//        int year = 2025;
+//        int week = 12;
+//
+//        LocalDate start = weekStart(year, week);
+//        LocalDate end = weekEnd(year, week);
+//
+//        System.out.printf("%d년 %d주차 → %s ~ %s%n", year, week, start, end);
+//        2025년 12주차 → 2025-03-17 ~ 2025-03-23
+//    }
+}
