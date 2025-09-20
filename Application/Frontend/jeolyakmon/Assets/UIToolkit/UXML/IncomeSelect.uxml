@@ -1,6 +1,8 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
   <ui:VisualElement class="container">
     <ui:VisualElement class="form" name="CardSelect">
+      <ui:Label class="h2-text" text="고정 수입을 선택해주세요."/>
+      <ui:Label class="sub-text" text="고정 수입에 해당되는 걸 선택해주세요.&#10;선택한 액수를 기반으로 절약 목표가 설정됩니다."/>
 
     <ui:VisualElement class="card-select-root">
         <ui:ListView name="CardList"
@@ -15,10 +17,11 @@
         </ui:VisualElement>
         </ui:VisualElement>
 
+        <ui:VisualElement class="form-button-row">
+          <ui:Button class="btn vh-6 vw-80 center" name="NextBtn" text="완료"/>
+        </ui:VisualElement>
+
     </ui:VisualElement>
 
-    <ui:VisualElement class="form-button-row">
-      <ui:Button class="btn vh-6 vw-80 center" name="NextBtn" text="완료"/>
-    </ui:VisualElement>
   </ui:VisualElement>
 </ui:UXML>

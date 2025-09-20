@@ -9,11 +9,20 @@ EditorBuildSettings:
     path: Assets/Scenes/Main.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
+    path: Assets/Scenes/0.Title.unity
+    guid: 64619c01ad97e91449c25033ec7b9368
+  - enabled: 1
+    path: Assets/Scenes/1.Auth.unity
+    guid: 527ee843896a60b44bd33f8310c13d40
+  - enabled: 1
     path: Assets/Scenes/2.Main.unity
     guid: c35b5e4fb12bdf643ac17b01ba303516
   - enabled: 1
     path: Assets/Scenes/3.Battle.unity
     guid: 851dc18c007310c459fbea2a0ba3a12b
+  - enabled: 1
+    path: Assets/Scenes/4.Signup.unity
+    guid: f22fb1854755b7d41a20b9838d0a8c0f
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

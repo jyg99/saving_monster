@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="container">
+    <ui:VisualElement class="form" name="Finished">
+
+      <ui:VisualElement class="form-row">
+        <ui:Label class="h2-text" text="준비가 끝났습니다!&#10;절약몬의 세계로 떠날까요?"/>
+      </ui:VisualElement>
+
+      <ui:VisualElement class="form-button-row">
+        <ui:Button class="btn vh-6 vw-80 center" name="LoginBtn" text="시작"/>
+      </ui:VisualElement>
+
+    </ui:VisualElement>
+
+  </ui:VisualElement>
+</ui:UXML>

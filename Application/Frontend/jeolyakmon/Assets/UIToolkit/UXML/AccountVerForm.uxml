@@ -1,6 +1,12 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
   <ui:VisualElement class="container">
     <ui:VisualElement class="form" name="AccountVerForm">
+      <ui:Label class="h2-text" text="계좌를 확인해주세요."/>
+      <ui:Label class="sub-text" text="계좌의 입금명에 표시된&#10;4자리 숫자를 입력해주세요."/>
+
+      <ui:VisualElement class="form-row">
+        <ui:VisualElement name="OneWonSend" class="one-won-send vh-20 vw-60" />
+      </ui:VisualElement>
 
       <ui:VisualElement class="form-row">
         <ui:VisualElement class="pin-row">
@@ -12,10 +18,9 @@
         </ui:VisualElement>
       </ui:VisualElement>
 
-    </ui:VisualElement> 
-
-    <ui:VisualElement class="form-button-row">
-      <ui:Button class="btn vh-6 vw-80 center" name="NextBtn" text="확인"/>
+      <ui:VisualElement class="form-button-row">
+        <ui:Button class="btn vh-6 vw-80 center" name="NextBtn" text="확인"/>
+      </ui:VisualElement>
     </ui:VisualElement>
   </ui:VisualElement>
 </ui:UXML>

@@ -5,14 +5,15 @@
     <ui:Label class="input-label" text="인증번호"/>
     <ui:VisualElement class="rrn-row">
       <ui:TextField class="pill-input vh-4 vw-65" name="VerificationCodeField"/>
-      <ui:Button class="resend-btn vh-6 vw-80 center" name="ResendBtn" text="재전송"/>
+      <ui:Button class="resend-btn vh-6 center" name="ResendBtn" text="재전송"/>
     </ui:VisualElement>
     </ui:VisualElement>
     <ui:Label class="remind-text" text="5분 내로 인증해주세요.&#10;문자를 받지 못했을 경우 재전송 버튼을 눌러주세요."/>
+
+    <ui:VisualElement class="form-button-row">
+      <ui:Button class="btn vh-6 vw-80 center" name="NextBtn" text="확인"/>
+    </ui:VisualElement>
   </ui:VisualElement>
 
-  <ui:VisualElement class="form-button-row">
-    <ui:Button class="btn vh-6 vw-80 center" name="NextBtn" text="확인"/>
-  </ui:VisualElement>
 </ui:VisualElement>
 </ui:UXML>

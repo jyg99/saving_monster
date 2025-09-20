@@ -226,7 +226,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 1.945
+  orthographic size: 1.965
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -294,6 +294,7 @@ GameObject:
   - component: {fileID: 52772023}
   - component: {fileID: 52772024}
   - component: {fileID: 52772025}
+  - component: {fileID: 52772026}
   m_Layer: 5
   m_Name: UIDocument
   m_TagString: Untagged
@@ -363,6 +364,14 @@ MonoBehaviour:
   defaultRemindPercent: 0.035
   resendFontScale: 0.55
   remindFontScale: 0.5
+  defaultH2Percent: 0.06
+  h2FontScale: 0.6
+  defaultCardHeightPercent: 0.15
+  defaultCardWidthPercent: 0.7
+  cardTitleFontScale: 0.45
+  cardBodyFontScale: 0.35
+  cardMetaFontScale: 0.3
+  cardIconHeightScale: 0.7
 --- !u!114 &52772024
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -376,7 +385,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AppRouter
   mainName: Main
-  startKey: CardSelect
+  startKey: SignupForm
   routes:
   - key: SignupForm
     screen: {fileID: 9197481963319205126, guid: 9964402bfda2b464e9ff6a6c4957687d, type: 3}
@@ -416,9 +425,14 @@ MonoBehaviour:
     - IncomeSelect
   - key: GoalShow
     screen: {fileID: 9197481963319205126, guid: 5b8066a6365ccbb43a937ba77e7130fc, type: 3}
-    nextKey: 
+    nextKey: FinishedSignup
     logicClassNames:
     - GoalShow
+  - key: FinishedSignup
+    screen: {fileID: 9197481963319205126, guid: 4f6e8111ad1c5064ab33b52b43828507, type: 3}
+    nextKey: 
+    logicClassNames:
+    - FinishedSignup
 --- !u!114 &52772025
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -447,6 +461,23 @@ MonoBehaviour:
     title: "\uCE74\uB4DC\uC120\uD0DD"
   - key: IncomeSelect
     title: "\uACC4\uC88C\uBD84\uC11D"
+  - key: GoalShow
+    title: "\uACC4\uC88C\uBD84\uC11D"
+  - key: FinishedSignup
+    title: "\uAC00\uC785\uC644\uB8CC"
+--- !u!114 &52772026
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 52772019}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02f507dbe85a6e44092795294a554941, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Signup
+  headerTemplate: {fileID: 0}
 --- !u!1 &128709036
 GameObject:
   m_ObjectHideFlags: 0
