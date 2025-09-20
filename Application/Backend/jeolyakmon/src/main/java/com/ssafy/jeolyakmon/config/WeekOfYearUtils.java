@@ -1,10 +1,29 @@
 package com.ssafy.jeolyakmon.config;
 
+import org.springframework.stereotype.Service;
+
 import java.time.*;
 import java.time.temporal.*;
 import java.util.Locale;
 
+@Service
 public class WeekOfYearUtils {
+
+
+    public LocalDate lastWeekStartDate(LocalDate date){
+        if(date == null) date = LocalDate.now();
+        LocalDate thisSunday = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate lastWeekStartDate = thisSunday.minusWeeks(1);
+        return lastWeekStartDate;
+    }
+
+    public LocalDate lastWeekEndDate(LocalDate date){
+        if(date == null) date = LocalDate.now();
+        LocalDate thisSunday = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate lastWeekStartDate = thisSunday.minusWeeks(1);
+        LocalDate lastWeekEndDate = lastWeekStartDate.plusDays(6);
+        return lastWeekEndDate;
+    }
 
     /** ISO/KR 기준 1년 단위 주차 (1~52/53) */
     public static int weekOfYear(LocalDate date) {

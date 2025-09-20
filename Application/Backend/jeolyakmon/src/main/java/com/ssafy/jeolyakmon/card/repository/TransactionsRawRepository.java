@@ -53,7 +53,7 @@ public interface TransactionsRawRepository extends JpaRepository<TransactionsRaw
     and t.transactionType = :type
     and t.spendDate between :start and :end
   order by t.spendDate asc, t.id asc
-""")
+    """)
     List<DailySpendDto> findDailyRowsByDate(@Param("userId") Long userId,
                                             @Param("type") String type,
                                             @Param("start") LocalDate start,
@@ -86,5 +86,17 @@ public interface TransactionsRawRepository extends JpaRepository<TransactionsRaw
             @Param("start") LocalDate start,
             @Param("end") LocalDate end
     );
+
+
+    @Query(value = """
+    select coalesce(sum(t.amount), 0)
+    from transactions_raw t
+    where t.user_id = :userId
+      and t.transaction_type = '1'
+      and t.spend_date between :start and :end
+""", nativeQuery=true)
+    Long sumType1ByUserAndDateBetween(@Param("userId") Long userId,
+                                      @Param("start") LocalDate start,
+                                      @Param("end") LocalDate end);
 
 }
