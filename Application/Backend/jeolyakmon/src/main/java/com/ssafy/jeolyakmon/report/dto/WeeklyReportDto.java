@@ -11,8 +11,8 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 public class WeeklyReportDto {
-    private Long userId;
-    private String publicId;
+
+    private BigDecimal weeklyBudget;      // 주 예산 (월 예산 / 4)
 
     private LocalDate weekStart;     // 월요일
     private LocalDate weekEnd;       // weekStart.plusDays(6)
