@@ -1,47 +1,41 @@
 package com.ssafy.jeolyakmon.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
-import lombok.Getter;
-import lombok.Setter;
 
 @Getter
 @Setter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 @Entity
 @Table(name = "monthly_summary")
 public class MonthlySummary {
 
     @Id
-    @Column(name = "id", nullable = false)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "month", nullable = false)
-    private LocalDate month;
+    // 해당 월의 첫째날 (예: 2025-09-01)
+    @Column(name = "month_start", nullable = false)
+    private LocalDate monthStart;
 
-    @Column(name = "total_income", precision = 14, scale = 2)
-    private BigDecimal totalIncome;
+    @Column(name = "total", nullable = false, precision = 14, scale = 2)
+    private BigDecimal total;
 
-    @Column(name = "total_spend", precision = 14, scale = 2)
-    private BigDecimal totalSpend;
+    @Column(name = "ment", length = 500)
+    private String ment;
 
-    @Column(name = "total_saving", precision = 14, scale = 2)
-    private BigDecimal totalSaving;
-
-    @Column(name = "amount", nullable = false, precision = 14, scale = 2)
-    private BigDecimal amount;
-
+    @CreationTimestamp
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
-    @Column(name = "user_id", nullable = false)
-    private Long userId;
-
-    @Column(name = "category_id")
-    private Long categoryId;
-
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 }
