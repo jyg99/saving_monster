@@ -20,7 +20,7 @@ public class ResponseWeekReport {
 
     private Meta meta;
 
-    private Budget budget;
+    private WeekBudget budget;
 
     @JsonProperty("tips")
     private List<TipsDto> dailyCategorySpend;

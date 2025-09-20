@@ -3,12 +3,17 @@ package com.ssafy.jeolyakmon.card.service;
 
 import com.ssafy.jeolyakmon.budget.dto.response.Meta;
 import com.ssafy.jeolyakmon.card.dto.Response.*;
+import com.ssafy.jeolyakmon.card.repository.BudgetRepository;
+import com.ssafy.jeolyakmon.card.repository.TransactionsRawRepository;
 import com.ssafy.jeolyakmon.common.repository.UserRepository;
+import com.ssafy.jeolyakmon.config.WeekOfYearUtils;
 import com.ssafy.jeolyakmon.entity.User;
+import com.ssafy.jeolyakmon.report.repository.DailyAdviceRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -18,14 +23,19 @@ import java.util.*;
 @RequiredArgsConstructor
 public class WeekReportServiceImpl implements WeekReportService{
 
+    private final WeekOfYearUtils weekUtil;
     private final CardService cardSerive;
     private final UserRepository userRepository;
+    private final BudgetRepository budgetRepository;
+    private final DailyAdviceRepository dailyAdviceRepository;
+    private final TransactionsRawRepository tRawRepo;
 
     @Override
     public ResponseWeekReport bringWeekReport(String publicId){
 
         ZoneId KST = ZoneId.of("Asia/Seoul");
         LocalDate TODAY = LocalDate.now(KST);
+        LocalDate thisMonth = LocalDate.now().withDayOfMonth(1);
 
         User user = userRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found: " + publicId));
@@ -34,13 +44,14 @@ public class WeekReportServiceImpl implements WeekReportService{
         WeekBudget weekBudget = new WeekBudget();
         ResponseWeekReport report = new ResponseWeekReport();
 
-        LocalDate startOfWeek = TODAY.with(java.time.temporal.TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
-        LocalDate endOfWeek   = TODAY.with(java.time.temporal.TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
+//        LocalDate startOfWeek = TODAY.with(java.time.temporal.TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+//        LocalDate endOfWeek   = TODAY.with(java.time.temporal.TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
 
+        LocalDate lastWeekStartDate = weekUtil.lastWeekStartDate(LocalDate.now(KST));
+        LocalDate lastWeekEndDate = weekUtil.lastWeekEndDate(LocalDate.now(KST));
 
-
-        period.setEndDate(startOfWeek);
-        period.setStartDate(endOfWeek);
+        period.setStartDate(lastWeekStartDate);
+        period.setEndDate(lastWeekEndDate);
         report.setPeriod(period);
 
         meta.setUserName(user.getName());
@@ -48,11 +59,23 @@ public class WeekReportServiceImpl implements WeekReportService{
         meta.setCurrency("KRW");
         report.setMeta(meta);
 
-
-
-
-        List<DailySpendDto> dayRows = cardSerive.findDailySpend(user, startOfWeek, endOfWeek);
+        List<DailySpendDto> dayRows = cardSerive.findDailySpend(user, lastWeekStartDate, lastWeekEndDate);
         report.setTransactions(dayRows);
+
+        Long amount = tRawRepo.sumType1ByUserAndDateBetween(user.getId(), thisMonth , TODAY);
+
+        Long monthBudget = budgetRepository.findMonthlyBudget(user.getId(), thisMonth)
+                .map(BigDecimal::longValue)
+                .orElse(0L);
+
+        weekBudget.setMonthlyBudget(monthBudget);
+        weekBudget.setMonthToDateSpend(amount);
+        report.setBudget(weekBudget);
+
+
+        List<TipsDto> tip = dailyAdviceRepository.findWeekAdvice(user.getId(),lastWeekStartDate, lastWeekEndDate);
+        report.setDailyCategorySpend(tip);
+
 
         Map<String, Long> sumByCat = new LinkedHashMap<>();
 
@@ -79,6 +102,5 @@ public class WeekReportServiceImpl implements WeekReportService{
 
         return report;
     }
-
 
 }
