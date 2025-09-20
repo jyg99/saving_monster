@@ -1,16 +1,19 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
   <ui:VisualElement class="container">
     <ui:VisualElement class="form" name="AccountForm">
+      <ui:Label class="h2-text" text="계좌번호를 입력해주세요."/>
+      <ui:Label class="sub-text" text="계좌인증을 위해&#10;입력해주신 계좌로 1원을 보냅니다."/>
 
       <ui:VisualElement class="form-row">
         <ui:Label class="input-label" text="계좌번호"/>
         <ui:TextField class="pill-input vh-4 vw-80" name="AccountField"/>
       </ui:VisualElement>
 
-    </ui:VisualElement>
-
-    <ui:VisualElement class="form-button-row">
+      <ui:VisualElement class="form-button-row">
       <ui:Button class="btn vh-6 vw-80 center" name="NextBtn" text="다음"/>
     </ui:VisualElement>
+
+    </ui:VisualElement>
+
   </ui:VisualElement>
 </ui:UXML>

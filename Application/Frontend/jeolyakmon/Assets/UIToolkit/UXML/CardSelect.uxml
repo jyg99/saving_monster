@@ -1,6 +1,8 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
   <ui:VisualElement class="container">
     <ui:VisualElement class="form" name="CardSelect">
+      <ui:Label class="h2-text" text="카드들을 선택해주세요."/>
+      <ui:Label class="sub-text" text="선택한 카드들을 기반으로&#10;지출과 절약 상황을 분석합니다."/>
 
       <ui:VisualElement class="card-select-root">
         <ui:Toggle name="SelectAllToggle" text="모두 선택" />
@@ -10,10 +12,12 @@
                      virtualizationMethod="FixedHeight" />
       </ui:VisualElement>
 
+      <ui:VisualElement class="form-button-row">
+        <ui:Button class="btn vh-6 vw-80 center" name="NextBtn" text="다음"/>
+      </ui:VisualElement>
+
     </ui:VisualElement>
 
-    <ui:VisualElement class="form-button-row">
-      <ui:Button class="btn vh-6 vw-80 center" name="NextBtn" text="다음"/>
-    </ui:VisualElement>
+    
   </ui:VisualElement>
 </ui:UXML>

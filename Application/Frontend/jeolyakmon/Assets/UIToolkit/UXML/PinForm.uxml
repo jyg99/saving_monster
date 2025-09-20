@@ -1,6 +1,9 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
   <ui:VisualElement class="container">
     <ui:VisualElement class="form" name="PinForm">
+      <ui:Label class="h2-text" text="PIN 6자리를 설정해주세요."/>
+      <ui:Label class="sub-text" text="설정한 PIN 번호는 로그인 및 송금할 때&#10;필요한 비밀번호로 사용됩니다."/>
+
       <ui:VisualElement class="form-row">
         <ui:Label class="input-label" text="PIN번호"/>
         <ui:VisualElement class="pin-row">
@@ -14,10 +17,10 @@
           <ui:Label class="pin-input vh-8 vw-12"/>
         </ui:VisualElement>
       </ui:VisualElement>
-    </ui:VisualElement>
 
-    <ui:VisualElement class="form-button-row">
-      <ui:Button class="btn vh-6 vw-80 center" name="NextBtn" text="확인"/>
+      <ui:VisualElement class="form-button-row">
+        <ui:Button class="btn vh-6 vw-80 center" name="NextBtn" text="확인"/>
+      </ui:VisualElement>
     </ui:VisualElement>
   </ui:VisualElement>
 </ui:UXML>
