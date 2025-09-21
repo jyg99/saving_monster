@@ -1,10 +1,9 @@
 package com.ssafy.jeolyakmon.config;
 
 import org.springframework.stereotype.Service;
-
 import java.time.*;
 import java.time.temporal.*;
-import java.util.Locale;
+import java.util.*;
 
 @Service
 public class WeekOfYearUtils {
@@ -17,13 +16,44 @@ public class WeekOfYearUtils {
         return lastWeekStartDate;
     }
 
-    public LocalDate lastWeekEndDate(LocalDate date){
-        if(date == null) date = LocalDate.now();
-        LocalDate thisSunday = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
-        LocalDate lastWeekStartDate = thisSunday.minusWeeks(1);
-        LocalDate lastWeekEndDate = lastWeekStartDate.plusDays(6);
-        return lastWeekEndDate;
+    public LocalDate lastWeekEndDate(LocalDate date) {
+        if (date == null) date = LocalDate.now();
+        LocalDate weekStart = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate targetStart = date.equals(weekStart) ? weekStart : weekStart.minusWeeks(1);
+        return targetStart.plusDays(6);
     }
+
+    // 이번달 1일 기준 지난달의 '첫 월요일'
+    public static LocalDate firstMondayOfPrevMonth(LocalDate thisMonthFirstDay) {
+        if (thisMonthFirstDay == null) thisMonthFirstDay = LocalDate.now();
+        YearMonth prev = YearMonth.from(thisMonthFirstDay).minusMonths(1);
+        return prev.atDay(1).with(TemporalAdjusters.firstInMonth(DayOfWeek.MONDAY));
+    }
+
+    public static LocalDate lastSundayOfPrevMonthWeek(LocalDate base) {
+        if (base == null) base = LocalDate.now();
+        YearMonth prev = YearMonth.from(base).minusMonths(1);
+        // 지난달의 '마지막 월요일'
+        LocalDate lastMonday = prev.atEndOfMonth()
+                .with(TemporalAdjusters.lastInMonth(DayOfWeek.MONDAY));
+        // 그 주의 '일요일'
+        return lastMonday.plusDays(6);
+    }
+
+    // 이번달 1일 기준 지난달의 모든 '월요일' (첫 주 ~ 마지막 주)
+    public static List<LocalDate> mondaysOfPrevMonth(LocalDate thisMonthFirstDay) {
+        if (thisMonthFirstDay == null) thisMonthFirstDay = LocalDate.now();
+        YearMonth prev = YearMonth.from(thisMonthFirstDay).minusMonths(1);
+
+        LocalDate d = prev.atDay(1).with(TemporalAdjusters.firstInMonth(DayOfWeek.MONDAY));
+        List<LocalDate> out = new ArrayList<>();
+        while (YearMonth.from(d).equals(prev)) {
+            out.add(d);
+            d = d.plusWeeks(1);
+        }
+        return out;
+    }
+
 
     /** ISO/KR 기준 1년 단위 주차 (1~52/53) */
     public static int weekOfYear(LocalDate date) {
