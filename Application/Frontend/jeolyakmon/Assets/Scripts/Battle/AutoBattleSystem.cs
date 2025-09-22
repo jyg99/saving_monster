@@ -71,7 +71,21 @@ public class AutoBattleSystem : MonoBehaviour
             // 플레이어 공격 VFX/SFX 실행
             PlayVFXAndSFX(playerAttackVFXPrefab, playerAttackSFX,0);
             int playerDamage = playerUnit.Attack;
-            monsterUnit.TakeDamage(playerDamage);
+            int playerCrit=playerUnit.Critical;
+            bool isCritHit=false;
+            float roll = UnityEngine.Random.Range(0f, 100f);
+            if(roll<playerCrit) isCritHit = true;
+            if (isCritHit)
+            {
+                playerDamage= (int)(playerDamage*1.5);
+                //crit effect
+                monsterUnit.TakeDamage(playerDamage);
+            }
+            else monsterUnit.TakeDamage(playerDamage);
+            
+            
+            
+            
             
             // 데미지 메시지를 잠시 보여줌
             yield return ShowMessage($"몬스터에게 {playerDamage}의 데미지!", 0.3f);

@@ -1713402,6 +1713402,7 @@ MonoBehaviour:
   monsterAttackVFXPrefab: {fileID: 3557809318074381961, guid: bad26f50ba11dae4f8a86ffdb1890ad5, type: 3}
   monsterAttackSFX: {fileID: 0}
   vfxParent: {fileID: 97630042}
+  monsterParent: {fileID: 1506816882}
   uiCanvas: {fileID: 2104835648}
 --- !u!1 &1950471501
 GameObject:
