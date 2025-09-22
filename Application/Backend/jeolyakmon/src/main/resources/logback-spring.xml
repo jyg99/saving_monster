@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+  <!-- 콘솔 -->
+  <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+    </encoder>
+  </appender>
+
+  <!-- 배치 전용 파일 (롤링) -->
+  <appender name="BATCH_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>logs/batch.log</file>
+    <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+      <fileNamePattern>logs/batch.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+      <maxFileSize>50MB</maxFileSize>
+      <maxHistory>30</maxHistory>
+    </rollingPolicy>
+    <encoder>
+      <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level %logger{36} - %msg%n</pattern>
+    </encoder>
+  </appender>
+
+  <!-- 비동기 래퍼 -->
+  <appender name="BATCH_ASYNC" class="ch.qos.logback.classic.AsyncAppender">
+    <appender-ref ref="BATCH_FILE"/>
+    <queueSize>1024</queueSize>
+    <discardingThreshold>0</discardingThreshold>
+  </appender>
+
+  <!-- 루트: 콘솔만 -->
+  <root level="INFO">
+    <appender-ref ref="CONSOLE"/>
+  </root>
+
+  <!-- 배치 패키지: 파일만 붙이고 additivity=true 로 루트 콘솔로 전파 -->
+  <logger name="com.ssafy.jeolyakmon.batch" level="INFO" additivity="true">
+    <appender-ref ref="BATCH_ASYNC"/>
+  </logger>
+
+  <!-- 스프링 배치 프레임워크 로그도 동일하게 -->
+  <logger name="org.springframework.batch" level="INFO" additivity="true">
+    <appender-ref ref="BATCH_ASYNC"/>
+  </logger>
+
+</configuration>
