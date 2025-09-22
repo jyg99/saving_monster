@@ -11,7 +11,6 @@ using UnityEngine.UIElements;
 [RequireComponent(typeof(UIDocument))]
 public class CardSelect : MonoBehaviour
 {
-    // ====== 모델 ======
     [Serializable]
     public class CardData
     {
@@ -20,13 +19,11 @@ public class CardSelect : MonoBehaviour
                       cardDescription, withdrawalAccountNo, withdrawalDate;
     }
 
-    // JsonUtility가 루트 배열을 직접 못 읽어서 래퍼 사용
     [Serializable]
     private class Wrapper<T> { public T[] Items; }
 
-    // ====== 인스펙터 ======
     [Header("데이터 소스 선택")]
-    [SerializeField] private bool useApi = true; // false면 더미 JSON 사용
+    [SerializeField] private bool useApi = false;
 
     [Header("API 설정")]
     [SerializeField] private string apiUrl = "http://localhost:8080/api/card/init";
@@ -34,20 +31,20 @@ public class CardSelect : MonoBehaviour
     [SerializeField] private string bearerToken = "";
     [SerializeField] private int requestTimeoutSec = 10;
 
-    // ====== UI ======
     UIDocument _doc;
     VisualElement _scope;
     ListView _list;
-    Toggle _selectAll;           // 선택일괄 토글(있을 때만)
-    Button _nextBtn;             // ★ 추가: Next 버튼
+    Toggle _selectAll;
+    Button _nextBtn;
 
-    // ====== 상태 ======
     readonly List<CardData> _items = new();
-    readonly HashSet<int> _selIndices = new();   // 선택된 인덱스 저장 (우리가 직접 관리)
-    readonly List<CardData> _selected = new();   // 공개용 SelectedCards
+    readonly HashSet<int> _selIndices = new();
+    readonly List<CardData> _selected = new();
 
     public IReadOnlyList<CardData> SelectedCards => _selected;
     public event Action<IReadOnlyList<CardData>> OnSelectionChangedMulti;
+
+    ResponsiveComponentResizer _resizer; // 반응형 적용기
 
     void OnEnable()
     {
@@ -55,31 +52,57 @@ public class CardSelect : MonoBehaviour
         var root = _doc.rootVisualElement;
         if (root == null) { Debug.LogError("[CardSelect] rootVisualElement is null"); return; }
 
+        _resizer = UnityEngine.Object.FindFirstObjectByType<ResponsiveComponentResizer>();
+
         _scope     = root.Q<VisualElement>("CardSelect") ?? root;
         _selectAll = _scope.Q<Toggle>("SelectAllToggle");
         _list      = _scope.Q<ListView>("CardList");
         if (_list == null) { Debug.LogError("[CardSelect] CardList not found in scope"); return; }
 
-        // Unity 기본 선택 로직은 끄고, 클릭 토글은 우리가 직접 처리
-        _list.selectionType   = SelectionType.None;     // ★ 중요: 기본 선택 해제
+        // ListView 기본 설정
+        _list.selectionType   = SelectionType.None;
         _list.itemsSource     = _items;
-        _list.fixedItemHeight = 256;
         _list.makeItem        = MakeRow;
         _list.bindItem        = BindRow;
 
+        // 한 화면에 3개 보이도록: 가변 높이 + 뷰포트 기준 행 높이 산정
+        _list.virtualizationMethod = CollectionVirtualizationMethod.DynamicHeight;
+        _list.RegisterCallback<GeometryChangedEvent>(_ =>
+        {
+            float listH = _list.worldBound.height;
+            if (listH <= 0f) return;
+
+            const float gap = 8f; // 행 간격(px)
+            float target = Mathf.Floor((listH - gap * 2f) / 3f);
+            if (target < 64f) target = 64f;
+
+            var container = _list.Q<VisualElement>("unity-content-container");
+            if (container != null)
+            {
+                foreach (var ve in container.Children())
+                {
+                    ve.style.minHeight     = target;
+                    ve.style.paddingTop    = 6;
+                    ve.style.paddingBottom = 6;
+                    ve.style.marginBottom  = gap;
+                }
+            }
+        });
+
+        var sv = _list.Q<ScrollView>();
+        if (sv != null)
+        {
+            sv.verticalScrollerVisibility   = ScrollerVisibility.Hidden;
+            sv.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+        }
+
         _selectAll?.RegisterValueChangedCallback(OnSelectAllChanged);
 
-        // ★ 추가: NextBtn 바인딩
         _nextBtn = _scope.Q<Button>("NextBtn");
-        if (_nextBtn == null)
+        if (_nextBtn != null)
         {
-            Debug.LogWarning("[CardSelect] NextBtn not found in scope");
-        }
-        else
-        {
-            _nextBtn.clicked -= GoNext; // 중복 방지
+            _nextBtn.clicked -= GoNext;
             _nextBtn.clicked += GoNext;
-            Debug.Log("[CardSelect] NextBtn bound to GoNext()");
         }
 
         if (useApi) StartCoroutine(FetchCardsFromApi());
@@ -87,12 +110,15 @@ public class CardSelect : MonoBehaviour
         {
             string dummyJson = @"
             [
-              { ""cardNo"": ""1003198565339181"", ""cvc"": ""149"", ""cardIssuerName"": ""롯데카드"", ""cardName"": ""디지로카 SEOUL"", ""cardExpiryDate"": ""20290409"" },
-              { ""cardNo"": ""1005518816096479"", ""cvc"": ""725"", ""cardIssuerName"": ""신한카드"", ""cardName"": ""신한 TRAVEL 카드"", ""cardExpiryDate"": ""20290403"" },
-              { ""cardNo"": ""2001112233445566"", ""cvc"": ""111"", ""cardIssuerName"": ""KB국민카드"", ""cardName"": ""KB 스타 GOLD"", ""cardExpiryDate"": ""20251231"" }
+            { ""cardNo"": ""1003198565339181"", ""cvc"": ""149"", ""cardIssuerName"": ""롯데카드"", ""cardName"": ""디지로카 SEOUL"", ""cardExpiryDate"": ""20290409"" },
+            { ""cardNo"": ""1005518816096479"", ""cvc"": ""725"", ""cardIssuerName"": ""신한카드"", ""cardName"": ""신한 TRAVEL 카드"", ""cardExpiryDate"": ""20290403"" },
+            { ""cardNo"": ""2001112233445566"", ""cvc"": ""111"", ""cardIssuerName"": ""KB국민카드"", ""cardName"": ""KB 스타 GOLD"", ""cardExpiryDate"": ""20251231"" }
             ]";
             SetCardsFromJson(dummyJson);
         }
+
+        // 화면 리사이즈/회전에 맞춰 전체 요소 재스케일
+        root.RegisterCallback<GeometryChangedEvent>(_ => _resizer?.SendMessage("Apply"));
     }
 
     void OnDisable()
@@ -100,30 +126,19 @@ public class CardSelect : MonoBehaviour
         if (_nextBtn != null) _nextBtn.clicked -= GoNext;
     }
 
-    // ================== 네트워크 ==================
     private IEnumerator FetchCardsFromApi()
     {
         if (string.IsNullOrWhiteSpace(apiUrl)) { Debug.LogError("[CardSelect] apiUrl is empty"); yield break; }
 
-        // baseUrl을 기준으로 최종 URL을 구성한다 (apiUrl에 절대경로가 들어와도 /api/ 이하를 추출)
         string baseUrl = GameManager.instance?.baseUrl ?? "http://J13C106.p.ssafy.io:8080/api/";
         string endpoint = apiUrl;
         try
         {
             int idx = apiUrl.IndexOf("/api/", System.StringComparison.OrdinalIgnoreCase);
-            if (idx >= 0)
-            {
-                endpoint = apiUrl.Substring(idx + 5); // '/api/' 이후
-            }
+            if (idx >= 0) endpoint = apiUrl.Substring(idx + 5);
             else if (apiUrl.StartsWith("http", System.StringComparison.OrdinalIgnoreCase))
-            {
-                var uri = new System.Uri(apiUrl);
-                endpoint = uri.AbsolutePath.TrimStart('/');
-            }
-            else
-            {
-                endpoint = apiUrl.TrimStart('/');
-            }
+                endpoint = new Uri(apiUrl).AbsolutePath.TrimStart('/');
+            else endpoint = apiUrl.TrimStart('/');
         }
         catch { endpoint = apiUrl.TrimStart('/'); }
 
@@ -166,9 +181,6 @@ public class CardSelect : MonoBehaviour
             }
 
             string json = req.downloadHandler.text;
-            var preview = json != null && json.Length > 200 ? json.Substring(0, 200) + "..." : json;
-            Debug.Log($"[CardSelect] body preview: {preview}");
-
             try { SetCardsFromJson(json); }
             catch (Exception ex) { Debug.LogError($"[CardSelect] JSON parse error: {ex.Message}\nRAW: {json}"); }
         }
@@ -186,11 +198,10 @@ public class CardSelect : MonoBehaviour
         return json.Length <= 300 ? json : json.Substring(0, 300) + "...";
     }
 
-    // ================== ListView 행 구성 ==================
     VisualElement MakeRow()
     {
         var row = new VisualElement { name = "card-item" };
-        row.AddToClassList("card"); // 기본 상태
+        row.AddToClassList("card");
 
         var name = new Label { name = "name" };
         var sub  = new Label { name = "sub"  };
@@ -200,14 +211,9 @@ public class CardSelect : MonoBehaviour
         row.Add(name);
         row.Add(sub);
 
-        // 클릭으로 토글 (기본 선택 로직은 꺼놨으므로 우리가 직접 토글)
         row.RegisterCallback<ClickEvent>(evt =>
         {
-            // 현재 바인딩된 index를 userData로 저장해둠
-            if (row.userData is int idx)
-            {
-                ToggleIndex(idx);
-            }
+            if (row.userData is int idx) ToggleIndex(idx);
         });
 
         return row;
@@ -215,7 +221,6 @@ public class CardSelect : MonoBehaviour
 
     void BindRow(VisualElement row, int index)
     {
-        // 가상화 되므로, 현재 인덱스를 row.userData에 저장해둔다
         row.userData = index;
 
         var d = _items[index];
@@ -225,9 +230,22 @@ public class CardSelect : MonoBehaviour
         bool isSel = _selIndices.Contains(index);
         row.EnableInClassList("selected-card", isSel);
         row.EnableInClassList("card", !isSel);
+
+        float listH = _list.worldBound.height;
+        if (listH > 0f)
+        {
+            const float gap = 8f;
+            float target = Mathf.Floor((listH - gap * 2f) / 3f);
+            if (target < 64f) target = 64f;
+            row.style.minHeight = target;
+            row.style.paddingTop = 6;
+            row.style.paddingBottom = 6;
+            row.style.marginBottom = gap;
+        }
+
+        _resizer?.SendMessage("Apply");
     }
 
-    // 인덱스 토글 → 선택 세트/목록 갱신, 행만 리프레시, SelectAll 동기화, 콜백 호출
     void ToggleIndex(int idx)
     {
         if (idx < 0 || idx >= _items.Count) return;
@@ -235,37 +253,36 @@ public class CardSelect : MonoBehaviour
         if (_selIndices.Contains(idx)) _selIndices.Remove(idx);
         else                           _selIndices.Add(idx);
 
-        // 선택 목록 재구성
         _selected.Clear();
         foreach (var i in _selIndices) _selected.Add(_items[i]);
 
-        // 해당 행만 새로 고침 (전체 RefreshItems보다 가볍다)
         _list.RefreshItem(idx);
-
-        // SelectAll 토글 동기화
         _selectAll?.SetValueWithoutNotify(_items.Count > 0 && _selIndices.Count == _items.Count);
-
         OnSelectionChangedMulti?.Invoke(_selected);
+
+        // 선택 상태 바뀌면 스타일도 달라지므로 재계산
+        _resizer?.SendMessage("Apply");
     }
 
     void OnSelectAllChanged(ChangeEvent<bool> evt)
     {
-        if (evt.newValue) // 모두 선택
+        if (evt.newValue)
         {
             _selIndices.Clear();
             for (int i = 0; i < _items.Count; i++) _selIndices.Add(i);
         }
-        else // 모두 해제
+        else
         {
             _selIndices.Clear();
         }
 
-        // 선택 목록 재구성
         _selected.Clear();
         foreach (var i in _selIndices) _selected.Add(_items[i]);
 
         _list.RefreshItems();
         OnSelectionChangedMulti?.Invoke(_selected);
+
+        _resizer?.SendMessage("Apply");
     }
 
     static string ShortNo(string s)
@@ -274,7 +291,6 @@ public class CardSelect : MonoBehaviour
         return s.Length <= 4 ? s : $"****-****-****-{s[^4..]}";
     }
 
-    // ================== 데이터 주입 ==================
     public void SetCardsFromJson(string json)
     {
         if (string.IsNullOrWhiteSpace(json)) { SetCards(null); return; }
@@ -297,18 +313,17 @@ public class CardSelect : MonoBehaviour
         _items.Clear();
         if (cards != null) _items.AddRange(cards);
 
-        // 기존 선택 초기화
         _selIndices.Clear();
         _selected.Clear();
 
         _list.RefreshItems();
         OnSelectionChangedMulti?.Invoke(_selected);
+
+        _resizer?.SendMessage("Apply");
     }
 
-    // ================== Next 이동 & 전달 ==================
     void GoNext()
     {
-        // 1) 선택된 카드들의 cardNo만 수집
         var cardNos = _selIndices
             .Where(i => i >= 0 && i < _items.Count)
             .Select(i => _items[i]?.cardNo)
@@ -316,21 +331,11 @@ public class CardSelect : MonoBehaviour
             .Distinct()
             .ToList();
 
-        // 2) RouteData에 저장
         RouteData.SelectedCardNos = new List<string>(cardNos);
-
-        // 3) 로그
         Debug.Log($"[CardSelect] Next → RouteData.SelectedCardNos[{cardNos.Count}] = [{string.Join(", ", cardNos)}]");
 
-        // 4) 다음 라우트로 이동
         var router = UnityEngine.Object.FindFirstObjectByType<AppRouter>();
-        if (router != null)
-        {
-            router.Navigate("IncomeSelect");
-        }
-        else
-        {
-            Debug.LogWarning("[CardSelect] AppRouter not found. Navigation skipped.");
-        }
+        if (router != null) router.Navigate("IncomeSelect");
+        else Debug.LogWarning("[CardSelect] AppRouter not found. Navigation skipped.");
     }
-} // 여기서 클래스 종료
+}

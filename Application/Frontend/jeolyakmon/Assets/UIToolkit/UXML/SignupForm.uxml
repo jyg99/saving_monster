@@ -11,10 +11,11 @@
       <ui:Label class="input-label" text="전화번호"/>
       <ui:TextField class="pill-input vh-4 vw-80" name="PhoneField"/>
     </ui:VisualElement>
+
+    <ui:VisualElement class="form-button-row">
+      <ui:Button class="btn vh-6 vw-80 center" name="NextBtn" text="다음"/>
+    </ui:VisualElement>
   </ui:VisualElement>
 
-  <ui:VisualElement class="form-button-row">
-    <ui:Button class="btn vh-6 vw-80 center" name="NextBtn" text="다음"/>
-  </ui:VisualElement>
 </ui:VisualElement>
 </ui:UXML>

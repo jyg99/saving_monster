@@ -14,9 +14,8 @@
 
   -unity-slice-left: 6;
   -unity-slice-right: 6;
-  -unity-slice-top: 9;
-  -unity-slice-bottom: 6;
-  /* -unity-slice-type: tiled; (기본은 sliced) */
+  -unity-slice-top: 6;
+  -unity-slice-bottom: 9;
 
   align-items: center;
   justify-content: center;
@@ -72,10 +71,11 @@
 .form {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   width: 80%;
-  left: 7%;
-  right: 7%;
+  align-self: center;
+  left: auto;
+  right: auto;
 }
 
 .form-row {
@@ -83,15 +83,25 @@
   flex-direction: column;
   align-items: flex-start;
   width: 100%;
-  margin-bottom: 20%;
+  margin-bottom: 5%;
+  flex-shrink: 0;
 }
 
 .input-label {
   flex-shrink: 0;
   color: #302520;
-  margin-top: 8%;
-  margin-bottom: 5%;
+  margin-top: 5%;
+  margin-bottom: 3%;
   -unity-font-definition: url("../../Assets/Fonts/NeoDunggeunmoPro-Regular.ttf");
+}
+
+.form-row .input-label {
+  margin-top: 0.5%;
+  margin-bottom: 0.5%;
+}
+
+.form-row .pill-input {
+  margin-top: 0;
 }
 
 .pill-input.unity-text-field {
@@ -144,12 +154,15 @@
 
 #PinHidden {
   opacity: 0;
-  width: 0px;
-  height: 0px;
+  width: 1px;
+  height: 1px;
   padding: 0;
   margin: 0;
   position: absolute;
-  left: -10000px;
+  left: -9999px;
+  top: -9999px;
+  overflow: hidden;
+  pointer-events: auto;
 }
 #PinHidden .unity-base-field__input,
 #PinHidden .unity-text-input {
@@ -161,13 +174,17 @@
 .rrn-row {
   display: flex;
   flex-direction: row;
+  align-items: center; 
+  width: 100%;
 }
 
 .pin-row {
   display: flex;
   flex-direction: row;
   justify-content: center;
-  left: 5%
+  align-self: center;
+  margin-left: 0;
+  flex-shrink: 0;
 }
 
 .rrn-dash {
@@ -184,72 +201,88 @@
 
 .resend-btn {
   overflow: visible; 
-  margin-top: 2%;
   color: #ede6df;
   background-color: rgba(0,0,0,0);
   border-color: rgba(0,0,0,0);
+  margin-left: -1%;
+  margin-bottom: 2%;
   -unity-text-align: middle-center;
   -unity-font-definition: url("../../Assets/Fonts/NeoDunggeunmoPro-Regular.ttf");
 }
 
 .remind-text {
   white-space: normal;
-  display: block; 
   margin: 0 2%;
-  margin-top: 8%;
   color: #ede6df;
   background-color: rgba(0,0,0,0);
   -unity-text-align: middle-left;
   -unity-font-definition: url("../../Assets/Fonts/NeoDunggeunmoPro-Regular.ttf");
 }
 
+.h2-text {
+  position: relative;
+  white-space: normal;
+  color: #ede6df;
+  background-color: rgba(0,0,0,0);
+  align-self: center;
+  -unity-text-align: middle-center;
+  -unity-font-definition: url("../../Assets/Fonts/NeoDunggeunmoPro-Regular.ttf");
+}
+
+.sub-text {
+  white-space: normal;
+  margin-bottom: 15%;
+  color: #ede6df;
+  background-color: rgba(0,0,0,0);
+  align-self: center;
+  -unity-text-align: middle-center;
+  -unity-font-definition: url("../../Assets/Fonts/NeoDunggeunmoPro-Regular.ttf");
+}
+
+.one-won-send {
+  background-image: url("../Sprites/Etc/onewon_send.png");
+  background-repeat: no-repeat;
+  -unity-background-scale-mode: scale-to-fit;
+  align-self: center;
+  flex-shrink: 0;              /* ← 이미지도 납작해지지 않게 */
+}
+
 #CardList {
   width: 100%;
   display: flex;
   flex-direction: column;
+  flex-grow: 1; 
+  height: auto;
   align-items: center;
 }
 
 .card {
   width: 100%;
-  padding: 14px 16px;
-  border-radius: 16px;
   border-width: 1px;
   border-color: #dcdcdc;
   background-color: #ffffff;
-  margin-bottom: 12px;
-
-  min-height: 100px;
   flex-direction: column;
 }
 
 .selected-card {
   width: 100%;
-  padding: 14px 16px;
-  border-radius: 16px;
   border-width: 2px;
   border-color: #4a8ef7;
   background-color: #eef4ff;
-  margin-bottom: 12px;
-
-  min-height: 100px;
   flex-direction: column;
 }
 
 .card__name {
-  font-size: 32px;
   -unity-font-style: bold;
-  margin-bottom: 6px;
   color: #2b2b2b;
   -unity-font-definition: url("../../Assets/Fonts/NeoDunggeunmoPro-Regular.ttf");
+  margin-bottom: 1%;
 }
 
 .card__sub {
-  font-size: 24px;
   color: #666666;
   -unity-font-definition: url("../../Assets/Fonts/NeoDunggeunmoPro-Regular.ttf");
 }
-
 
 .form-button-row {
   display: flex;
@@ -257,7 +290,8 @@
   align-items: center;
   align-self: center;
   width: 100%;
-  margin-top: 70%;
+  margin-top: 10%;
+  flex-shrink: 0;
 }
 
 .container {
