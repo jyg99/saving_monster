@@ -1,7 +1,5 @@
 using UnityEngine;
 using UnityEngine.UIElements;
-using UnityEngine.Networking;
-using System.Collections;
 
 /// <summary>
 /// AccountForm 화면의 계좌번호 입력 및 검증 로직
@@ -96,90 +94,26 @@ public class AccountFormController : MonoBehaviour
             return;
         }
 
-        // 검증 통과 - 서버에서 계좌 존재 여부 확인
+        // 검증 통과 - 계좌번호 저장 및 다음 화면 이동 (테스트용 간소화)
         Debug.Log($"[AccountFormController] 계좌번호 형식 검증 통과: {accountNo}");
         
-        // 계좌 존재 여부 확인
-        StartCoroutine(CheckAccountExists(accountNo));
-    }
-
-    IEnumerator CheckAccountExists(string accountNo)
-    {
-        Debug.Log($"[AccountFormController] 서버에서 계좌 존재 여부 확인 시작: {accountNo}");
+        // 계좌번호 저장
+        AccountDataManager.SetAccountNumber(accountNo);
+        ShowMessage("계좌번호가 설정되었습니다.", true);
         
-        // UI 상태 변경 (로딩 표시)
-        if (nextBtn != null)
+        // 다음 화면으로 이동
+        var appRouter = FindObjectOfType<AppRouter>();
+        if (appRouter != null)
         {
-            nextBtn.SetEnabled(false);
-            nextBtn.text = "확인 중...";
+            appRouter.Navigate("AccountVerForm");
+            Debug.Log($"[AccountFormController] AccountVerForm으로 이동 완료");
         }
-
-        // 계좌 존재 여부 확인을 위해 1원 인증 시작 API 호출
-        string publicId = GameManager.instance?.GetPublicId() ?? "01K5RAMQMC51KTG4BACNRXVCDR";
-        string baseUrl = GameManager.instance?.baseUrl ?? "https://j13c106.p.ssafy.io/api/";
-        string endpoint = "kyc/one-won/start";
-        string fullUrl = baseUrl.TrimEnd('/') + "/" + endpoint;
-        
-        string requestBody = $"{{\"publicId\":\"{publicId}\",\"accountNo\":\"{accountNo}\"}}";
-        
-        Debug.Log($"[AccountFormController] 계좌 확인 요청: {fullUrl}");
-        Debug.Log($"[AccountFormController] 요청 데이터: {requestBody}");
-
-        using (UnityWebRequest webRequest = new UnityWebRequest(fullUrl, "POST"))
+        else
         {
-            byte[] bodyRaw = System.Text.Encoding.UTF8.GetBytes(requestBody);
-            webRequest.uploadHandler = new UploadHandlerRaw(bodyRaw);
-            webRequest.downloadHandler = new DownloadHandlerBuffer();
-            webRequest.SetRequestHeader("Content-Type", "application/json");
-            webRequest.SetRequestHeader("Accept", "application/json");
-
-            yield return webRequest.SendWebRequest();
-
-            // UI 상태 복원
-            if (nextBtn != null)
-            {
-                nextBtn.SetEnabled(true);
-                nextBtn.text = "다음";
-            }
-
-            if (webRequest.result == UnityWebRequest.Result.Success)
-            {
-                Debug.Log($"[AccountFormController] ✅ 계좌 존재 확인됨: {accountNo}");
-                
-                // 계좌번호 저장
-                AccountDataManager.SetAccountNumber(accountNo);
-                ShowMessage("계좌번호가 확인되었습니다.", true);
-                
-                // 다음 화면으로 이동
-                var appRouter = FindObjectOfType<AppRouter>();
-                if (appRouter != null)
-                {
-                    appRouter.Navigate("AccountVerForm");
-                    Debug.Log($"[AccountFormController] AccountVerForm으로 이동 완료");
-                }
-                else
-                {
-                    Debug.LogError($"[AccountFormController] AppRouter를 찾을 수 없습니다!");
-                }
-            }
-            else
-            {
-                string errorBody = webRequest.downloadHandler?.text ?? "응답 없음";
-                Debug.LogError($"[AccountFormController] ❌ 계좌 확인 실패: {webRequest.responseCode} {webRequest.error}");
-                Debug.LogError($"[AccountFormController] 서버 응답: {errorBody}");
-                
-                // 계좌번호가 존재하지 않거나 오류 발생
-                if ((int)webRequest.responseCode == 400 || (int)webRequest.responseCode == 404 || (int)webRequest.responseCode == 500)
-                {
-                    ShowValidationError("존재하지 않는 계좌번호입니다. 계좌번호를 다시 확인해주세요.");
-                }
-                else
-                {
-                    ShowValidationError("계좌 확인 중 오류가 발생했습니다. 다시 시도해주세요.");
-                }
-            }
+            Debug.LogError($"[AccountFormController] AppRouter를 찾을 수 없습니다!");
         }
     }
+
 
     void OnAccountFieldChanged(ChangeEvent<string> evt)
     {
