@@ -226,7 +226,11 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
+<<<<<<< HEAD
+  orthographic size: 9.6
+=======
   orthographic size: 1.965
+>>>>>>> c4b634f2e9ed930ac02813c54a9cadc543809b91
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -271,8 +275,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.PixelPerfectCamera
   m_ComponentVersion: 1
   m_AssetsPPU: 100
-  m_RefResolutionX: 480
-  m_RefResolutionY: 800
+  m_RefResolutionX: 1080
+  m_RefResolutionY: 1920
   m_CropFrame: 0
   m_GridSnapping: 0
   m_FilterMode: 0

@@ -162,7 +162,6 @@
   left: -9999px;
   top: -9999px;
   overflow: hidden;
-  pointer-events: auto;
 }
 #PinHidden .unity-base-field__input,
 #PinHidden .unity-text-input {
