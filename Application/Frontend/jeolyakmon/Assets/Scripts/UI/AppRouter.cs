@@ -71,8 +71,8 @@ public class AppRouter : MonoBehaviour
         main.Add(current);
         Debug.Log($"[AppRouter] Loaded '{route.key}'");
 
-        // NextBtn 처리 (기존 로직 유지) - AccountForm은 제외
-        if (route.key != "AccountForm")
+        // NextBtn 처리 (기존 로직 유지) - AccountForm, SmsForm은 제외
+        if (route.key != "AccountForm" && route.key != "SmsForm")
         {
             var nextBtn = current.Q<Button>("NextBtn");
             if (nextBtn != null && !string.IsNullOrEmpty(route.nextKey))
@@ -87,7 +87,7 @@ public class AppRouter : MonoBehaviour
         }
         else
         {
-            Debug.Log("[AppRouter] AccountForm은 자체 검증 로직을 사용하므로 자동 NextBtn 처리 건너뜀");
+            Debug.Log($"[AppRouter] {route.key}은 자체 검증 로직을 사용하므로 자동 NextBtn 처리 건너뜀");
         }
 
         // 🔹 기존 로직 제거
