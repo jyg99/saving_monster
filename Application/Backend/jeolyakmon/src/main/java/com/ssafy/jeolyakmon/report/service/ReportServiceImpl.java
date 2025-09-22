@@ -2,9 +2,11 @@ package com.ssafy.jeolyakmon.report.service;
 
 import com.ssafy.jeolyakmon.budget.dto.response.BudgetResponse;
 import com.ssafy.jeolyakmon.budget.service.BudgetService;
+import com.ssafy.jeolyakmon.card.dto.Response.ResponseMonthReport;
 import com.ssafy.jeolyakmon.card.dto.Response.ResponseWeekReport;
 import com.ssafy.jeolyakmon.card.repository.BudgetRepository;
 import com.ssafy.jeolyakmon.card.repository.TransactionsRawRepository;
+import com.ssafy.jeolyakmon.card.service.MonthReportService;
 import com.ssafy.jeolyakmon.card.service.WeekReportService;
 import com.ssafy.jeolyakmon.common.repository.UserRepository;
 import com.ssafy.jeolyakmon.entity.Budget;
@@ -74,6 +76,7 @@ public class ReportServiceImpl implements ReportService {
     private final CategoryRepository categoryRepository;
     private final TransactionsRawRepository transactionsRawRepository;
     private final WeekReportService weekReportService;
+    private final MonthReportService monthReportService;
     private final MonthlySummaryRepository monthlySummaryRepository;
     private final MonthlyCategorySummaryRepository monthlyCategorySummaryRepository;
 
@@ -379,11 +382,33 @@ public class ReportServiceImpl implements ReportService {
             monthlySummaryRepository.delete(ms);
         });
 
+        String ment = null;
+        ResponseMonthReport report = monthReportService.bringMonthReport(publicId);
+        try {
+            WeeklyBriefResponse res = aiWebClient.post()
+                    .uri("https://j13c106.p.ssafy.io/api/AI/insights/monthly-brief")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(report) // 여기가 진짜로 무엇을 직렬화했는지 확인 필요
+                    .retrieve()
+                    .onStatus(HttpStatusCode::isError, cr ->
+                            cr.bodyToMono(String.class).flatMap(body -> {
+                                log.error("[monthly-brief] {} {}", cr.statusCode(), body); // ← FastAPI가 왜 422인지 상세 사유 나옴
+                                return Mono.error(new RuntimeException("monthly-brief error: " + body));
+                            })
+                    )
+                    .bodyToMono(WeeklyBriefResponse.class)
+                    .block();
+            ment = (res != null && res.getSummary() != null) ? res.getSummary() : "이번 주 지출 요약을 불러오는 데 실패했습니다.";
+        } catch (Exception e) {
+            log.error("AI 서버 호출 실패", e);
+            ment = "이번 주 지출 요약을 불러오는 데 실패했습니다.";
+        }
+
         MonthlySummary ms = MonthlySummary.builder()
                 .user(user)
                 .monthStart(monthStart)
                 .total(total)
-                .ment("이 달 지출은 주간 합산(week_start 기준)으로 계산되었습니다.")
+                .ment(ment)
                 .build();
         monthlySummaryRepository.save(ms);
 
