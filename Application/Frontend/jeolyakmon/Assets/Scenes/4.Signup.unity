@@ -226,11 +226,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-<<<<<<< HEAD
-  orthographic size: 9.6
-=======
   orthographic size: 1.965
->>>>>>> c4b634f2e9ed930ac02813c54a9cadc543809b91
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
