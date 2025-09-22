@@ -1,6 +1,7 @@
 package com.ssafy.jeolyakmon.common.repository;
 
 import com.ssafy.jeolyakmon.entity.User;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -19,4 +20,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<Long> findIdByPublicId(@Param("publicId") String publicId);
 
     boolean existsByPublicId(String publicId);
+
+    @Query("select u.id from User u order by u.id")
+    List<Long> findAllIds();
 }

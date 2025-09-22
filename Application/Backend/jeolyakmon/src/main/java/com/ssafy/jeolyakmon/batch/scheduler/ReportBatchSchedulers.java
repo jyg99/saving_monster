@@ -42,7 +42,7 @@ public class ReportBatchSchedulers {
         }
     }
 
-    @Scheduled(cron = "0 20 3 * * MON", zone = "Asia/Seoul")
+    @Scheduled(cron = "0 30 3 * * MON", zone = "Asia/Seoul")
     public void runWeekly() {
         var params = new JobParametersBuilder()
                 .addString("targetDate", todayKst().toString())
@@ -57,7 +57,7 @@ public class ReportBatchSchedulers {
         }
     }
 
-    @Scheduled(cron = "0 40 3 * * MON", zone = "Asia/Seoul")
+    @Scheduled(cron = "0 0 4 * * MON", zone = "Asia/Seoul")
     public void runMonthlyClosed() {
         LocalDate today = todayKst();
         boolean isFirstMon = today.getDayOfWeek() == DayOfWeek.MONDAY && today.getDayOfMonth() <= 7;
