@@ -151,9 +151,8 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1308208402}
-  - {fileID: 983949481}
   - {fileID: 2034199921}
-  m_Father: {fileID: 1430398044}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -172,7 +171,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1aa08ab6e0800fa44ae55d278d1423e3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ScrollRect
-  m_Content: {fileID: 947084898}
+  m_Content: {fileID: 0}
   m_Horizontal: 1
   m_Vertical: 1
   m_MovementType: 1
@@ -181,7 +180,7 @@ MonoBehaviour:
   m_DecelerationRate: 0.135
   m_ScrollSensitivity: 1
   m_Viewport: {fileID: 1308208402}
-  m_HorizontalScrollbar: {fileID: 983949482}
+  m_HorizontalScrollbar: {fileID: 0}
   m_VerticalScrollbar: {fileID: 2034199922}
   m_HorizontalScrollbarVisibility: 2
   m_VerticalScrollbarVisibility: 2
@@ -694,7 +693,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 947084898}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
@@ -1590,7 +1589,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 9.6
+  orthographic size: 4
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -1880,7 +1879,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 627989305}
   m_HandleRect: {fileID: 627989304}
   m_Direction: 0
-  m_Value: 1
+  m_Value: 0
   m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
@@ -2031,8 +2030,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1374382221}
+  m_Children: []
   m_Father: {fileID: 1653874102}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -3370,8 +3368,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1423804585}
+  m_Children: []
   m_Father: {fileID: 2034199921}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -5706,6 +5703,7 @@ RectTransform:
   - {fileID: 186712525}
   - {fileID: 1888929027}
   - {fileID: 652659421}
+  - {fileID: 1205889597}
   m_Father: {fileID: 2104835649}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -5765,7 +5763,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DaySpendManager
   totalAmountText: {fileID: 804677268}
   spendEntryPrefab: {fileID: 7119704782121472261, guid: e10850be328617f43bbe5abfc4e60821, type: 3}
-  contentParent: {fileID: 466914859}
+  contentParent: {fileID: 0}
 --- !u!1 &1115611003
 GameObject:
   m_ObjectHideFlags: 0
@@ -6058,7 +6056,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 466914859}
+    m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 7119704782121472261, guid: e10850be328617f43bbe5abfc4e60821, type: 3}
       propertyPath: m_Name
@@ -6149,11 +6147,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e10850be328617f43bbe5abfc4e60821, type: 3}
---- !u!224 &1156277670 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 9134913715414080530, guid: e10850be328617f43bbe5abfc4e60821, type: 3}
-  m_PrefabInstance: {fileID: 1156277669}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1160847005
 GameObject:
   m_ObjectHideFlags: 0
@@ -6467,7 +6460,6 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1865011193}
   - {fileID: 1724504966}
   - {fileID: 145863847}
   m_Father: {fileID: 1115606761}
@@ -6547,7 +6539,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 97045343}
-  m_Father: {fileID: 1374382221}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -7143,14 +7135,13 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 947084898}
+  m_Children: []
   m_Father: {fileID: 37657863}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -17, y: -17}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1308208403
 MonoBehaviour:
@@ -7233,7 +7224,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 653241483}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -8046,7 +8037,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2031537421}
-  m_Father: {fileID: 472220715}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
@@ -8310,7 +8301,7 @@ MonoBehaviour:
   battleBtn: {fileID: 471349540}
   GoldShopPanel: {fileID: 1934627672}
   CrystalShopPanel: {fileID: 131258536}
-  voiceChatPanel: {fileID: 1430398043}
+  voiceChatPanel: {fileID: 0}
   voiceChatText: {fileID: 68480435}
 --- !u!4 &1518053386
 Transform:
@@ -9130,7 +9121,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1430398044}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -9704,7 +9695,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1430398044}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -9960,7 +9951,6 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 857713618}
-  - {fileID: 472220715}
   m_Father: {fileID: 1205889597}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -10137,9 +10127,8 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1415852902}
-  m_Father: {fileID: 983949481}
+  m_Children: []
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -11485,10 +11474,10 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 1423804586}
-  m_HandleRect: {fileID: 1423804585}
+  m_TargetGraphic: {fileID: 2034199923}
+  m_HandleRect: {fileID: 0}
   m_Direction: 2
-  m_Value: 1
+  m_Value: 0
   m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
@@ -11860,9 +11849,8 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 167526726}
-  m_Father: {fileID: 411736803}
+  m_Children: []
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -12048,7 +12036,6 @@ RectTransform:
   - {fileID: 2102084241}
   - {fileID: 1041949835}
   - {fileID: 263968905}
-  - {fileID: 1430398044}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -12295,6 +12282,15 @@ SceneRoots:
   - {fileID: 893482584}
   - {fileID: 1637480229}
   - {fileID: 1306081151}
-  - {fileID: 563431634}
   - {fileID: 2049362798}
   - {fileID: 1518053386}
+  - {fileID: 37657863}
+  - {fileID: 68480434}
+  - {fileID: 1156277669}
+  - {fileID: 1253180528}
+  - {fileID: 1313705386}
+  - {fileID: 1464157099}
+  - {fileID: 1634900572}
+  - {fileID: 1692602074}
+  - {fileID: 1816422794}
+  - {fileID: 2065349881}
