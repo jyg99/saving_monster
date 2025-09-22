@@ -8,6 +8,11 @@ using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
 using TMPro;
+using System.Collections.Generic;
+using System.Text;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using TMPro;
 
 public class VoiceChatRecorder : MonoBehaviour
 {
@@ -15,7 +20,7 @@ public class VoiceChatRecorder : MonoBehaviour
     [Serializable] public class Stats { public int hp, atk, def, spd, crit; }
     [Serializable] public class Pet { public string name, species; public int stage; public Stats stats; }
     [Serializable] public class DailySpend { public string category; public int amount; }
-
+    
     [Serializable]
     public class UserState
     {
@@ -39,12 +44,56 @@ public class VoiceChatRecorder : MonoBehaviour
     public Button btnRecordToggle;
     public Button btnSessionEnd;
     public TMP_Text txtLog;
-
+    
+    
+    
+    public Sprite recordingIcon;
+    public Sprite idleIcon;
+    
+    
+    
     [Header("Recording Options")]
     [Tooltip("최대 녹음 길이(초)")]
     public int maxSeconds = 10;
     [Tooltip("RMS 레벨 로그를 켤지 여부")]
     public bool enableRmsLog = false;
+
+    [Header("Chat UI")]
+    public ScrollRect scroll;        // Scroll View의 ScrollRect
+    public TMP_Text chatText;        // Content 아래의 TMP_Text
+    public int maxLines = 300;       // 너무 길어지면 메모리 보호용 컷
+
+    private readonly Queue<string> _lines = new Queue<string>();
+    private readonly StringBuilder _sb = new StringBuilder();
+
+    // ------- 아래 3개 유틸 함수를 추가 -------
+    void AppendChat(string line)
+    {
+        ui?.Post(_ =>
+        {
+            // 큐에 쌓고 과하면 앞에서 제거
+            _lines.Enqueue(line);
+            while (_lines.Count > maxLines) _lines.Dequeue();
+
+            // StringBuilder 재구성 (간단하고 안전)
+            _sb.Clear();
+            foreach (var l in _lines) _sb.AppendLine(l);
+            if (chatText) chatText.text = _sb.ToString();
+
+            // 스크롤 맨 아래로
+            if (scroll)
+            {
+                Canvas.ForceUpdateCanvases();
+                scroll.verticalNormalizedPosition = 0f;
+            }
+        }, null);
+    }
+
+    // 말풍선 모양(선택): 사용자/AI 색상 다르게 넣고 싶을 때
+    string UserLine(string text) => $"<color=#5EC05E><b>YOU</b></color>  {Escape(text)}";
+    string AiLine(string text) => $"<color=#6FA8FF><b>AI</b></color>   {Escape(text)}";
+
+    string Escape(string s) => s?.Replace("<", "&lt;").Replace(">", "&gt;"); // TMP RichText 안전
 
     // ---- 내부 상태 ----
     private enum TurnState { Idle, Recording, Sending }
@@ -73,7 +122,13 @@ public class VoiceChatRecorder : MonoBehaviour
 
     // JSON 파싱용(가벼운 파서)
     [Serializable]
-    private class WsMsg { public string type; public string session_id; public int segments; }
+    private class WsMsg { public string type; public string session_id; public int segments;
+        public string text;     // STT/LLM 세그먼트 본문
+        public int seq;         // (옵션) 세그먼트 번호
+        public string turn_id;  // (옵션) 턴ID
+        public double ts;       // (옵션) 타임스탬프
+
+    }
 
     void Start()
     {
@@ -87,7 +142,7 @@ public class VoiceChatRecorder : MonoBehaviour
         btnSessionEnd.onClick.AddListener(() => { _ = EndSession(); });
         btnRecordToggle.onClick.AddListener(ToggleRecord);
 
-        SetBtn("Record", true);
+        SetBtn("Record", true,idleIcon);
     }
 
     void Update()
@@ -97,7 +152,7 @@ public class VoiceChatRecorder : MonoBehaviour
         {
             Log("⚠️ Timeout waiting for reply — resetting.");
             state = TurnState.Idle;
-            SetBtn("Record", true);
+            SetBtn("Record", true,idleIcon);
             turnDeadline = 0f;
             ackTcs?.TrySetCanceled();
             doneTcs?.TrySetCanceled();
@@ -197,6 +252,9 @@ public class VoiceChatRecorder : MonoBehaviour
             wsCts?.Cancel();
             try { if (recvTask != null) await recvTask; } catch { }
             ws.Dispose(); ws = null;
+            
+            ClearChat();
+            
             Log("[WS] closed");
         }
 
@@ -214,7 +272,7 @@ public class VoiceChatRecorder : MonoBehaviour
 
         player?.StopPlay();
         state = TurnState.Idle;
-        SetBtn("Record", true);
+        SetBtn("Record", true,idleIcon);
     }
 
     // ================= Record / Send =================
@@ -281,7 +339,7 @@ public class VoiceChatRecorder : MonoBehaviour
         recording = Microphone.Start(micDevice, false, maxSeconds, sampleRate);
         isRecording = true;
         state = TurnState.Recording;
-        SetBtn("Stop", true);
+        SetBtn("Stop", true,recordingIcon);
 
         StartCoroutine(WaitMicReady());
     }
@@ -298,7 +356,7 @@ public class VoiceChatRecorder : MonoBehaviour
             Log("❌ Mic failed to start (position=0)");
             isRecording = false;
             state = TurnState.Idle;
-            SetBtn("Record", true);
+            SetBtn("Record", true,idleIcon);
             yield break;
         }
 
@@ -334,7 +392,7 @@ public class VoiceChatRecorder : MonoBehaviour
         {
             Log("Recording failed or no data");
             state = TurnState.Idle;
-            SetBtn("Record", true);
+            SetBtn("Record", true,idleIcon);
             return;
         }
 
@@ -349,7 +407,7 @@ public class VoiceChatRecorder : MonoBehaviour
         {
             Log("WS not connected");
             state = TurnState.Idle;
-            SetBtn("Record", true);
+            SetBtn("Record", true,idleIcon);
             return;
         }
 
@@ -360,7 +418,8 @@ public class VoiceChatRecorder : MonoBehaviour
         doneTcs = new TaskCompletionSource<bool>();
 
         state = TurnState.Sending;
-        SetBtn("Sending…", false);
+        
+        SetBtn("Sending…", false,recordingIcon);
         Log($"Recording finished: {pos} samples @ {sampleRate}Hz → sending to server");
 
         // (선택) 타임아웃
@@ -398,7 +457,7 @@ public class VoiceChatRecorder : MonoBehaviour
         {
             Log("WS send error: " + e.Message);
             state = TurnState.Idle;
-            SetBtn("Record", true);
+            SetBtn("Record", true,idleIcon);
             ackTcs?.TrySetException(e);
             doneTcs?.TrySetException(e);
         }
@@ -443,8 +502,19 @@ public class VoiceChatRecorder : MonoBehaviour
                             doneTcs?.TrySetResult(true);
 
                             state = TurnState.Idle; // 다음 턴 가능
-                            SetBtn("Record", true);
+                            SetBtn("Record", true,idleIcon);
                             turnDeadline = 0f;
+                        }
+                        else if (msg != null && msg.type == "stt")               
+                        {
+                            LogUI($"[STT] {msg.text}");
+                            AppendChat(UserLine(msg.text));
+                        }
+                        else if (msg != null && msg.type == "llm_segment")      
+                        {
+                            // seq/turn_id 있으면 같이 출력해도 됨
+                            if (msg.seq > 0) AppendChat(AiLine($"[{msg.seq}] {msg.text}"));
+                            else AppendChat(AiLine(msg.text));
                         }
                         else
                         {
@@ -549,16 +619,39 @@ public class VoiceChatRecorder : MonoBehaviour
         return json.Substring(q1 + 1, q2 - q1 - 1);
     }
 
-    void SetBtn(string label, bool interactable)
+    void SetBtn(string label, bool interactable, Sprite newSprite)
     {
         ui?.Post(_ =>
         {
             var t = btnRecordToggle ? btnRecordToggle.GetComponentInChildren<TMP_Text>() : null;
             if (t) t.text = label;
-            if (btnRecordToggle) btnRecordToggle.interactable = interactable;
+            if (btnRecordToggle)
+            {
+                btnRecordToggle.interactable = interactable;
+                // 버튼 배경 이미지 변경
+                var img = btnRecordToggle.GetComponent<Image>();
+                if (img && newSprite != null) img.sprite = newSprite;
+            }
         }, null);
     }
 
     void Log(string m) { Debug.Log(m); if (txtLog) txtLog.text = m; }
     void LogUI(string m) { ui?.Post(_ => Log(m), null); }
+    
+    void ClearChat()
+    {
+        ui?.Post(_ =>
+        {
+            _lines.Clear();   // 저장된 대화 큐 초기화
+            _sb.Clear();      // StringBuilder 초기화
+            if (chatText) chatText.text = "";  // UI 텍스트 클리어
+            if (scroll) scroll.verticalNormalizedPosition = 1f; // 스크롤 최상단으로
+
+            Log("Chat cleared.");
+        }, null);
+    }
+
+
+
 }
+
