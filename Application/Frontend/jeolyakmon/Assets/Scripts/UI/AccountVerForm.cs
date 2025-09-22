@@ -361,7 +361,7 @@ public class AccountVerForm : MonoBehaviour
                         if (router != null)
                         {
                             navigatedToPin = true;
-                            router.Navigate("PinForm");
+                            router.Navigate("CardSelect");
                         }
                     }
                     parsed = true;
@@ -384,7 +384,7 @@ public class AccountVerForm : MonoBehaviour
                             if (router != null)
                             {
                                 navigatedToPin = true;
-                                router.Navigate("PinForm");
+                                router.Navigate("CardSelect");
                             }
                         }
                         parsed = true;
