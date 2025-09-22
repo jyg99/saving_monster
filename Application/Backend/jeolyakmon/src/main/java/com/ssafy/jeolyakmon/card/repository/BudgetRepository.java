@@ -1,6 +1,7 @@
 package com.ssafy.jeolyakmon.card.repository;
 
 import com.ssafy.jeolyakmon.entity.Budget;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -21,4 +22,12 @@ public interface BudgetRepository extends JpaRepository<Budget, Long> {
             @Param("userId") Long userId,
             @Param("month") LocalDate month
     );
+
+    @Query("""
+        select b 
+        from Budget b
+        where b.userId = :userId and b.month in :months
+        """)
+    List<Budget> findAllByUserIdAndMonthIn(@Param("userId") Long userId,
+            @Param("months") List<LocalDate> months);
 }

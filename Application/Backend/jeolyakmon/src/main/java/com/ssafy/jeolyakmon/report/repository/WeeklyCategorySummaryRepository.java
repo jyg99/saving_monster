@@ -9,5 +9,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface WeeklyCategorySummaryRepository extends JpaRepository<WeeklyCategorySummary, Long> {
     @EntityGraph(attributePaths = "category")
     List<WeeklyCategorySummary> findByWeeklySummary(WeeklySummary weeklySummary);
+    List<WeeklyCategorySummary> findAllByWeeklySummaryIn(List<WeeklySummary> weeks);
     void deleteByWeeklySummary(WeeklySummary weeklySummary);
 }
