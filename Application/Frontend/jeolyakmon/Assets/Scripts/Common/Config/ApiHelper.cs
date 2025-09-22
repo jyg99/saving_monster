@@ -24,7 +24,7 @@ public static class ApiHelper
     // POST 요청
     public static IEnumerator PostRequest(string endpoint, string jsonData, Action<string, bool> callback)
     {
-        string baseUrl = GameManager.instance?.baseUrl ?? "http://J13C106.p.ssafy.io:8080/api/";
+        string baseUrl = GameManager.instance?.baseUrl ?? "https://j13c106.p.ssafy.io/api/";
         string fullUrl = baseUrl + endpoint;
         
         Debug.Log($"API 요청: {fullUrl}");
@@ -63,11 +63,22 @@ public static class ApiHelper
                 callback?.Invoke(webRequest.error, false);
                 break;
             case UnityWebRequest.Result.ProtocolError:
-                Debug.LogError($"API HTTP 오류: {webRequest.responseCode} | {webRequest.error}");
-                callback?.Invoke(webRequest.error, false);
+                string errorDetails = $"HTTP {webRequest.responseCode}: {webRequest.error}";
+                string responseBody = webRequest.downloadHandler?.text ?? "No response body";
+                Debug.LogError($"API HTTP 오류: {errorDetails} | URL: {webRequest.url}");
+                Debug.LogError($"응답 내용: {responseBody}");
+                
+                // 502 Bad Gateway 전용 추가 정보
+                if (webRequest.responseCode == 502)
+                {
+                    Debug.LogError("502 Bad Gateway - 서버가 다운되었거나 로드밸런서 문제일 수 있습니다.");
+                    Debug.LogError("서버 상태를 확인하거나 다른 엔드포인트를 시도해보세요.");
+                }
+                
+                callback?.Invoke($"{errorDetails}\n{responseBody}", false);
                 break;
             case UnityWebRequest.Result.Success:
-                Debug.Log($"API 성공: {webRequest.responseCode}");
+                Debug.Log($"API 성공: {webRequest.responseCode} | URL: {webRequest.url}");
                 callback?.Invoke(webRequest.downloadHandler.text, true);
                 break;
         }

@@ -59,45 +59,12 @@ public class PinForm : MonoBehaviour
             return;
         }
 
-        // TODO: 필요 시 PIN을 사용한 추가 검증/암호화 로직 연결
-        Enroll();
+        // PIN을 사용한 키 생성 및 암호화 저장
+        Enroll(pin);
     }
     
-    static string EnsureSpkiBase64(string pem)
-    {
-        // 이미 헤더 없는 Base64라면 그대로 반환
-        if (!pem.TrimStart().StartsWith("-----"))
-        {
-            // 간단 검증: Base64 디코딩이 되면 SPKI로 가정
-            try { Convert.FromBase64String(pem); return pem; } catch { /* fallthrough */ }
-        }
 
-        using var sr = new StringReader(pem);
-        var pemObj = new PemReader(sr).ReadObject();
-
-        SubjectPublicKeyInfo spki = pemObj switch
-        {
-            // -----BEGIN PUBLIC KEY----- (이미 SPKI)
-            SubjectPublicKeyInfo s => s,
-
-            // -----BEGIN CERTIFICATE-----
-            Org.BouncyCastle.X509.X509Certificate cert => cert.SubjectPublicKeyInfo,
-
-            // -----BEGIN EC PUBLIC KEY----- (SEC1) → SPKI로 감싸기
-            ECPublicKeyParameters ecPub => SubjectPublicKeyInfoFactory.CreateSubjectPublicKeyInfo(ecPub),
-
-            // 혹시 개인키만 들어온 경우(오류)
-            ECPrivateKeyParameters => throw new ArgumentException("EC private key provided; need public key"),
-            _ => throw new ArgumentException($"Unsupported PEM type: {pemObj?.GetType().Name}")
-        };
-
-        byte[] der = spki.GetDerEncoded();
-        return Convert.ToBase64String(der);
-    }
-
-    
-
-    public async void Enroll()
+    public async void Enroll(string userPin)
     {
         // 서버에서 받은 publicId 사용, 없으면 폴백
         string publicId = SignupService.Instance?.userPublicId ?? GameManager.instance?.uuid ?? "dev-fallback-id";
@@ -105,7 +72,7 @@ public class PinForm : MonoBehaviour
 
         Debug.Log($"[PinForm] 사용할 publicId(raw): '{publicId}' (len={(publicId ?? "").Length})");
 
-        var (privPem, pubPem) = LoadOrCreateKeys();     // ← persistentDataPath에 저장/로드
+        var (privPem, pubPem) = LoadOrCreateKeys(userPin);     // ← PIN 기반 암호화 저장
 
         Debug.Log("POST /api/auth/enroll  (공개키 등록)");
         Debug.Log($"[PinForm] 전송할 공개키 PEM:\n{pubPem}");
@@ -128,7 +95,7 @@ public class PinForm : MonoBehaviour
         string jsonBody = JsonUtility.ToJson(body);
         Debug.Log($"[PinForm] Enroll body(publicId field 확인): {jsonBody}");
 
-        string baseUrl = GameManager.instance?.baseUrl ?? "http://J13C106.p.ssafy.io:8080/api/";
+        string baseUrl = GameManager.instance?.baseUrl ?? "https://j13c106.p.ssafy.io/api/";
         string url = baseUrl + "auth/enroll";
 
         Debug.Log($"[PinForm] POST URL: {url}");
@@ -175,7 +142,7 @@ public class PinForm : MonoBehaviour
         public string publicKeyPem;
     }
 
-    private (string privPem, string pubPem) LoadOrCreateKeys()
+    private (string privPem, string pubPem) LoadOrCreateKeys(string userPin)
     {
         try
         {
@@ -183,16 +150,33 @@ public class PinForm : MonoBehaviour
 
             if (File.Exists(PrivPath) && File.Exists(PubPath))
             {
-                // 앱 재시작 후에도 여기서 다시 읽혀서 계속 재사용됩니다.
-                return (File.ReadAllText(PrivPath), File.ReadAllText(PubPath));
+                // 암호화된 개인키 복호화 시도
+                try
+                {
+                    var encryptedPriv = File.ReadAllText(PrivPath);
+                    var decryptedPriv = DecryptWithPin(encryptedPriv, userPin);
+                    var existingPubPem = File.ReadAllText(PubPath); // 공개키는 평문 저장 가능
+                    
+                    Debug.Log("✅ Successfully decrypted existing private key");
+                    return (decryptedPriv, existingPubPem);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogError($"Failed to decrypt private key with provided PIN: {ex.Message}");
+                    throw new UnauthorizedAccessException("잘못된 PIN이거나 키 파일이 손상되었습니다.");
+                }
             }
 
             var (privPem, pubPem) = CreateP256KeyPair();
 
-            File.WriteAllText(PrivPath, privPem);
+            // 개인키는 PIN으로 암호화하여 저장
+            var encryptedPrivPem = EncryptWithPin(privPem, userPin);
+            File.WriteAllText(PrivPath, encryptedPrivPem);
+            
+            // 공개키는 평문으로 저장 (보안상 문제없음)
             File.WriteAllText(PubPath, pubPem);
 
-            Debug.Log($"✅ Generated P-256 keys with BouncyCastle at: {KeyDir}");
+            Debug.Log($"✅ Generated and encrypted P-256 keys at: {KeyDir}");
             return (privPem, pubPem);
         }
         catch (Exception ex)
@@ -287,6 +271,84 @@ public class PinForm : MonoBehaviour
         if (string.IsNullOrEmpty(s)) return "";
         int l = Math.Min(len, Math.Max(0, s.Length - start));
         return s.Substring(start, l);
+    }
+
+    /// <summary>
+    /// PIN을 이용한 PBKDF2 기반 AES-256 암호화
+    /// </summary>
+    private static string EncryptWithPin(string plaintext, string pin)
+    {
+        try
+        {
+            using var aes = Aes.Create();
+            aes.Mode = CipherMode.CBC;
+            aes.Padding = PaddingMode.PKCS7;
+            
+            // PBKDF2로 PIN에서 키 유도 (보안 강화)
+            var salt = new byte[16];
+            using (var rng = RandomNumberGenerator.Create())
+                rng.GetBytes(salt);
+            
+            using var pbkdf2 = new Rfc2898DeriveBytes(pin, salt, 100000, HashAlgorithmName.SHA256);
+            aes.Key = pbkdf2.GetBytes(32); // 256-bit key
+            aes.GenerateIV();
+            
+            using var encryptor = aes.CreateEncryptor();
+            var plaintextBytes = Encoding.UTF8.GetBytes(plaintext);
+            var encryptedBytes = encryptor.TransformFinalBlock(plaintextBytes, 0, plaintextBytes.Length);
+            
+            // Salt + IV + 암호화된 데이터를 결합하여 Base64로 인코딩
+            var result = new byte[salt.Length + aes.IV.Length + encryptedBytes.Length];
+            Array.Copy(salt, 0, result, 0, salt.Length);
+            Array.Copy(aes.IV, 0, result, salt.Length, aes.IV.Length);
+            Array.Copy(encryptedBytes, 0, result, salt.Length + aes.IV.Length, encryptedBytes.Length);
+            
+            return Convert.ToBase64String(result);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError($"Encryption failed: {ex}");
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// PIN을 이용한 복호화
+    /// </summary>
+    private static string DecryptWithPin(string encryptedData, string pin)
+    {
+        try
+        {
+            var data = Convert.FromBase64String(encryptedData);
+            
+            // Salt, IV, 암호화된 데이터 분리
+            var salt = new byte[16];
+            var iv = new byte[16];
+            var encrypted = new byte[data.Length - 32];
+            
+            Array.Copy(data, 0, salt, 0, 16);
+            Array.Copy(data, 16, iv, 0, 16);
+            Array.Copy(data, 32, encrypted, 0, encrypted.Length);
+            
+            using var aes = Aes.Create();
+            aes.Mode = CipherMode.CBC;
+            aes.Padding = PaddingMode.PKCS7;
+            aes.IV = iv;
+            
+            // 동일한 PBKDF2 설정으로 키 유도
+            using var pbkdf2 = new Rfc2898DeriveBytes(pin, salt, 100000, HashAlgorithmName.SHA256);
+            aes.Key = pbkdf2.GetBytes(32);
+            
+            using var decryptor = aes.CreateDecryptor();
+            var decryptedBytes = decryptor.TransformFinalBlock(encrypted, 0, encrypted.Length);
+            
+            return Encoding.UTF8.GetString(decryptedBytes);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError($"Decryption failed: {ex}");
+            throw;
+        }
     }
 
 }
