@@ -8,13 +8,17 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 
-@Getter
-@Setter
+@Entity
+@Table(
+        name = "monthly_summary",
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uk_monthly_user_month", columnNames = {"user_id", "month_start"})
+        }
+)
+@Getter @Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Entity
-@Table(name = "monthly_summary")
 public class MonthlySummary {
 
     @Id

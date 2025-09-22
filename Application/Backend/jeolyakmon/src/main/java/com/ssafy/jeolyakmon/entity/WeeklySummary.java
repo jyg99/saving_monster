@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -19,12 +20,17 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
+@Entity
+@Table(
+        name = "weekly_summary",
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uk_weekly_user_week", columnNames = {"user_id", "week_start"})
+        }
+)
 @Getter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Entity
-@Table(name = "weekly_summary")
 public class WeeklySummary {
 
     @Id
