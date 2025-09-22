@@ -7,14 +7,17 @@ import com.ssafy.jeolyakmon.common.repository.UserRepository;
 import com.ssafy.jeolyakmon.config.WeekOfYearUtils;
 import com.ssafy.jeolyakmon.entity.User;
 import com.ssafy.jeolyakmon.entity.WeeklySummary;
+import com.ssafy.jeolyakmon.report.repository.WeeklyCategorySummaryRepository;
 import com.ssafy.jeolyakmon.report.repository.WeeklySummaryRepository;
-import io.lettuce.core.ScriptOutputType;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import com.ssafy.jeolyakmon.entity.WeeklyCategorySummary;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.*;
 
@@ -26,6 +29,7 @@ public class MonthReportServiceImpl implements MonthReportService{
     private final UserRepository userRepository;
     private final BudgetRepository budgetRepository;
     private final WeeklySummaryRepository weeklySummaryRepository;
+    private final WeeklyCategorySummaryRepository weeklyCategorySummaryRepository;
     private final WeekOfYearUtils weekUtil;
 
     @Override
@@ -51,58 +55,65 @@ public class MonthReportServiceImpl implements MonthReportService{
         report.setPeriod(period);
 
         meta.setUserName(user.getName());
-        meta.setDate(base);
+        meta.setDate(TODAY);
         meta.setCurrency("KRW");
         report.setMeta(meta);
 
-        List<weekDto> weekCatSum = new LinkedList<>();
-        List<LocalDate> mondays = WeekOfYearUtils.mondaysOfPrevMonth(base);
+        LocalDate today = LocalDate.now(KST);
+        YearMonth lastMonth = YearMonth.from(base).minusMonths(1);
+
+        // 지난달의 week_start들(오름차순)
+        YearMonth ym = YearMonth.from(base).minusMonths(1); // 2025-08
+
+        List<WeeklySummary> weeks =
+                weeklySummaryRepository.findAllByUserAndWeekStartInYearMonth(
+                        user.getId(), ym.getYear(), ym.getMonthValue()
+                );
+
+        List<weekDto> result = new ArrayList<>();
         Long totalMoney = 0L;
-        for(LocalDate monday : mondays){
+        for (WeeklySummary ws : weeks) {
+            // 주차 카테고리 행들 가져오기 (category 즉시로딩됨)
+            List<WeeklyCategorySummary> rows =
+                    weeklyCategorySummaryRepository.findByWeeklySummary(ws);
 
-            Map<String, Long> sumByCat = new LinkedHashMap<>();
-            LocalDate lastWeekEndDate = weekUtil.lastWeekEndDate(monday);
-            System.out.println("monday : " + monday + " , lastWeekEndDate : " + lastWeekEndDate);
-            List<DailySpendDto> dayRows = cardSerive.findDailySpend(user, monday, lastWeekEndDate);
-            weekDto week = new weekDto();
-            week.setPeriod(new Period(monday, lastWeekEndDate));
-
-            for(DailySpendDto row : dayRows){
-                if(row == null) continue;
-                String category = row.getCategory();
-                if(category == null) continue;
-                Long cnt = (row.getAmount() == null) ? 0L : row.getAmount();
-                totalMoney += cnt;
-                sumByCat.merge(category, cnt, Long::sum);
+            // 카테고리별 합계(Long 변환 정책은 필요에 맞게)
+            Map<String, Long> sums = new LinkedHashMap<>();
+            for (WeeklyCategorySummary r : rows) {
+                String cat = r.getCategory().getCategory();
+                long val = r.getAmount() == null ? 0L
+                        : r.getAmount().setScale(0, RoundingMode.DOWN).longValue();
+                sums.merge(cat, val, Long::sum);
+                totalMoney += val;
             }
 
-            List<WeeklySpendDto> weeklySpend = sumByCat.entrySet()
-                    .stream()
-                    .filter(e -> e.getValue() != null && e.getValue() > 0L)
+            List<WeeklySpendDto> weeklySpend = sums.entrySet().stream()
                     .map(e -> WeeklySpendDto.builder()
                             .category(e.getKey())
                             .total(e.getValue())
                             .build())
                     .toList();
-            week.setWeeklySpend(weeklySpend);
 
-            String ment = weeklySummaryRepository
-                    .findByUser_IdAndWeekStart(user.getId(), monday)
-                    .map(WeeklySummary::getMent)
-                    .orElse(null);
-            week.setWeeklyTips(ment);
-            weekCatSum.add(week);
+            Period periodWeek = Period.builder()
+                    .startDate(ws.getWeekStart())
+                    .endDate(ws.getWeekStart().plusDays(6))
+                    .build();
+
+            result.add(weekDto.builder()
+                    .period(periodWeek)
+                    .weeklySpend(weeklySpend)
+                    .weeklyTips(ws.getMent())
+                    .build());
         }
 
+        report.setWeeklyCategorySpend(result);
+
         Long monthlyBudget = budgetRepository.findMonthlyBudget(user.getId(), lastMonthFirstMonday)
-                .map(BigDecimal::longValue)
-                .orElse(0L);
+        .map(BigDecimal::longValue)
+        .orElse(0L);
         monthBudget.setMonthlyBudget(monthlyBudget);
         monthBudget.setMonthToDateSpend(totalMoney);
         report.setBudget(monthBudget);
-        System.out.println("monthlyBudget : " + monthlyBudget);
-        System.out.println("totalMoney : " + totalMoney);
-        report.setWeeklyCategorySpend(weekCatSum);
 
         return report;
     }
