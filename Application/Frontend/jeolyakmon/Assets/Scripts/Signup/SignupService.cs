@@ -17,14 +17,17 @@ public class SignupService : MonoBehaviour
     {
         UserInfo,       // 1단계: 이름, 전화번호 입력 (SignupForm)
         SmsVerification, // 2단계: SMS 인증 (SmsForm)
-        AccountSetup,   // 3단계: 계좌 설정 (AccountForm)
-        PinSetup,       // 4단계: PIN 설정 (PinForm)
+        PinSetup,       // 3단계: PIN 설정 (PinForm)
+        AccountSetup,   // 4단계: 계좌 설정 (AccountForm)
+        CardSelect,     // 5단계: 카드 선택
+        IncomeSelect,   // 6단계: 수입 선택
         Complete        // 완료
     }
 
     public SignupStep currentStep = SignupStep.UserInfo;
     public string currentPhone = "";
     public string currentName = "";
+    public string userPublicId = "";
 
     void Awake()
     {
@@ -111,7 +114,7 @@ public class SignupService : MonoBehaviour
                         {
                             if (regSuccess)
                             {
-                                currentStep = SignupStep.AccountSetup;
+                                currentStep = SignupStep.PinSetup;
                                 callback?.Invoke(true, "회원가입이 완료되었습니다.");
                             }
                             else
@@ -160,6 +163,12 @@ public class SignupService : MonoBehaviour
                     var registerResponse = JsonUtility.FromJson<UserRegisterResponse>(response);
                     if (registerResponse.statusCode == 200 || registerResponse.statusCode == 201)
                     {
+                        // 서버에서 받은 publicId 저장
+                        if (registerResponse.data != null && !string.IsNullOrEmpty(registerResponse.data.publicId))
+                        {
+                            userPublicId = registerResponse.data.publicId;
+                            Debug.Log($"[SignupService] userPublicId 저장됨: {userPublicId}");
+                        }
                         callback?.Invoke(true, registerResponse.message ?? "회원가입이 완료되었습니다.");
                     }
                     else
@@ -190,12 +199,18 @@ public class SignupService : MonoBehaviour
                 currentStep = SignupStep.SmsVerification;
                 break;
             case SignupStep.SmsVerification:
-                currentStep = SignupStep.AccountSetup;
-                break;
-            case SignupStep.AccountSetup:
                 currentStep = SignupStep.PinSetup;
                 break;
             case SignupStep.PinSetup:
+                currentStep = SignupStep.AccountSetup;
+                break;
+            case SignupStep.AccountSetup:
+                currentStep = SignupStep.CardSelect;
+                break;
+            case SignupStep.CardSelect:
+                currentStep = SignupStep.IncomeSelect;
+                break;
+            case SignupStep.IncomeSelect:
                 currentStep = SignupStep.Complete;
                 break;
         }
@@ -209,6 +224,7 @@ public class SignupService : MonoBehaviour
         currentStep = SignupStep.UserInfo;
         currentPhone = "";
         currentName = "";
+        userPublicId = "";
     }
 
     /// <summary>
