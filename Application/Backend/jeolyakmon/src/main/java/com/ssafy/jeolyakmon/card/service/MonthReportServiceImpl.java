@@ -46,9 +46,8 @@ public class MonthReportServiceImpl implements MonthReportService{
         User user = userRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found: " + publicId));
 
-        LocalDate base = LocalDate.of(2025, 10, 12);
-        LocalDate lastMonthFirstMonday = weekUtil.firstMondayOfPrevMonth(base);
-        LocalDate lastMonthOfLastDate = weekUtil.lastSundayOfPrevMonthWeek(base);
+        LocalDate lastMonthFirstMonday = weekUtil.firstMondayOfPrevMonth(TODAY);
+        LocalDate lastMonthOfLastDate = weekUtil.lastSundayOfPrevMonthWeek(TODAY);
 
         period.setStartDate(lastMonthFirstMonday);
         period.setEndDate(lastMonthOfLastDate);
@@ -60,10 +59,10 @@ public class MonthReportServiceImpl implements MonthReportService{
         report.setMeta(meta);
 
         LocalDate today = LocalDate.now(KST);
-        YearMonth lastMonth = YearMonth.from(base).minusMonths(1);
+        YearMonth lastMonth = YearMonth.from(TODAY).minusMonths(1);
 
         // 지난달의 week_start들(오름차순)
-        YearMonth ym = YearMonth.from(base).minusMonths(1); // 2025-08
+        YearMonth ym = YearMonth.from(TODAY).minusMonths(1); // 2025-08
 
         List<WeeklySummary> weeks =
                 weeklySummaryRepository.findAllByUserAndWeekStartInYearMonth(

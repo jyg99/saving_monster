@@ -44,9 +44,6 @@ public class WeekReportServiceImpl implements WeekReportService{
         WeekBudget weekBudget = new WeekBudget();
         ResponseWeekReport report = new ResponseWeekReport();
 
-//        LocalDate startOfWeek = TODAY.with(java.time.temporal.TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
-//        LocalDate endOfWeek   = TODAY.with(java.time.temporal.TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
-
         LocalDate lastWeekStartDate = weekUtil.lastWeekStartDate(LocalDate.now(KST));
         LocalDate lastWeekEndDate = weekUtil.lastWeekEndDate(LocalDate.now(KST));
 
