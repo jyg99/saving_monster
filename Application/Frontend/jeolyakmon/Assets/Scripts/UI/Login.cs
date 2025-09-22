@@ -445,6 +445,12 @@ public class Login : MonoBehaviour
                 }
             }
 
+            // 최대 개수 제한 확인
+            if (recentNonces.Count > maxRecentNonces)
+            {
+                Debug.LogWarning($"[Login] 최근 nonce 목록이 {maxRecentNonces}개를 초과했습니다. 정리가 필요합니다.");
+            }
+            
             return recentNonces.Contains(nonceBase64);
         }
         catch (Exception ex)

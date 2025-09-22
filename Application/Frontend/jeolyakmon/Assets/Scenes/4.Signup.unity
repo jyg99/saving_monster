@@ -226,7 +226,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 1.965
+  orthographic size: 4
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -406,7 +406,8 @@ MonoBehaviour:
   - key: AccountForm
     screen: {fileID: 9197481963319205126, guid: 86a6ef8c05bc95e4fb3b2f0fe7ba1c4f, type: 3}
     nextKey: AccountVerForm
-    logicClassNames: []
+    logicClassNames:
+    - AccountFormController
   - key: AccountVerForm
     screen: {fileID: 9197481963319205126, guid: 441e501115c6b0641966f660705cb1b2, type: 3}
     nextKey: CardSelect
@@ -663,6 +664,7 @@ MonoBehaviour:
   baseUrl: http://J13C106.p.ssafy.io:8080/api/
   ablityIndex: 1
   uuid: 4
+  currentPetId: 0
 --- !u!4 &1104817934
 Transform:
   m_ObjectHideFlags: 0
