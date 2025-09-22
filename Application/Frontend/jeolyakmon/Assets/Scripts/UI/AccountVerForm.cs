@@ -10,12 +10,12 @@ public class AccountVerForm : MonoBehaviour
     [Header("API")]
     [SerializeField] private string startApiUrl = "http://J13C106.p.ssafy.io:8080/api/kyc/one-won/start";
     [SerializeField] private string verifyApiUrl = "http://J13C106.p.ssafy.io:8080/api/kyc/one-won/verify";
-    [SerializeField] private string publicId = "01K5EH84AHVD08NADY6F5DP11T";
-    [SerializeField] private string accountNo = "9991157739764190";
     [SerializeField] private int requestTimeoutSec = 10;
-    [SerializeField] private string bearerToken = ""; // 필요 시 토큰 세팅
+    // [SerializeField] private string bearerToken = ""; // 필요 시 토큰 세팅 (현재 미사용)
     
     [Header("Runtime Data")]
+    private string currentPublicId = "";
+    private string currentAccountNo = "";
     private string receivedAuthCode = ""; // start API에서 받은 authCode
     
     // 중복 호출 방지 플래그
@@ -31,11 +31,14 @@ public class AccountVerForm : MonoBehaviour
     {
         Debug.Log("🔥🔥🔥 [CRITICAL] AccountVerForm OnEnable 호출됨!");
         
+        // 데이터 초기화
+        InitializeData();
+        
         // 1원 인증 시작
         if (!startRequested)
         {
             startRequested = true;
-        StartCoroutine(PostStartKyc(publicId, accountNo));
+            StartCoroutine(PostStartKyc(currentPublicId, currentAccountNo));
         }
         
         // UI 버튼 이벤트 연결
@@ -43,6 +46,35 @@ public class AccountVerForm : MonoBehaviour
         {
             SetupUI();
             uiSetupDone = true;
+        }
+    }
+    
+    void InitializeData()
+    {
+        // AccountDataManager에서 계좌번호 가져오기
+        currentAccountNo = AccountDataManager.GetAccountNumber();
+        
+        // SignupService에서 publicId 가져오기
+        if (SignupService.Instance != null && !string.IsNullOrEmpty(SignupService.Instance.userPublicId))
+        {
+            currentPublicId = SignupService.Instance.userPublicId;
+        }
+        else
+        {
+            // 폴백: GameManager에서 가져오기
+            currentPublicId = GameManager.instance?.GetPublicId() ?? "01K5RAMQMC51KTG4BACNRXVCDR";
+        }
+        
+        Debug.Log($"[AccountVerForm] 초기화된 데이터:");
+        Debug.Log($"  - currentPublicId: {currentPublicId}");
+        Debug.Log($"  - currentAccountNo: {currentAccountNo}");
+        
+        // 계좌번호가 없으면 오류
+        if (string.IsNullOrEmpty(currentAccountNo))
+        {
+            Debug.LogError("[AccountVerForm] ❌ 계좌번호가 설정되지 않았습니다!");
+            currentAccountNo = "9991157739764190"; // 임시 폴백값
+            Debug.LogWarning($"[AccountVerForm] 폴백 계좌번호 사용: {currentAccountNo}");
         }
     }
     
@@ -146,8 +178,13 @@ public class AccountVerForm : MonoBehaviour
                 Debug.LogError($"[AccountVerForm] 🔥🔥🔥 에러 메시지: {req.error}");
                 Debug.LogError($"[AccountVerForm] 🔥🔥🔥 서버 응답: {resp}");
                 
-                // 401, 403 같은 특정 에러도 서버에서 실제 응답을 받을 수 있음
-                if ((int)req.responseCode >= 400 && !string.IsNullOrEmpty(resp))
+                // 계좌번호 관련 오류 메시지 처리
+                if ((int)req.responseCode == 400 || (int)req.responseCode == 404)
+                {
+                    Debug.LogError("[AccountVerForm] ❌ 존재하지 않는 계좌번호입니다.");
+                    ShowAccountError("존재하지 않는 계좌번호입니다. 계좌번호를 다시 확인해주세요.");
+                }
+                else if ((int)req.responseCode >= 400 && !string.IsNullOrEmpty(resp))
                 {
                     Debug.Log("[AccountVerForm] 🔥🔥🔥 에러지만 서버 응답이 있음. 파싱 시도:");
                     
@@ -164,7 +201,16 @@ public class AccountVerForm : MonoBehaviour
                     catch (System.Exception e)
                     {
                         Debug.LogError($"[AccountVerForm] 🔥🔥🔥 에러 응답 파싱 실패: {e.Message}");
+                        ShowAccountError("계좌 인증 중 오류가 발생했습니다. 계좌번호를 확인해주세요.");
                     }
+                }
+                else if ((int)req.responseCode == 500)
+                {
+                    ShowAccountError("존재하지 않는 계좌번호입니다. 계좌번호를 다시 확인해주세요.");
+                }
+                else
+                {
+                    ShowAccountError("네트워크 오류가 발생했습니다. 다시 시도해주세요.");
                 }
                 
                 yield break;
@@ -236,8 +282,8 @@ public class AccountVerForm : MonoBehaviour
         Debug.Log($"[AccountVerForm] 🔥🔥🔥 수신된 authCode(receivedAuthCode): '{receivedAuthCode}' (len={receivedAuthCode.Length})");
         var codeToUse = string.IsNullOrEmpty(inputCode) ? receivedAuthCode : inputCode;
         Debug.Log($"[AccountVerForm] 🔥🔥🔥 최종 사용 authCode: '{codeToUse}'");
-        Debug.Log($"[AccountVerForm] 🔥🔥🔥 publicId: '{publicId}'");
-        Debug.Log($"[AccountVerForm] 🔥🔥🔥 accountNo: '{accountNo}'");
+        Debug.Log($"[AccountVerForm] 🔥🔥🔥 publicId: '{currentPublicId}'");
+        Debug.Log($"[AccountVerForm] 🔥🔥🔥 accountNo: '{currentAccountNo}'");
         
         if (string.IsNullOrEmpty(codeToUse))
         {
@@ -246,7 +292,7 @@ public class AccountVerForm : MonoBehaviour
         }
         
         Debug.Log("[AccountVerForm] 🔥🔥🔥 PostVerifyKyc 코루틴 시작");
-        StartCoroutine(PostVerifyKyc(publicId, accountNo, codeToUse));
+        StartCoroutine(PostVerifyKyc(currentPublicId, currentAccountNo, codeToUse));
     }
 
     IEnumerator PostVerifyKyc(string publicId, string accountNo, string authCode)
@@ -404,6 +450,21 @@ public class AccountVerForm : MonoBehaviour
     {
         if (string.IsNullOrEmpty(s)) return "";
         return s.Replace("\\", "\\\\").Replace("\"", "\\\"");
+    }
+
+    /// <summary>
+    /// 계좌번호 관련 오류 메시지 표시
+    /// </summary>
+    void ShowAccountError(string message)
+    {
+        Debug.LogError($"[AccountVerForm] 계좌 오류: {message}");
+        
+        // TODO: UI에 실제 오류 메시지 표시
+        // 현재는 콘솔 로그로만 출력
+        
+        // 이전 화면(AccountForm)으로 돌아가기 (선택적)
+        // var router = GetComponent<AppRouter>();
+        // if (router != null) router.GoBack();
     }
 
     // 바이트 배열을 16진 미리보기 문자열로 변환 (디버그용)
