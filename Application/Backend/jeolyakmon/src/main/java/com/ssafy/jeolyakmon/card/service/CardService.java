@@ -165,7 +165,7 @@ public class CardService {
         ZoneId KST = ZoneId.of("Asia/Seoul");
         LocalDate today = LocalDate.now(KST);
         LocalDate start = today.minusMonths(1).withDayOfMonth(1);
-        LocalDate end = today.with(TemporalAdjusters.lastDayOfMonth());
+        LocalDate end = start.with(TemporalAdjusters.lastDayOfMonth());
 
         DateTimeFormatter HHMMSS = DateTimeFormatter.ofPattern("HHmmss");
 

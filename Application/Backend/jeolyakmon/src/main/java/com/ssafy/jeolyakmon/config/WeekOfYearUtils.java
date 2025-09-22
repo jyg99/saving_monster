@@ -5,8 +5,6 @@ import org.springframework.stereotype.Service;
 import java.time.*;
 import java.time.temporal.*;
 import java.util.Locale;
-import static java.time.temporal.TemporalAdjusters.previousOrSame;
-import static java.time.DayOfWeek.MONDAY;
 
 @Service
 public class WeekOfYearUtils {
@@ -25,6 +23,22 @@ public class WeekOfYearUtils {
         LocalDate lastWeekStartDate = thisSunday.minusWeeks(1);
         LocalDate lastWeekEndDate = lastWeekStartDate.plusDays(6);
         return lastWeekEndDate;
+    }
+
+    public static LocalDate firstMondayOfPrevMonth(LocalDate thisMonthFirstDay) {
+        if (thisMonthFirstDay == null) thisMonthFirstDay = LocalDate.now();
+        YearMonth prev = YearMonth.from(thisMonthFirstDay).minusMonths(1);
+        return prev.atDay(1).with(TemporalAdjusters.firstInMonth(DayOfWeek.MONDAY));
+    }
+
+    public static LocalDate lastSundayOfPrevMonthWeek(LocalDate base) {
+        if (base == null) base = LocalDate.now();
+        YearMonth prev = YearMonth.from(base).minusMonths(1);
+        // 지난달의 '마지막 월요일'
+        LocalDate lastMonday = prev.atEndOfMonth()
+                .with(TemporalAdjusters.lastInMonth(DayOfWeek.MONDAY));
+        // 그 주의 '일요일'
+        return lastMonday.plusDays(6);
     }
 
     /** ISO/KR 기준 1년 단위 주차 (1~52/53) */
@@ -60,21 +74,14 @@ public class WeekOfYearUtils {
         return weekStart(year, week).with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
     }
 
-    public static LocalDate todayKST(String targetDate) {
-        return (targetDate == null || targetDate.isBlank())
-                ? LocalDate.now(ZoneId.of("Asia/Seoul"))
-                : LocalDate.parse(targetDate);
-    }
-    public static LocalDate lastWeekStart(LocalDate base) {
-        return base.with(previousOrSame(MONDAY)).minusWeeks(1);
-    }
-    public static LocalDate[] monthRange(LocalDate base, String mode) {
-        LocalDate monthStart = "CLOSED".equalsIgnoreCase(mode)
-                ? base.minusMonths(1).withDayOfMonth(1)
-                : base.withDayOfMonth(1);      // MTD
-        LocalDate monthEnd = monthStart.plusMonths(1).minusDays(1);
-        return new LocalDate[]{monthStart, monthEnd};
-    }
-
-
+//    public static void main(String[] args) {
+//        int year = 2025;
+//        int week = 12;
+//
+//        LocalDate start = weekStart(year, week);
+//        LocalDate end = weekEnd(year, week);
+//
+//        System.out.printf("%d년 %d주차 → %s ~ %s%n", year, week, start, end);
+//        2025년 12주차 → 2025-03-17 ~ 2025-03-23
+//    }
 }
