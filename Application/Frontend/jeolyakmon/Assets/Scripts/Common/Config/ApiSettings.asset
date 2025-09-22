@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2246cf1f9d80f4a40a666b244e7a7823, type: 3}
   m_Name: ApiSettings
   m_EditorClassIdentifier: Assembly-CSharp::ApiSettings
-  baseUrl: http://localhost:8080
+  baseUrl: https://j13c106.p.ssafy.io
   loginEndpoint: /auth/login
   userDataEndpoint: /users/me

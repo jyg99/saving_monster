@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
-
+using TMPro;
+using UnityEngine.UI;
 public class PlayerDataManager : MonoBehaviour
 {
     // --- 싱글톤 구현 ---
@@ -23,6 +24,8 @@ public class PlayerDataManager : MonoBehaviour
 
     [Header("UI 연결")]
     public GameObject gameOverPopup; // 배틀 포인트 소진 시 띄울 팝업
+
+    public TextMeshProUGUI battlePointText;
 
     void Start()
     {

@@ -1,7 +1,8 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-
+using UnityEngine.UI;
 public class UIController : MonoBehaviour
 {
     public static UIController instance { get; private set; }
@@ -11,11 +12,14 @@ public class UIController : MonoBehaviour
         if (instance == null)
         {
             instance = this;
+            DontDestroyOnLoad(gameObject);
+            SceneManager.sceneLoaded += OnSceneLoaded;
         }
         else
         {
             Destroy(gameObject);
         }
+        
     }
     [SerializeField]
     private GameObject mainPanel;
@@ -35,6 +39,86 @@ public class UIController : MonoBehaviour
     private GameObject GoldShopPanel;
     [SerializeField]
     private GameObject CrystalShopPanel;
+    [SerializeField]
+    private GameObject voiceChatPanel;
+
+    public TextMeshProUGUI voiceChatText;
+
+    GameObject mainBtnObj;
+    GameObject shopBtnObj;
+    GameObject reportBtnObj;
+    GameObject mypageBtnObj;
+    GameObject voiceChatBtnObj;
+    GameObject voiceChatQuitBtnObj;
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        Debug.Log("UI컨트롤러 로딩");
+
+        // Canvas 오브젝트 찾기 (씬 내에서 이름이 "Canvas"라고 가정)
+        GameObject canvasObj = GameObject.Find("Canvas");
+        if (canvasObj == null)
+        {
+            Debug.LogError("Canvas 오브젝트를 찾을 수 없습니다.");
+            return;
+        }
+
+        Transform canvasTransform = canvasObj.transform;
+
+        mainPanel = canvasTransform.Find("MainPanel")?.gameObject;
+        reportPanel = canvasTransform.Find("ReportPanel")?.gameObject;
+        shopPanel = canvasTransform.Find("ShopPanel")?.gameObject;
+        myPagePanel = canvasTransform.Find("MyPagePanel")?.gameObject;
+        walletPanel = canvasTransform.Find("WalletPanel")?.gameObject;
+        StatPanel = canvasTransform.Find("MainPanel/StatPanel")?.gameObject;
+        battleBtn = canvasTransform.Find("MainPanel/BattleBtn")?.gameObject;
+        GoldShopPanel = canvasTransform.Find("GoldShopPanel")?.gameObject;
+        CrystalShopPanel = canvasTransform.Find("CrystalShopPanel")?.gameObject;
+        voiceChatPanel = canvasTransform.Find("VoiceChatPanel")?.gameObject;
+
+        mainBtnObj = canvasTransform.Find("ButtonBone/ButtonPanel/HomeBtn")?.gameObject;
+        shopBtnObj = canvasTransform.Find("ButtonBone/ButtonPanel/ShopBtn")?.gameObject;
+        reportBtnObj = canvasTransform.Find("ButtonBone/ButtonPanel/ReportBtn")?.gameObject;
+        mypageBtnObj = canvasTransform.Find("ButtonBone/ButtonPanel/MypageBtn")?.gameObject;
+        voiceChatBtnObj = canvasTransform.Find("MainPanel/VoiceChatBtn")?.gameObject;
+        voiceChatQuitBtnObj = canvasTransform.Find("VoiceChatPanel/SessionEnd")?.gameObject;
+        if (voiceChatPanel != null)
+        {
+            voiceChatText = voiceChatPanel.GetComponentInChildren<TextMeshProUGUI>();
+        }
+        else
+        {
+            Debug.LogWarning("VoiceChatPanel을 찾을 수 없습니다.");
+        }
+        //
+        Button voiceChatBtn = voiceChatBtnObj.GetComponent<Button>();
+        voiceChatBtn.onClick.RemoveAllListeners();
+        voiceChatBtn.onClick.AddListener(OnVoiceChatBtnClicked);
+        Button voiceChatQuitBtn = voiceChatQuitBtnObj.GetComponent<Button>();
+        voiceChatQuitBtn.onClick.RemoveAllListeners();
+        voiceChatQuitBtn.onClick.AddListener(OnVoiceChatQuitBtnClicked);
+        //
+        Button battleButton = battleBtn.GetComponent<Button>();
+        battleButton.onClick.RemoveAllListeners();
+        battleButton.onClick.AddListener(OnBattleBtnClicked);
+
+        Button mainBtn = mainBtnObj.GetComponent<Button>();
+        mainBtn.onClick.RemoveAllListeners();
+        mainBtn.onClick.AddListener(OnHomeBtnClicked);
+
+        Button shopBtn = shopBtnObj.GetComponent<Button>();
+        shopBtn.onClick.RemoveAllListeners();
+        shopBtn.onClick.AddListener(OnShopBtnClicked);
+        Button reportBtn = reportBtnObj.GetComponent<Button>();
+        reportBtn.onClick.RemoveAllListeners();
+        reportBtn.onClick.AddListener(OnReportBtnClicked);
+        Button mypageBtn = mypageBtnObj.GetComponent<Button>();
+        mypageBtn.onClick.RemoveAllListeners();
+        mypageBtn.onClick.AddListener(OnMyPageBtnClicked);
+
+
+    }
+
     public void OnReportBtnClicked()
     {
         reportPanel.SetActive(true);
@@ -43,8 +127,18 @@ public class UIController : MonoBehaviour
         walletPanel.SetActive(false);
         StatPanel.SetActive(false);
         battleBtn.SetActive(false);
+        voiceChatBtnObj.SetActive(false);
     }
 
+    public void OnVoiceChatBtnClicked()
+    {
+        voiceChatPanel.SetActive(true);
+    }
+    public void OnVoiceChatQuitBtnClicked()
+    {
+        voiceChatPanel.SetActive(false);
+        voiceChatText.text = "";
+    }
     public void OnShopBtnClicked()
     {
         shopPanel.SetActive(true);
@@ -53,6 +147,8 @@ public class UIController : MonoBehaviour
         walletPanel.SetActive(true);
         StatPanel.SetActive(false);
         battleBtn.SetActive(false);
+        voiceChatBtnObj.SetActive(false);
+
         GoldShopPanel.SetActive(true);
         CrystalShopPanel.SetActive(false);
     }
@@ -65,6 +161,8 @@ public class UIController : MonoBehaviour
         walletPanel.SetActive(false);
         StatPanel.SetActive(false);
         battleBtn.SetActive(false);
+        voiceChatBtnObj.SetActive(false);
+
     }
 
     public void OnHomeBtnClicked()
@@ -76,6 +174,7 @@ public class UIController : MonoBehaviour
         walletPanel.SetActive(true);
         StatPanel.SetActive(true);
         battleBtn.SetActive(true);
+        voiceChatBtnObj.SetActive(true);
     }
     public void OnBattleBtnClicked()
     {
