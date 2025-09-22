@@ -1,4 +1,3 @@
-using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -6,60 +5,56 @@ using UnityEngine.UIElements;
 [RequireComponent(typeof(UIDocument))]
 public class PinInput : MonoBehaviour
 {
+    // ===== Config =====
     [SerializeField] UIDocument doc;
     [SerializeField] string hiddenFieldName = "PinHidden";
     [SerializeField] string slotClass = "pin-input";
+    [SerializeField] int pinLength = 6;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    const bool LOG = true;
+#else
+    const bool LOG = false;
+#endif
+
+    // ===== State =====
     VisualElement root;
     TextField hidden;
     Label[] slots;
     bool wired;
 
+    // 재사용 버퍼(할당 최소화)
+    char[] _buf;
+
     void OnEnable()
     {
         if (!doc) doc = GetComponent<UIDocument>();
         root = doc.rootVisualElement;
+        _buf = new char[Mathf.Max(1, pinLength)];
         TryWire();
     }
 
     void Start()
     {
-        // OnEnable에서 패널이 준비되지 않은 경우 재시도
+        // OnEnable 시점에 패널 준비 전인 경우 재시도
         if (!wired)
         {
-            Debug.Log("[PinInput] Retrying wire in Start()");
+            Log("[PinInput] Retrying wire in Start()");
             TryWire();
         }
-        
-        // 초기 포커스 설정 (GAMEMODE 입력 문제 해결용)
+
+        // 초기 포커스 지연 부여(일부 플랫폼/모드에서 안정화)
         if (hidden != null && wired)
-        {
-            this.StartCoroutine(DelayedFocus());
-        }
+            this.StartCoroutine(DelayedFocus(0.1f));
     }
 
-    System.Collections.IEnumerator DelayedFocus()
+    System.Collections.IEnumerator DelayedFocus(float sec)
     {
-        yield return new UnityEngine.WaitForSeconds(0.1f);
-        if (hidden != null)
+        yield return new WaitForSeconds(sec);
+        if (hidden != null && isActiveAndEnabled)
         {
-            Debug.Log("[PinInput] Setting initial focus...");
+            Log("[PinInput] Setting initial focus...");
             hidden.Focus();
-        }
-    }
-
-    void Update()
-    {
-        // 게임 모드에서 포커스가 자주 풀리는 문제 해결
-        // 60fps 중 가끔씩만 체크 (성능 최적화)
-        if (Time.frameCount % 30 == 0 && hidden != null && wired)
-        {
-            bool hasFocus = hidden.panel?.focusController?.focusedElement == hidden;
-            if (!hasFocus && gameObject.activeInHierarchy)
-            {
-                Debug.Log("[PinInput] Auto-regaining focus...");
-                hidden.Focus();
-            }
         }
     }
 
@@ -67,14 +62,15 @@ public class PinInput : MonoBehaviour
     {
         if (slots != null)
         {
-            foreach (var s in slots)
-                s.UnregisterCallback<ClickEvent>(OnSlotClicked);
+            for (int i = 0; i < slots.Length; i++)
+                slots[i]?.UnregisterCallback<ClickEvent>(OnSlotClicked);
         }
         if (hidden != null)
         {
             hidden.UnregisterCallback<KeyDownEvent>(OnKeyDown);
             hidden.UnregisterCallback<KeyUpEvent>(OnKeyUp);
             hidden.UnregisterValueChangedCallback(OnValueChanged);
+            hidden.UnregisterCallback<FocusOutEvent>(OnFocusOut);
         }
         wired = false;
     }
@@ -84,36 +80,38 @@ public class PinInput : MonoBehaviour
         if (wired || root?.panel == null) return;
 
         hidden = root.Q<TextField>(hiddenFieldName);
-        slots  = root.Query<Label>(className: slotClass).ToList().ToArray();
+        var slotList = root.Query<Label>(className: slotClass).ToList();
+        slots = (slotList != null && slotList.Count > 0) ? slotList.ToArray() : null;
 
         if (hidden == null || slots == null || slots.Length == 0)
         {
-            Debug.Log("[PinInput] wiring failed: hidden or slots not found");
+            Log("[PinInput] wiring failed: hidden or slots not found");
             return;
         }
 
-        // GAMEMODE 호환성을 위한 TextField 설정
-        if (hidden != null)
+        // TextField 기본 세팅
+        hidden.focusable = true;
+        hidden.pickingMode = PickingMode.Position;
+        hidden.maxLength = pinLength; // 길이 하드가드
+        Log($"[PinInput] TextField setup - focusable: {hidden.focusable}, maxLength={hidden.maxLength}");
+
+        // 슬롯 세팅 + 클릭 포커스
+        for (int i = 0; i < slots.Length; i++)
         {
-            hidden.focusable = true;
-            hidden.pickingMode = PickingMode.Position;
-            // CSS 스타일이 적용되도록 여기서는 최소한만 설정
-            Debug.Log($"[PinInput] TextField setup - focusable: {hidden.focusable}");
+            slots[i].pickingMode = PickingMode.Position;
+            slots[i].RegisterCallback<ClickEvent>(OnSlotClicked);
         }
 
-        foreach (var s in slots)
-        {
-            s.pickingMode = PickingMode.Position;
-            s.RegisterCallback<ClickEvent>(OnSlotClicked);
-        }
-
-        // ⚠️ 이벤트 등록은 Focus 로직을 방해하지 않음
+        // 이벤트 등록 (최신 전파 규칙)
         hidden.RegisterCallback<KeyDownEvent>(OnKeyDown, TrickleDown.TrickleDown);
         hidden.RegisterCallback<KeyUpEvent>(OnKeyUp, TrickleDown.TrickleDown);
         hidden.RegisterValueChangedCallback(OnValueChanged);
 
+        // 포커스 잃었을 때만 복구 (폴링 제거)
+        hidden.RegisterCallback<FocusOutEvent>(OnFocusOut);
+
         wired = true;
-        Debug.Log($"[PinInput] wired OK: hidden=TRUE, slots={slots.Length}");
+        Log($"[PinInput] wired OK: hidden=TRUE, slots={slots.Length}");
         Refresh();
     }
 
@@ -121,61 +119,76 @@ public class PinInput : MonoBehaviour
     {
         if (hidden == null) return;
 
-        Debug.Log("[PinInput] pin-input clicked -> focus PinHidden");
-        
-        // GAMEMODE에서도 작동하도록 강제 포커스
-        hidden.Focus();
-        
-        // Unity 2022+ 버전 호환성을 위한 추가 시도
-        if (hidden.focusable)
+        Log("[PinInput] pin-input clicked -> focus PinHidden");
+
+        // 이미 포커스면 재호출 불필요
+        var fc = hidden.panel?.focusController;
+        if (fc == null || fc.focusedElement != hidden)
         {
+            hidden.Focus();
+            // 일부 플랫폼에서 포커스 경쟁 시 한번 더 지연 시도
             hidden.schedule.Execute(() =>
             {
-                hidden.Focus();
-                
-                bool ok = hidden.panel != null &&
-                          hidden.panel.focusController != null &&
-                          hidden.panel.focusController.focusedElement == hidden;
-                Debug.Log(ok ? "[PinInput] Focus OK" : "[PinInput] Focus FAIL - retrying...");
-                
-                if (!ok)
-                {
-                    // 한 번 더 시도
-                    hidden.Focus();
-                }
-            }).StartingIn(50); // 약간의 지연을 두고 실행
+                var ok = hidden.panel?.focusController?.focusedElement == hidden;
+                if (!ok) hidden.Focus();
+                Log(ok ? "[PinInput] Focus OK" : "[PinInput] Focus retry");
+            }).StartingIn(30);
         }
+    }
+
+    void OnFocusOut(FocusOutEvent e)
+    {
+        // 지나치게 공격적인 재포커스는 UX를 해칠 수 있어 약간 지연
+        if (!isActiveAndEnabled || hidden == null) return;
+        hidden.schedule.Execute(() =>
+        {
+            var fc = hidden.panel?.focusController;
+            if (fc != null && fc.focusedElement != hidden)
+            {
+                Log("[PinInput] Focus lost -> regain");
+                hidden.Focus();
+            }
+        }).StartingIn(10);
     }
 
     void OnKeyDown(KeyDownEvent e)
     {
-        Debug.Log($"[PinInput] KeyDown: char='{e.character}' key={e.keyCode} current='{hidden?.value}'");
-        
-        if (e.character == 0 && e.keyCode != KeyCode.Backspace && e.keyCode != KeyCode.Delete)
-            return;
+        if (hidden == null) return;
 
-        if (!char.IsDigit(e.character) &&
-            e.keyCode != KeyCode.Backspace &&
-            e.keyCode != KeyCode.Delete)
+        Log($"[PinInput] KeyDown: char='{e.character}' key={e.keyCode} current='{hidden?.value}'");
+
+        // 허용 키: 숫자, 삭제/이동/확인 관련 키들
+        bool isDigit = e.character != 0 && e.character >= '0' && e.character <= '9';
+        bool isEditKey =
+            e.keyCode == KeyCode.Backspace   ||
+            e.keyCode == KeyCode.Delete      ||
+            e.keyCode == KeyCode.LeftArrow   ||
+            e.keyCode == KeyCode.RightArrow  ||
+            e.keyCode == KeyCode.Tab         ||
+            e.keyCode == KeyCode.Return      ||
+            e.keyCode == KeyCode.KeypadEnter;
+
+        if (!isDigit && !isEditKey)
         {
-            Debug.Log($"[PinInput] blocked non-digit: char='{e.character}' key={e.keyCode}");
-            e.StopImmediatePropagation();
-            e.PreventDefault();
+            Log($"[PinInput] blocked non-digit: char='{e.character}' key={e.keyCode}");
+            // 기본 입력 차단 (신규 권장 방식)
+            e.StopPropagation(); // 필요 시 StopImmediatePropagation
+            hidden.panel?.focusController?.IgnoreEvent(e);
+            return;
         }
-        else
-        {
-            Debug.Log($"[PinInput] allowed input: char='{e.character}' key={e.keyCode}");
-        }
+
+        Log($"[PinInput] allowed input: char='{e.character}' key={e.keyCode}");
     }
 
     void OnKeyUp(KeyUpEvent e)
     {
-        Debug.Log($"[PinInput] KeyUp: char='{e.character}' key={e.keyCode} current='{hidden?.value}'");
-        
-        // KeyUp에서도 포커스가 유지되도록 확인
-        if (hidden != null && !hidden.focusController?.focusedElement?.Equals(hidden) == true)
+        Log($"[PinInput] KeyUp: char='{e.character}' key={e.keyCode} current='{hidden?.value}'");
+
+        // KeyUp에서도 포커스 유지 확인(필요 시만)
+        var fc = hidden?.panel?.focusController;
+        if (hidden != null && fc != null && fc.focusedElement != hidden)
         {
-            Debug.Log("[PinInput] Focus lost, regaining focus...");
+            Log("[PinInput] Focus lost on KeyUp, regaining...");
             hidden.Focus();
         }
     }
@@ -189,13 +202,45 @@ public class PinInput : MonoBehaviour
     {
         if (hidden == null || slots == null) return;
 
-        var digits = new string(hidden.value.Where(char.IsDigit).Take(6).ToArray());
-        if (hidden.value != digits)
-            hidden.SetValueWithoutNotify(digits);
+        // 숫자만 추출(최대 pinLength), GC 최소화를 위해 _buf 재사용
+        string src = hidden.value ?? string.Empty;
+        int len = 0;
+        for (int i = 0; i < src.Length && len < pinLength; i++)
+        {
+            char c = src[i];
+            if (c >= '0' && c <= '9')
+                _buf[len++] = c;
+        }
 
+        // 값이 달라졌을 때만 TextField 갱신
+        if (!StringEqualsDigits(src, _buf, len))
+        {
+            var newStr = new string(_buf, 0, len);
+            hidden.SetValueWithoutNotify(newStr);
+            src = newStr;
+        }
+
+        // 슬롯 표시(변경 시에만)
         for (int i = 0; i < slots.Length; i++)
         {
-            slots[i].text = (i < digits.Length) ? "*" : "";
+            string want = (i < len) ? "*" : "";
+            if (slots[i].text != want)
+                slots[i].text = want;
         }
+    }
+
+    bool StringEqualsDigits(string s, char[] buf, int len)
+    {
+        if (s.Length != len) return false;
+        for (int i = 0; i < len; i++)
+            if (s[i] != buf[i]) return false;
+        return true;
+    }
+
+    static void Log(string msg)
+    {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (LOG) Debug.Log(msg);
+#endif
     }
 }
