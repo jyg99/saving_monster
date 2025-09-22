@@ -5,6 +5,8 @@ import org.springframework.stereotype.Service;
 import java.time.*;
 import java.time.temporal.*;
 import java.util.Locale;
+import static java.time.temporal.TemporalAdjusters.previousOrSame;
+import static java.time.DayOfWeek.MONDAY;
 
 @Service
 public class WeekOfYearUtils {
@@ -58,14 +60,21 @@ public class WeekOfYearUtils {
         return weekStart(year, week).with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
     }
 
-//    public static void main(String[] args) {
-//        int year = 2025;
-//        int week = 12;
-//
-//        LocalDate start = weekStart(year, week);
-//        LocalDate end = weekEnd(year, week);
-//
-//        System.out.printf("%d년 %d주차 → %s ~ %s%n", year, week, start, end);
-//        2025년 12주차 → 2025-03-17 ~ 2025-03-23
-//    }
+    public static LocalDate todayKST(String targetDate) {
+        return (targetDate == null || targetDate.isBlank())
+                ? LocalDate.now(ZoneId.of("Asia/Seoul"))
+                : LocalDate.parse(targetDate);
+    }
+    public static LocalDate lastWeekStart(LocalDate base) {
+        return base.with(previousOrSame(MONDAY)).minusWeeks(1);
+    }
+    public static LocalDate[] monthRange(LocalDate base, String mode) {
+        LocalDate monthStart = "CLOSED".equalsIgnoreCase(mode)
+                ? base.minusMonths(1).withDayOfMonth(1)
+                : base.withDayOfMonth(1);      // MTD
+        LocalDate monthEnd = monthStart.plusMonths(1).minusDays(1);
+        return new LocalDate[]{monthStart, monthEnd};
+    }
+
+
 }

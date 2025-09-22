@@ -10,17 +10,23 @@ import com.ssafy.jeolyakmon.common.repository.UserRepository;
 import com.ssafy.jeolyakmon.entity.Budget;
 import com.ssafy.jeolyakmon.entity.Category;
 import com.ssafy.jeolyakmon.entity.DailyAdvice;
+import com.ssafy.jeolyakmon.entity.MonthlyCategorySummary;
+import com.ssafy.jeolyakmon.entity.MonthlySummary;
 import com.ssafy.jeolyakmon.entity.TransactionsRaw;
 import com.ssafy.jeolyakmon.entity.User;
 import com.ssafy.jeolyakmon.entity.WeeklyCategorySummary;
 import com.ssafy.jeolyakmon.entity.WeeklySummary;
 import com.ssafy.jeolyakmon.report.dto.DailyInsightResponse;
+import com.ssafy.jeolyakmon.report.dto.MonthlyCategoryBreakdownDto;
+import com.ssafy.jeolyakmon.report.dto.MonthlyReportDto;
 import com.ssafy.jeolyakmon.report.dto.WeeklyBriefResponse;
 import com.ssafy.jeolyakmon.report.dto.WeeklyCategoryBreakdownDto;
 import com.ssafy.jeolyakmon.report.dto.WeeklyReportDto;
 import com.ssafy.jeolyakmon.report.exception.DuplicateDailyAdviceException;
 import com.ssafy.jeolyakmon.report.repository.CategoryRepository;
 import com.ssafy.jeolyakmon.report.repository.DailyAdviceRepository;
+import com.ssafy.jeolyakmon.report.repository.MonthlyCategorySummaryRepository;
+import com.ssafy.jeolyakmon.report.repository.MonthlySummaryRepository;
 import com.ssafy.jeolyakmon.report.repository.WeeklyCategorySummaryRepository;
 import com.ssafy.jeolyakmon.report.repository.WeeklySummaryRepository;
 import java.math.BigDecimal;
@@ -29,10 +35,13 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.temporal.ChronoField;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -65,6 +74,8 @@ public class ReportServiceImpl implements ReportService {
     private final CategoryRepository categoryRepository;
     private final TransactionsRawRepository transactionsRawRepository;
     private final WeekReportService weekReportService;
+    private final MonthlySummaryRepository monthlySummaryRepository;
+    private final MonthlyCategorySummaryRepository monthlyCategorySummaryRepository;
 
     private String calculateHash(BudgetResponse req, String publicId) {
         String raw = publicId + "_" + req.getMeta().getDate();
@@ -113,7 +124,8 @@ public class ReportServiceImpl implements ReportService {
                 .block();
 
         // 6) TODO: 결과 저장/전송/로그
-        log.info("[AI] Daily insight = {}", String.join(" / ", res.getTips()));
+        List<String> tips = (res == null || res.getTips() == null) ? List.of() : res.getTips();
+        log.info("[AI] Daily insight ({}개) = {}", tips.size(), String.join(" / ", tips));
 
         String hash = calculateHash(req, publicId);
 
@@ -124,16 +136,24 @@ public class ReportServiceImpl implements ReportService {
             throw new DuplicateDailyAdviceException(msg);
         }
 
+
         User user = userRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new UsernameNotFoundException(publicId));
-        for (String tip : res.getTips()) {
-            DailyAdvice advice = DailyAdvice.builder()
-                    .reportDate(req.getMeta().getDate())
-                    .inputsHash(hash)
-                    .text(tip)
-                    .user(user)
-                    .build();
-            dailyAdviceRepository.save(advice);
+        List<DailyAdvice> entities = tips.stream()
+                .limit(5) // ⬅️ 반드시 5개로 제한한다면 유지, 아니면 제거
+                .map(tip -> DailyAdvice.builder()
+                        .reportDate(req.getMeta().getDate())
+                        .inputsHash(hash)
+                        .text(tip)
+                        .user(user)
+                        .build())
+                .toList();
+
+        if (!entities.isEmpty()) {
+            dailyAdviceRepository.saveAll(entities);
+            log.info("DailyAdvice saved {} rows for user={} date={}", entities.size(), publicId, req.getMeta().getDate());
+        } else {
+            log.info("No tips to save for user={} date={}", publicId, req.getMeta().getDate());
         }
 
         return req;
@@ -232,33 +252,6 @@ public class ReportServiceImpl implements ReportService {
                 .categories(categories)
                 .build();
     }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<WeeklyReportDto> getWeeklyReportsOfMonth(String publicId, LocalDate month) {
-        if (month == null) {
-            throw new IllegalArgumentException("month (any date in target month) is required.");
-        }
-
-        YearMonth ym = YearMonth.from(month);
-        List<LocalDate> weekStarts = mondaysOf(ym);
-
-        List<WeeklyReportDto> result = new ArrayList<>();
-        for (LocalDate ws : weekStarts) {
-            try {
-
-                WeeklyReportDto dto = getWeeklyReport(publicId, ws);
-                result.add(dto);
-            } catch (NoSuchElementException ignore) {
-
-            }
-        }
-
-
-        result.sort(Comparator.comparing(WeeklyReportDto::getWeekStart));
-        return result;
-    }
-
     @Override
     @Transactional
     public void generateWeeklyReport(String publicId, LocalDate day) {
@@ -340,6 +333,289 @@ public class ReportServiceImpl implements ReportService {
                     .toList();
             weeklyCategorySummaryRepository.saveAll(rows);
         }
+    }
+
+    @Transactional
+    public void generateMonthlyReport(String publicId, LocalDate anyDate) {
+        // 1) 타겟 월(주간 week_start가 이 월에 속하는 것만 합산)
+        LocalDate monthStart = anyDate.minusMonths(1).withDayOfMonth(1);
+        LocalDate monthEnd   = monthStart.plusMonths(1).minusDays(1);
+
+        // 2) 사용자
+        User user = userRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new UsernameNotFoundException(publicId));
+        Long userId = user.getId();
+
+        // 3) 이 월에 "시작한" 주간 요약들
+        List<WeeklySummary> weeks =
+                weeklySummaryRepository.findByUser_IdAndWeekStartBetween(userId, monthStart, monthEnd);
+        if (weeks.isEmpty()) {
+            // 기존 월간 데이터가 있다면 정리하고 종료(선택)
+            monthlySummaryRepository.findByUser_IdAndMonthStart(userId, monthStart).ifPresent(ms -> {
+                monthlyCategorySummaryRepository.deleteByMonthlySummary(ms);
+                monthlySummaryRepository.delete(ms);
+            });
+            return;
+        }
+
+        // 4) 카테고리 서머리 로드
+        List<WeeklyCategorySummary> wcsList =
+                weeklyCategorySummaryRepository.findAllByWeeklySummaryIn(weeks);
+
+        // 5) 합계/카테고리 합계
+        BigDecimal total = weeks.stream()
+                .map(WeeklySummary::getTotal)
+                .map(ReportServiceImpl::nvl)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        Map<Category, BigDecimal> byCat = new HashMap<>();
+        for (WeeklyCategorySummary wcs : wcsList) {
+            byCat.merge(wcs.getCategory(), nvl(wcs.getAmount()), BigDecimal::add);
+        }
+
+        // 6) 기존 월간 요약/카테고리 삭제 → 새로 생성(빌더만 사용)
+        monthlySummaryRepository.findByUser_IdAndMonthStart(userId, monthStart).ifPresent(ms -> {
+            monthlyCategorySummaryRepository.deleteByMonthlySummary(ms);
+            monthlySummaryRepository.delete(ms);
+        });
+
+        MonthlySummary ms = MonthlySummary.builder()
+                .user(user)
+                .monthStart(monthStart)
+                .total(total)
+                .ment("이 달 지출은 주간 합산(week_start 기준)으로 계산되었습니다.")
+                .build();
+        monthlySummaryRepository.save(ms);
+
+        if (!byCat.isEmpty()) {
+            List<MonthlyCategorySummary> rows = byCat.entrySet().stream()
+                    .map(e -> MonthlyCategorySummary.builder()
+                            .monthlySummary(ms)
+                            .category(e.getKey())
+                            .amount(e.getValue())
+                            .build())
+                    .toList();
+            monthlyCategorySummaryRepository.saveAll(rows);
+        }
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<WeeklyReportDto> getWeeklyReportsOfMonth(String publicId, LocalDate month) {
+        if (month == null) {
+            throw new IllegalArgumentException("month (any date in target month) is required.");
+        }
+
+        YearMonth ym = YearMonth.from(month);
+        List<LocalDate> weekStarts = mondaysOf(ym);
+
+        List<WeeklyReportDto> result = new ArrayList<>();
+        for (LocalDate ws : weekStarts) {
+            try {
+
+                WeeklyReportDto dto = getWeeklyReport(publicId, ws);
+                result.add(dto);
+            } catch (NoSuchElementException ignore) {
+
+            }
+        }
+
+
+        result.sort(Comparator.comparing(WeeklyReportDto::getWeekStart));
+        return result;
+    }
+
+
+    @Override
+    public MonthlyReportDto getMonthlyReport(String publicId, LocalDate anyDateInMonth) {
+        if (anyDateInMonth == null) throw new IllegalArgumentException("anyDateInMonth is required.");
+
+        LocalDate monthStart = anyDateInMonth.withDayOfMonth(1);
+        LocalDate monthEnd   = monthStart.plusMonths(1).minusDays(1);
+
+        User user = userRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new UsernameNotFoundException(publicId));
+        Long userId = user.getId();
+
+        // (선택) 예산
+        Budget budget = budgetRepository.findByUserIdAndMonth(userId, monthStart);
+
+        // 이번 달
+        MonthlySummary current = monthlySummaryRepository
+                .findByUser_IdAndMonthStart(userId, monthStart)
+                .orElseThrow(() -> new NoSuchElementException("Monthly report not found. Generate it first."));
+        List<MonthlyCategorySummary> currentCats = monthlyCategorySummaryRepository.findByMonthlySummary(current);
+
+        // 전월
+        LocalDate prevMonthStart = monthStart.minusMonths(1);
+        MonthlySummary previous = monthlySummaryRepository
+                .findByUser_IdAndMonthStart(userId, prevMonthStart)
+                .orElse(null);
+        List<MonthlyCategorySummary> previousCats =
+                (previous == null) ? List.of() : monthlyCategorySummaryRepository.findByMonthlySummary(previous);
+
+        // 카테고리 선로딩(빈 카테고리도 0으로 노출)
+        List<Category> allCategories = categoryRepository.findAll(Sort.by("id"));
+
+        Map<Long, BigDecimal> nowMap = currentCats.stream()
+                .collect(Collectors.toMap(
+                        c -> c.getCategory().getId(),
+                        MonthlyCategorySummary::getAmount,
+                        BigDecimal::add
+                ));
+        Map<Long, BigDecimal> prevMap = previousCats.stream()
+                .collect(Collectors.toMap(
+                        c -> c.getCategory().getId(),
+                        MonthlyCategorySummary::getAmount,
+                        BigDecimal::add
+                ));
+
+        List<MonthlyCategoryBreakdownDto> categories = allCategories.stream()
+                .map(cat -> {
+                    Long id = cat.getId();
+                    BigDecimal now  = nvl(nowMap.get(id));
+                    BigDecimal prev = nvl(prevMap.get(id));
+                    BigDecimal diff = now.subtract(prev);
+                    Double rate = (prev.signum() == 0) ? null
+                            : diff.divide(prev, 4, RoundingMode.HALF_UP).doubleValue();
+
+                    return MonthlyCategoryBreakdownDto.builder()
+                            .categoryId(id)
+                            .categoryName(cat.getCategory())
+                            .amount(now)
+                            .prevAmount(prev)
+                            .diff(diff)
+                            .rate(rate)
+                            .build();
+                })
+                .sorted(Comparator.comparing(MonthlyCategoryBreakdownDto::getAmount).reversed())
+                .collect(Collectors.toList());
+
+        BigDecimal total = nvl(current.getTotal());
+        BigDecimal previousTotal = (previous == null) ? BigDecimal.ZERO : nvl(previous.getTotal());
+        BigDecimal difference = total.subtract(previousTotal);
+        Double totalRate = (previousTotal.signum() == 0) ? null
+                : difference.divide(previousTotal, 4, RoundingMode.HALF_UP).doubleValue();
+
+        return MonthlyReportDto.builder()
+                .monthStart(monthStart)
+                .monthEnd(monthEnd)
+                .monthOfYear(monthStart.getMonthValue())
+                .monthlyBudget(budget == null ? null : budget.getMonthlyBudget())
+                .total(total)
+                .previousTotal(previousTotal)
+                .difference(difference)
+                .rate(totalRate)
+                .ment(current.getMent())
+                .categories(categories)
+                .build();
+    }
+
+    @Override
+    public List<MonthlyReportDto> getMonthlyReportsByYear(String publicId, int year) {
+        User user = userRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new UsernameNotFoundException(publicId));
+        Long userId = user.getId();
+
+        LocalDate start = LocalDate.of(year, 1, 1);
+        LocalDate end   = LocalDate.of(year, 12, 31);
+
+        // 1) 해당 연도의 월간 요약들 (없으면 빈 리스트 반환)
+        List<MonthlySummary> summaries =
+                monthlySummaryRepository.findByUser_IdAndMonthStartBetweenOrderByMonthStartAsc(userId, start, end);
+        if (summaries.isEmpty()) return List.of();
+
+        // 2) 카테고리 서머리
+        List<MonthlyCategorySummary> allCats =
+                monthlyCategorySummaryRepository.findAllByMonthlySummaryInWithCategory(summaries);
+
+
+        Map<Long, MonthlySummary> byId = summaries.stream()
+                .collect(Collectors.toMap(MonthlySummary::getId, s -> s));
+        Map<LocalDate, MonthlySummary> byMonthStart = summaries.stream()
+                .collect(Collectors.toMap(MonthlySummary::getMonthStart, s -> s));
+
+        // 월ID → 카테고리서머리 리스트
+        Map<Long, List<MonthlyCategorySummary>> catsByMonthlyId = allCats.stream()
+                .collect(Collectors.groupingBy(mcs -> mcs.getMonthlySummary().getId()));
+
+        // 월별(catId→금액) 빠른 조회용: monthStart → (catId → amount)
+        Map<LocalDate, Map<Long, BigDecimal>> monthCatAmountMap = new HashMap<>();
+        for (MonthlyCategorySummary mcs : allCats) {
+            LocalDate mStart = byId.get(mcs.getMonthlySummary().getId()).getMonthStart();
+            Map<Long, BigDecimal> catMap = monthCatAmountMap.computeIfAbsent(mStart, k -> new HashMap<>());
+            Long catId = mcs.getCategory().getId();
+            catMap.merge(catId, nvl(mcs.getAmount()), BigDecimal::add);
+        }
+
+        Map<LocalDate, BigDecimal> monthlyBudgetMap = new HashMap<>();
+        try {
+            List<LocalDate> months = summaries.stream().map(MonthlySummary::getMonthStart).toList();
+            for (Budget b : budgetRepository.findAllByUserIdAndMonthIn(userId, months)) {
+                monthlyBudgetMap.put(b.getMonth(), b.getMonthlyBudget());
+            }
+        } catch (Exception ignore) { /* 예산 미사용 시 생략 가능 */ }
+
+        // 4) 전체 카테고리 선로딩 → 빈 카테고리도 0으로
+        List<Category> allCategories = categoryRepository.findAll(Sort.by("id"));
+
+        // 5) DTO 변환
+        return summaries.stream().map(ms -> {
+            LocalDate monthStart = ms.getMonthStart();
+            LocalDate monthEnd   = monthStart.plusMonths(1).minusDays(1);
+
+            // 이번달 맵
+            Map<Long, BigDecimal> nowMap = monthCatAmountMap.getOrDefault(monthStart, Collections.emptyMap());
+
+            // 전월 총액/전월 맵
+            LocalDate prevMonthStart = monthStart.minusMonths(1);
+            BigDecimal previousTotal = Optional.ofNullable(byMonthStart.get(prevMonthStart))
+                    .map(MonthlySummary::getTotal)
+                    .map(ReportServiceImpl::nvl)
+                    .orElse(BigDecimal.ZERO);
+            Map<Long, BigDecimal> prevMap = monthCatAmountMap.getOrDefault(prevMonthStart, Collections.emptyMap());
+
+            List<MonthlyCategoryBreakdownDto> categories = allCategories.stream()
+                    .map(cat -> {
+                        Long catId = cat.getId();
+                        BigDecimal now  = nvl(nowMap.get(catId));
+                        BigDecimal prev = nvl(prevMap.get(catId));
+                        BigDecimal diff = now.subtract(prev);
+                        Double rate = (prev.signum() == 0) ? null
+                                : diff.divide(prev, 4, RoundingMode.HALF_UP).doubleValue();
+
+                        return MonthlyCategoryBreakdownDto.builder()
+                                .categoryId(catId)
+                                .categoryName(cat.getCategory())
+                                .amount(now)
+                                .prevAmount(prev)
+                                .diff(diff)
+                                .rate(rate)
+                                .build();
+                    })
+                    .sorted(Comparator.comparing(MonthlyCategoryBreakdownDto::getAmount).reversed())
+                    .toList();
+
+            // 헤더(총액 비교)
+            BigDecimal total = nvl(ms.getTotal());
+            BigDecimal difference = total.subtract(previousTotal);
+            Double totalRate = (previousTotal.signum() == 0) ? null
+                    : difference.divide(previousTotal, 4, RoundingMode.HALF_UP).doubleValue();
+
+            return MonthlyReportDto.builder()
+                    .monthStart(monthStart)
+                    .monthEnd(monthEnd)
+                    .monthOfYear(monthStart.getMonthValue())
+                    .monthlyBudget(monthlyBudgetMap.getOrDefault(monthStart, null)) // 없으면 null
+                    .total(total)
+                    .previousTotal(previousTotal)
+                    .difference(difference)
+                    .rate(totalRate)
+                    .ment(ms.getMent())
+                    .categories(categories)
+                    .build();
+        }).toList();
     }
 
 

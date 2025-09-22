@@ -1,6 +1,7 @@
 package com.ssafy.jeolyakmon.report.controller;
 
 import com.ssafy.jeolyakmon.config.WeekOfYearUtils;
+import com.ssafy.jeolyakmon.report.dto.MonthlyReportDto;
 import com.ssafy.jeolyakmon.report.dto.WeeklyReportDto;
 import com.ssafy.jeolyakmon.report.service.ReportService;
 import java.time.LocalDate;
@@ -46,9 +47,27 @@ public class ReportController {
         List<WeeklyReportDto> reports = reportService.getWeeklyReportsOfMonth(publicId, monthAnchor);
         return ResponseEntity.ok(reports);
     }
-    @GetMapping("test")
-    public ResponseEntity<String> test() {
-        reportService.generateWeeklyReport("10", LocalDate.of(2025,9,19));
-        return ResponseEntity.ok("test");
+
+    @GetMapping("{publicId}/monthly/current")
+    public ResponseEntity<MonthlyReportDto> getMonthlyReportCurrent(@PathVariable String publicId) {
+        LocalDate today = LocalDate.now();
+        LocalDate prevMonthStart = today.minusMonths(1).withDayOfMonth(1);  // 지난달 1일
+        return ResponseEntity.ok(reportService.getMonthlyReport(publicId, prevMonthStart));
     }
+
+    @GetMapping("{publicId}/monthly/{year}")
+    public ResponseEntity<List<MonthlyReportDto>> getMonthlyReportByYm(@PathVariable String publicId, @PathVariable int year) {
+        return ResponseEntity.ok(reportService.getMonthlyReportsByYear(publicId, year));
+    }
+
+//    @GetMapping("test")
+//    public ResponseEntity<String> test() {
+//        reportService.generateWeeklyReport("10", LocalDate.of(2025,9,19));
+//        return ResponseEntity.ok("test");
+//    }
+//    @GetMapping("monthTest")
+//    public ResponseEntity<String> monthTest() {
+//        reportService.generateMonthlyReport("10", LocalDate.of(2025, 9, 19));
+//        return ResponseEntity.ok("monthTest");
+//    }
 }
