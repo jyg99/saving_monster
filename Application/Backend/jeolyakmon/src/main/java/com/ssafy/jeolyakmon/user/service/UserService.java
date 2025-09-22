@@ -19,7 +19,7 @@ public class UserService {
     private final MemberRepository memberRepository;
     private final CryptoUtil cryptoUtil;
     private final SmsGateService smsGate;
-    private final ExternalService externalService;
+//    private final ExternalService externalService;
 
     @Transactional
     public User signUp(SignUpRequest req) {
@@ -36,10 +36,13 @@ public class UserService {
                 User user = new User();
                 user.setName(req.getName());
                 user.setPhoneEnc(cryptoUtil.encrypt(phoneNorm));
+                user.setUserKey("0a7fdf9a-9168-4ae7-a835-241a7f0402e1"); // 현재 싸피 금융망 기준으로 userKey 고정
                 // publicId는 @PrePersist에서 자동 생성
                 User saved = memberRepository.saveAndFlush(user); // 즉시 flush해서 제약 위반을 여기서 잡음
-                String userKey = externalService.registerMemberAndSaveUserKey(saved);
-                saved.setUserKey(userKey);
+
+                // userkey를 회원가입 시 매번 생성하는 function
+                // String userKey = externalService.registerMemberAndSaveUserKey(saved);
+                // saved.setUserKey(userKey);
 
                 // ✅ 가입 직후 ENROLL 윈도우 부여 (publicId 기준)
                 smsGate.grantEnrollWindow(saved.getPublicId());
