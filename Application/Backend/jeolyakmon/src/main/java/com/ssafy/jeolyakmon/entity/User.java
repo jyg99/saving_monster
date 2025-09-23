@@ -3,7 +3,8 @@ package com.ssafy.jeolyakmon.entity;
 import com.github.f4b6a3.ulid.UlidCreator;
 import jakarta.persistence.*;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -29,7 +30,7 @@ public class User {
     private byte[] phoneEnc;
 
     @Column(name = "created_at", nullable = false)
-    private Instant createdAt;
+    private LocalDateTime createdAt;
 
     @Column(name = "user_key", length = 40)
     private String userKey;
@@ -43,7 +44,7 @@ public class User {
     @PrePersist
     public void onCreate() {
         if (createdAt == null) {
-            createdAt = Instant.now();
+            createdAt = LocalDateTime.now();
         }
 
         if (publicId == null) {

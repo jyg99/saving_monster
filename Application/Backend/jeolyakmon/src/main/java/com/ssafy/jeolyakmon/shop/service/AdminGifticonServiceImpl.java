@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -67,7 +68,7 @@ public class AdminGifticonServiceImpl implements AdminGifticonService {
                         .product(product)
                         .serialNumber(serial)
                         .status(GifticonStatus.AVAILABLE) // 초기 상태는 '구매 가능'
-                        .issuedAt(Instant.now())
+                        .issuedAt(LocalDateTime.now())
                         .build())
                 .collect(Collectors.toList());
 

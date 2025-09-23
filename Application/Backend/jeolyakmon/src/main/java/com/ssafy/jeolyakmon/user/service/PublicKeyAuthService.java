@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.security.PublicKey;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Base64;
 
 @Service
@@ -82,7 +83,7 @@ public class PublicKeyAuthService {
         boolean ok = KeyUtil.verifySignature(pk, nonce, sigDer);
         if (!ok) throw new IllegalArgumentException("SIGNATURE_INVALID");
 
-        dev.setLastUsedAt(Instant.now());
+        dev.setLastUsedAt(LocalDateTime.now());
 
         // 3) 토큰 발급 (amr=pin, auth_time=now)
         Instant authTime = Instant.now();

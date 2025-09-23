@@ -3,6 +3,7 @@ package com.ssafy.jeolyakmon.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -34,9 +35,9 @@ public class GifticonInstance {
 
     // 이 인스턴스가 발행(생성)된 시간
     @Column(nullable = false)
-    private Instant issuedAt;
+    private LocalDateTime issuedAt;
 
     // 만료일 (선택 사항)
-    private Instant expiresAt;
+    private LocalDateTime expiresAt;
 }
 

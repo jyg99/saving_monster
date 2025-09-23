@@ -3,6 +3,7 @@ package com.ssafy.jeolyakmon.entity;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
@@ -37,7 +38,7 @@ public class Pet {
 
     @CreatedDate
     @Column(name = "created_at", nullable = false)
-    private Instant createdAt;
+    private LocalDateTime createdAt;
 
     @Builder
     public Pet(Long userId, String name, String species, Integer stage, Integer aurasVisualTier) {

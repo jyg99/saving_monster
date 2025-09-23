@@ -127,10 +127,21 @@ public class SmsFormController : MonoBehaviour
 
             if (success)
             {
-                Debug.Log("✅ SMS 인증 성공! 다음 화면으로 이동 허용");
+                Debug.Log("✅ SMS 인증 성공! 다음 화면으로 이동");
                 ShowMessage(message, true);
                 StopTimer();
-                // AppRouter가 자동으로 다음 화면으로 이동함
+                
+                // 수동으로 다음 화면 이동
+                var appRouter = FindObjectOfType<AppRouter>();
+                if (appRouter != null)
+                {
+                    appRouter.Navigate("PinForm");
+                    Debug.Log($"[SmsFormController] PinForm으로 이동 완료");
+                }
+                else
+                {
+                    Debug.LogError($"[SmsFormController] AppRouter를 찾을 수 없습니다!");
+                }
             }
             else
             {

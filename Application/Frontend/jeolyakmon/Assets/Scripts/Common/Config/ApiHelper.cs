@@ -27,7 +27,10 @@ public static class ApiHelper
         string baseUrl = GameManager.instance?.baseUrl ?? "https://j13c106.p.ssafy.io/api/";
         string fullUrl = baseUrl + endpoint;
         
-        Debug.Log($"API 요청: {fullUrl}");
+        Debug.Log($"[ApiHelper] API 요청: {fullUrl}");
+        Debug.Log($"[ApiHelper] 요청 데이터: {jsonData}");
+        Debug.Log($"[ApiHelper] BaseUrl: {baseUrl}");
+        Debug.Log($"[ApiHelper] Endpoint: {endpoint}");
 
         using (UnityWebRequest webRequest = new UnityWebRequest(fullUrl, "POST"))
         {
@@ -38,6 +41,8 @@ public static class ApiHelper
             webRequest.SetRequestHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
 
             // AddAuthorizationHeader(webRequest); // 임시로 비활성화 - SMS 인증에는 Authorization 불필요
+            
+            Debug.Log($"[ApiHelper] 요청 헤더 설정 완료 - Content-Type: application/json");
 
             yield return webRequest.SendWebRequest();
 

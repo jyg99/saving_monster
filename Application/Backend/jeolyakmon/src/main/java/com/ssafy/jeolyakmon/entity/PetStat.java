@@ -9,6 +9,7 @@ import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 import lombok.*;
 
@@ -46,7 +47,7 @@ public class PetStat {
     private Integer crit;
 
     @Column(name = "updated_at", nullable = false)
-    private Instant updatedAt;
+    private LocalDateTime updatedAt;
 
 
     public void updateStats(int hp, int atk, int def, int spd, int crit) {

@@ -35,10 +35,30 @@ public class SignupService : MonoBehaviour
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            
+            // 앱 시작 시 저장된 PublicId 로드
+            LoadSavedPublicId();
         }
         else
         {
             Destroy(gameObject);
+        }
+    }
+    
+    /// <summary>
+    /// 저장된 PublicId 로드
+    /// </summary>
+    void LoadSavedPublicId()
+    {
+        string savedPublicId = GameManager.LoadPublicIdFromFile();
+        if (!string.IsNullOrEmpty(savedPublicId))
+        {
+            userPublicId = savedPublicId;
+            Debug.Log($"[SignupService] 저장된 PublicId 로드됨: {userPublicId}");
+        }
+        else
+        {
+            Debug.Log("[SignupService] 저장된 PublicId가 없습니다.");
         }
     }
 
@@ -47,8 +67,16 @@ public class SignupService : MonoBehaviour
     /// </summary>
     public void RequestSmsVerification(string phone, Action<bool, string> callback)
     {
-        var requestData = new SmsRequestData(phone, "signup");
+        // 전화번호 정규화 (하이픈, 공백 제거)
+        string normalizedPhone = phone.Replace("-", "").Replace(" ", "").Trim();
+        
+        var requestData = new SmsRequestData(normalizedPhone, "signup");
         string jsonData = JsonUtility.ToJson(requestData);
+        
+        Debug.Log($"[SignupService] SMS 요청 데이터: {jsonData}");
+        Debug.Log($"[SignupService] 원본 전화번호: '{phone}' -> 정규화: '{normalizedPhone}'");
+        Debug.Log($"[SignupService] 목적: 'signup'");
+        Debug.Log($"[SignupService] 엔드포인트: {smsRequestEndpoint}");
 
         if (this == null || !this.gameObject.activeInHierarchy)
         {
@@ -65,7 +93,7 @@ public class SignupService : MonoBehaviour
                     var responseData = JsonUtility.FromJson<SimpleResponseData>(response);
                     if (responseData.success)
                     {
-                        currentPhone = phone;
+                        currentPhone = normalizedPhone;  // 정규화된 전화번호 저장
                         currentStep = SignupStep.SmsVerification;
                         callback?.Invoke(true, responseData.message);
                     }
@@ -97,7 +125,9 @@ public class SignupService : MonoBehaviour
             return;
         }
 
-        var verifyData = new SmsVerifyData(currentPhone, code);
+        // 전화번호 정규화 (하이픈, 공백 제거)
+        string normalizedPhone = currentPhone.Replace("-", "").Replace(" ", "").Trim();
+        var verifyData = new SmsVerifyData(normalizedPhone, code);
         string jsonData = JsonUtility.ToJson(verifyData);
 
         StartCoroutine(ApiHelper.PostRequest(smsVerifyEndpoint, jsonData, (response, success) =>
@@ -156,18 +186,36 @@ public class SignupService : MonoBehaviour
 
         StartCoroutine(ApiHelper.PostRequest(userRegisterEndpoint, jsonData, (response, success) =>
         {
+            Debug.Log($"[SignupService] 사용자 등록 응답 수신: success={success}");
+            Debug.Log($"[SignupService] 응답 내용: {response}");
+            
             if (success)
             {
                 try
                 {
                     var registerResponse = JsonUtility.FromJson<UserRegisterResponse>(response);
+                    Debug.Log($"[SignupService] 파싱된 응답: statusCode={registerResponse?.statusCode}, data={registerResponse?.data != null}");
+                    
                     if (registerResponse.statusCode == 200 || registerResponse.statusCode == 201)
                     {
                         // 서버에서 받은 publicId 저장
                         if (registerResponse.data != null && !string.IsNullOrEmpty(registerResponse.data.publicId))
                         {
                             userPublicId = registerResponse.data.publicId;
-                            Debug.Log($"[SignupService] userPublicId 저장됨: {userPublicId}");
+                            Debug.Log($"[SignupService] ✅ userPublicId 저장됨: {userPublicId}");
+                            
+                            // 기기에 영구 저장
+                            GameManager.SavePublicIdToFile(userPublicId);
+                        }
+                        else
+                        {
+                            Debug.LogWarning($"[SignupService] ⚠️ publicId가 응답에 없음! data={registerResponse.data?.publicId}");
+                            // 폴백: GameManager의 uuid 사용
+                            userPublicId = GameManager.instance?.uuid ?? "fallback-id";
+                            Debug.Log($"[SignupService] 폴백 사용: {userPublicId}");
+                            
+                            // 폴백 값도 저장
+                            GameManager.SavePublicIdToFile(userPublicId);
                         }
                         callback?.Invoke(true, registerResponse.message ?? "회원가입이 완료되었습니다.");
                     }
@@ -178,6 +226,8 @@ public class SignupService : MonoBehaviour
                 }
                 catch (System.Exception e)
                 {
+                    Debug.LogError($"[SignupService] JSON 파싱 실패: {e.Message}");
+                    Debug.LogError($"[SignupService] 원본 응답: {response}");
                     callback?.Invoke(false, "응답 데이터 파싱 오류: " + e.Message);
                 }
             }
@@ -225,6 +275,50 @@ public class SignupService : MonoBehaviour
         currentPhone = "";
         currentName = "";
         userPublicId = "";
+    }
+    
+    /// <summary>
+    /// 로그아웃 - 로컬 저장된 데이터 초기화
+    /// </summary>
+    public void Logout()
+    {
+        ResetSignup();
+        // publicId 파일 삭제 (ClearUserData 대체)
+        try
+        {
+            string publicIdPath = System.IO.Path.Combine(Application.persistentDataPath, "keys", "device.publicid");
+            if (System.IO.File.Exists(publicIdPath))
+            {
+                System.IO.File.Delete(publicIdPath);
+                Debug.Log("[SignupService] PublicId 파일 삭제됨");
+            }
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogError($"[SignupService] PublicId 파일 삭제 실패: {ex.Message}");
+        }
+        Debug.Log("[SignupService] 로그아웃 완료 - 로컬 데이터 삭제됨");
+    }
+    
+    /// <summary>
+    /// 현재 사용자 등록 상태 확인
+    /// </summary>
+    /// <returns>등록된 사용자인지 여부</returns>
+    public bool IsUserRegistered()
+    {
+        // publicId가 있고 파일에도 저장되어 있으면 등록된 사용자로 판단
+        return !string.IsNullOrEmpty(userPublicId) && !string.IsNullOrEmpty(GameManager.LoadPublicIdFromFile());
+    }
+    
+    /// <summary>
+    /// 저장소 상태 디버그 출력
+    /// </summary>
+    public void LogStorageStatus()
+    {
+        string filePublicId = GameManager.LoadPublicIdFromFile();
+        Debug.Log($"[SignupService] 파일 publicId: '{filePublicId}'");
+        Debug.Log($"[SignupService] 현재 userPublicId: '{userPublicId}'");
+        Debug.Log($"[SignupService] 등록 상태: {IsUserRegistered()}");
     }
 
     /// <summary>

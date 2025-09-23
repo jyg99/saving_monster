@@ -8,5 +8,5 @@ import org.springframework.security.core.userdetails.UserDetails;
 public interface UserStateService {
 
 
-    public UserStateResponse getState(UserDetails userDetails);
+    public UserStateResponse getState(String publicId);
 }

@@ -37,6 +37,7 @@ public class MonthlyClosedJobConfig {
     private final JobExecutionListener jobLogger;
     private final StepExecutionListener stepLogger;
     private final ChunkListener chunkLogger;
+    private final SkipListener<Object,Object> skipLogger;
 
     @Bean
     public Job monthlyClosedJob() {
@@ -51,6 +52,7 @@ public class MonthlyClosedJobConfig {
         return new StepBuilder("monthlyClosedPartitionedStep", jobRepository)
                 .partitioner("monthlyClosedChunkStep", grid -> {
                     List<Long> ids = userRepository.findAllIds();
+                    log.info("[partition] daily: totalUsers={}", ids.size());
                     Map<String, ExecutionContext> map = new HashMap<>();
                     int gridSize = 8, size = Math.max(1, ids.size()/gridSize + 1);
                     for (int i = 0, p = 0; i < ids.size(); i += size, p++) {
@@ -78,6 +80,7 @@ public class MonthlyClosedJobConfig {
                 .faultTolerant().retryLimit(2).retry(Exception.class).skipLimit(50).skip(Exception.class)
                 .listener(stepLogger)
                 .listener(chunkLogger)
+                .listener(skipLogger)
                 .build();
     }
 

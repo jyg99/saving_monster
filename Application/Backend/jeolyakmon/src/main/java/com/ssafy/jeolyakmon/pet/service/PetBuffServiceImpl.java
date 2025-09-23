@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -41,7 +42,7 @@ public class PetBuffServiceImpl implements PetBuffService {
                 .def(0)
                 .spd(0)
                 .crit(0)
-                .updatedAt(Instant.now())
+                .updatedAt(LocalDateTime.now())
                 .build();
 
         Buff savedBuff = buffRepository.save(newBuff);

@@ -71,4 +71,9 @@ public class UnitController : MonoBehaviour
     {
         get { return unitType == UnitType.Player ? playerStats.defense : monsterStats.defense; }
     }
+    // 크리율을 가져오는 프로퍼티
+    public int Critical
+    {
+        get { return unitType == UnitType.Player ? playerStats.crit : monsterStats.crit; }
+    }
 }
