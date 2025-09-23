@@ -23,6 +23,19 @@ public class AutoBattleSystem : MonoBehaviour
     public TextMeshProUGUI battleLogText; // 인스펙터에서 LogText 연결
 
     public WalletViewer walletViewer;
+    
+    // VFX & SFX
+    [Header("VFX and SFX")]
+    public GameObject playerAttackVFXPrefab;
+    public AudioClip playerAttackSFX;
+    public GameObject monsterAttackVFXPrefab;
+    public AudioClip monsterAttackSFX;
+    private AudioSource audioSource;
+    public RectTransform vfxParent;
+    public RectTransform monsterParent;
+    public Canvas uiCanvas; // UI 캔버스 참조 추가 (Inspector에 연결)
+
+    
     private bool isBattling = false;
 
     public void StartAutoBattle(PetStatsResponseDTO playerServerStats, MonsterData monsterData)
@@ -55,9 +68,24 @@ public class AutoBattleSystem : MonoBehaviour
         {
             // --- 플레이어 턴 ---
             yield return ShowMessage("플레이어의 턴!", 0.2f);
-            
+            // 플레이어 공격 VFX/SFX 실행
+            PlayVFXAndSFX(playerAttackVFXPrefab, playerAttackSFX,0);
             int playerDamage = playerUnit.Attack;
-            monsterUnit.TakeDamage(playerDamage);
+            int playerCrit=playerUnit.Critical;
+            bool isCritHit=false;
+            float roll = UnityEngine.Random.Range(0f, 100f);
+            if(roll<playerCrit) isCritHit = true;
+            if (isCritHit)
+            {
+                playerDamage= (int)(playerDamage*1.5);
+                //crit effect
+                monsterUnit.TakeDamage(playerDamage);
+            }
+            else monsterUnit.TakeDamage(playerDamage);
+            
+            
+            
+            
             
             // 데미지 메시지를 잠시 보여줌
             yield return ShowMessage($"몬스터에게 {playerDamage}의 데미지!", 0.3f);
@@ -66,7 +94,7 @@ public class AutoBattleSystem : MonoBehaviour
 
             // --- 몬스터 턴 ---
             yield return ShowMessage("몬스터의 턴!", 0.2f);
-            
+            PlayVFXAndSFX(monsterAttackVFXPrefab, monsterAttackSFX,1);
             int monsterDamage = Mathf.Max(0, monsterUnit.Attack - playerUnit.Defense);
             playerUnit.TakeDamage(monsterDamage);
             
@@ -77,7 +105,49 @@ public class AutoBattleSystem : MonoBehaviour
     }
     
     
-    
+
+    private void PlayVFXAndSFX(GameObject vfxPrefab, AudioClip sfxClip,int mode)
+    {
+        if (mode == 0)
+        {
+            if (vfxPrefab != null && vfxParent != null)
+            {
+                GameObject vfx = Instantiate(vfxPrefab, vfxParent);
+                RectTransform rt = vfx.GetComponent<RectTransform>();
+                if (rt != null)
+                {
+                    rt.anchoredPosition = Vector2.zero; // 부모 RectTransform 기준으로 중앙 위치 조정 가능
+                    rt.localScale = Vector3.one*20;
+                }
+                Destroy(vfx, 0.5f);
+            }
+
+            if (sfxClip != null)
+            {
+                audioSource.PlayOneShot(sfxClip);
+            }
+        }
+        else if (mode == 1)
+        {
+            if (vfxPrefab != null && vfxParent != null)
+            {
+                GameObject vfx = Instantiate(vfxPrefab, monsterParent);
+                RectTransform rt = vfx.GetComponent<RectTransform>();
+                if (rt != null)
+                {
+                    rt.anchoredPosition = Vector2.zero; // 부모 RectTransform 기준으로 중앙 위치 조정 가능
+                    rt.localScale = Vector3.one*20;
+                }
+                Destroy(vfx, 0.5f);
+            }
+
+            if (sfxClip != null)
+            {
+                audioSource.PlayOneShot(sfxClip);
+            }
+        }
+        
+    }
 
     private void HandleBattleResult()
     {

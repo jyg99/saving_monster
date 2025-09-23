@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -39,7 +40,7 @@ public class GifticonProductCreateDTO {
                 .sku(this.sku)
                 .faceValueMinor(this.faceValueMinor)
                 .active(this.active)
-                .createdAt(Instant.now())
+                .createdAt(LocalDateTime.now())
                 .build();
     }
 }

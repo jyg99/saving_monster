@@ -7,10 +7,12 @@ import com.ssafy.jeolyakmon.wallet.dto.*;
 import com.ssafy.jeolyakmon.wallet.repository.WalletRepository;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cglib.core.Local;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -39,7 +41,7 @@ public class WalletServiceImpl implements WalletService {
         newWallet.setUsers(user);      // 연관된 User 설정
         newWallet.setGameCash(0L);     // 초기 재화 설정
         newWallet.setCrystal(0L);
-        newWallet.setUpdatedAt(Instant.now());
+        newWallet.setUpdatedAt(LocalDateTime.now());
 
         // 4. 저장
         em.persist(newWallet);
@@ -67,7 +69,7 @@ public class WalletServiceImpl implements WalletService {
         if (requestDTO.getCrystal() != null) {
             wallet.setCrystal(requestDTO.getCrystal());
         }
-        wallet.setUpdatedAt(Instant.now());
+        wallet.setUpdatedAt(LocalDateTime.now());
 
         return WalletResponseDTO.fromEntity(wallet);
     }
@@ -95,7 +97,7 @@ public class WalletServiceImpl implements WalletService {
     public WalletAssetDTO updateGameCash(String publicId, WalletAssetDTO requestDTO) {
         Wallet wallet = findWalletById(publicId);
         wallet.setGameCash(requestDTO.getAmount());
-        wallet.setUpdatedAt(Instant.now());
+        wallet.setUpdatedAt(LocalDateTime.now());
         // 더티 체킹으로 자동 업데이트
         return new WalletAssetDTO(wallet.getGameCash());
     }
@@ -113,7 +115,7 @@ public class WalletServiceImpl implements WalletService {
     public WalletAssetDTO updateCrystal(String publicId, WalletAssetDTO requestDTO) {
         Wallet wallet = findWalletById(publicId);
         wallet.setCrystal(requestDTO.getAmount());
-        wallet.setUpdatedAt(Instant.now());
+        wallet.setUpdatedAt(LocalDateTime.now());
         // 더티 체킹으로 자동 업데이트
         return new WalletAssetDTO(wallet.getCrystal());
     }
@@ -130,7 +132,7 @@ public class WalletServiceImpl implements WalletService {
     public WalletResponseDTO increaseGameCash(String publicId, WalletAssetUpdateDTO requestDTO) {
         Wallet wallet = findWalletById(publicId);
         wallet.increaseGameCash(requestDTO.getAmount());
-        wallet.setUpdatedAt(Instant.now());
+        wallet.setUpdatedAt(LocalDateTime.now());
         return WalletResponseDTO.fromEntity(wallet);
     }
 
@@ -139,7 +141,7 @@ public class WalletServiceImpl implements WalletService {
     public WalletResponseDTO decreaseGameCash(String publicId, WalletAssetUpdateDTO requestDTO) {
         Wallet wallet = findWalletById(publicId);
         wallet.decreaseCash(requestDTO.getAmount());
-        wallet.setUpdatedAt(Instant.now());
+        wallet.setUpdatedAt(LocalDateTime.now());
         return WalletResponseDTO.fromEntity(wallet);
     }
 
@@ -148,7 +150,7 @@ public class WalletServiceImpl implements WalletService {
     public WalletResponseDTO increaseCrystal(String publicId, WalletAssetUpdateDTO requestDTO) {
         Wallet wallet = findWalletById(publicId);
         wallet.increaseCrystal(requestDTO.getAmount());
-        wallet.setUpdatedAt(Instant.now());
+        wallet.setUpdatedAt(LocalDateTime.now());
         return WalletResponseDTO.fromEntity(wallet);
     }
 
@@ -157,7 +159,7 @@ public class WalletServiceImpl implements WalletService {
     public WalletResponseDTO decreaseCrystal(String publicId, WalletAssetUpdateDTO requestDTO) {
         Wallet wallet = findWalletById(publicId);
         wallet.decreaseCrystal(requestDTO.getAmount());
-        wallet.setUpdatedAt(Instant.now());
+        wallet.setUpdatedAt(LocalDateTime.now());
         return WalletResponseDTO.fromEntity(wallet);
     }
 }

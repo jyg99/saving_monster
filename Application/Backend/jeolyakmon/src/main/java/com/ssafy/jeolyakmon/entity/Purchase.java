@@ -2,6 +2,8 @@ package com.ssafy.jeolyakmon.entity;
 
 import jakarta.persistence.*;
 import java.time.Instant;
+import java.time.LocalDateTime;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -22,7 +24,7 @@ public class Purchase {
     private Integer qty;
 
     @Column(name = "created_at", nullable = false)
-    private Instant createdAt;
+    private LocalDateTime createdAt;
 
     // userId2 필드를 User 엔티티와의 연관 관계로 변경
     @ManyToOne(fetch = FetchType.LAZY)
@@ -37,6 +39,6 @@ public class Purchase {
         this.user = user;
         this.itemId = itemId;
         this.qty = qty;
-        this.createdAt = Instant.now();
+        this.createdAt = LocalDateTime.now();
     }
 }

@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -25,7 +26,7 @@ public class ProviderCreateDTO {
     public GifticonProvider toEntity() {
         return GifticonProvider.builder()
                 .name(this.name)
-                .createdAt(Instant.now())
+                .createdAt(LocalDateTime.now())
                 .build();
     }
 }
