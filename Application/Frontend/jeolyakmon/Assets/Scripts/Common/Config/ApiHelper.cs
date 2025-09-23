@@ -50,7 +50,7 @@ public static class ApiHelper
         }
     }
 
-    private static void AddAuthorizationHeader(UnityWebRequest request)
+    public static void AddAuthorizationHeader(UnityWebRequest request)
     {
         if (!string.IsNullOrEmpty(TokenManager.JwtToken))
         {

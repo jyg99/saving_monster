@@ -1,6 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
   <ui:VisualElement class="container">
-    <ui:VisualElement class="form" name="CardSelect">
+    <ui:VisualElement class="form" name="IncomeSelect">
       <ui:Label class="h2-text" text="고정 수입을 선택해주세요."/>
       <ui:Label class="sub-text" text="고정 수입에 해당되는 걸 선택해주세요.&#10;선택한 액수를 기반으로 절약 목표가 설정됩니다."/>
 
