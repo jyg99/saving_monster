@@ -1,6 +1,7 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 public class UIController : MonoBehaviour
@@ -133,6 +134,7 @@ public class UIController : MonoBehaviour
     public void OnVoiceChatBtnClicked()
     {
         voiceChatPanel.SetActive(true);
+        EventSystem.current.SetSelectedGameObject(null);
     }
     public void OnVoiceChatQuitBtnClicked()
     {

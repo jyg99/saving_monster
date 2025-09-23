@@ -16,8 +16,8 @@ public class PetStats
     {
         maxHp = serverStats.hp;
         currentHp = serverStats.hp; // 전투 시작 시 체력은 최대치
-        attack = serverStats.atk;
-        defense = serverStats.def;
+        attack = serverStats.atk; // 기초 공격력
+        defense = serverStats.def; // 기초 방어력
         crit = serverStats.crit;
     }
 

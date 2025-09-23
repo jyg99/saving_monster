@@ -12,7 +12,7 @@ public class GameManager : MonoBehaviour
 
     public int ablityIndex = 1;
     public string uuid = "01K5RAMQMC51KTG4BACNRXVCDR"; // 테스트/개발용 고정 ID (게임 기능들에서 사용)
-    public int currentPetId;
+    public int selectedPetId=1;
     
     // 현재 로그인한 사용자의 실제 publicId (로그인 인증에서만 사용)
     private string currentUserPublicId;

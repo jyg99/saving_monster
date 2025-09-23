@@ -1985,7 +1985,7 @@ RectTransform:
   m_Father: {fileID: 652659421}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: -17, y: 20}
   m_Pivot: {x: 0, y: 0}
@@ -2032,7 +2032,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 627989305}
   m_HandleRect: {fileID: 627989304}
   m_Direction: 0
-  m_Value: 1
+  m_Value: 0
   m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
@@ -3570,7 +3570,7 @@ RectTransform:
   m_Father: {fileID: 2137784982}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 20, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -3723,6 +3723,7 @@ GameObject:
   - component: {fileID: 652659424}
   - component: {fileID: 652659423}
   - component: {fileID: 652659422}
+  - component: {fileID: 652659425}
   m_Layer: 5
   m_Name: Scroll View
   m_TagString: Untagged
@@ -3748,8 +3749,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 40, y: -169}
-  m_SizeDelta: {x: 600, y: 300}
+  m_AnchoredPosition: {x: -4.6056, y: -306.18317}
+  m_SizeDelta: {x: 625.2486, y: 574.3664}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &652659422
 MonoBehaviour:
@@ -3819,6 +3820,32 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 652659420}
   m_CullTransparentMesh: 1
+--- !u!114 &652659425
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 652659420}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59f8146938fff824cb5fd77236b75775, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.VerticalLayoutGroup
+  m_Padding:
+    m_Left: 0
+    m_Right: 0
+    m_Top: 0
+    m_Bottom: 0
+  m_ChildAlignment: 4
+  m_Spacing: 0
+  m_ChildForceExpandWidth: 1
+  m_ChildForceExpandHeight: 1
+  m_ChildControlWidth: 0
+  m_ChildControlHeight: 0
+  m_ChildScaleWidth: 0
+  m_ChildScaleHeight: 0
+  m_ReverseArrangement: 0
 --- !u!224 &677591540 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 486941583530454697, guid: 5cb9f026ad8077447a660c0a12b606a9, type: 3}
@@ -5584,12 +5611,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChipScrollPopulator
   content: {fileID: 1176243594}
   chipPrefab: {fileID: -2394488872456208138, guid: 29d05d5887d5cd7468404b442cc9fb98, type: 3}
-  chipGroup: {fileID: 0}
   reportList: {fileID: 1402805425}
-  scrollRect: {fileID: 0}
-  cellSize: {x: 90, y: 90}
-  spacing: 8
-  useGrid: 0
   weeklyChips:
   - id: 1
     label: 1
@@ -5615,9 +5637,6 @@ MonoBehaviour:
     label: 11
   - id: 12
     label: 12
-  monthlyChips:
-  - id: 2025
-    label: 2025
 --- !u!1 &840008416
 GameObject:
   m_ObjectHideFlags: 0
@@ -5789,8 +5808,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 332, y: 185}
-  m_SizeDelta: {x: 77.1868, y: 68.437}
+  m_AnchoredPosition: {x: 299.89877, y: 156.53763}
+  m_SizeDelta: {x: 150, y: 150}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &851902835
 MonoBehaviour:
@@ -6458,7 +6477,7 @@ RectTransform:
   m_Father: {fileID: 652659421}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: -17}
   m_Pivot: {x: 0, y: 1}
@@ -6764,7 +6783,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1115606761
 RectTransform:
   m_ObjectHideFlags: 0
@@ -6841,9 +6860,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 58a323e88c1531742b393d2ff51239f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DaySpendManager
-  totalAmountText: {fileID: 804677268}
+  totalAmountText: {fileID: 723226932}
   spendEntryPrefab: {fileID: 7119704782121472261, guid: e10850be328617f43bbe5abfc4e60821, type: 3}
-  contentParent: {fileID: 0}
+  contentParent: {fileID: 652659421}
 --- !u!1 &1115611003
 GameObject:
   m_ObjectHideFlags: 0
@@ -10067,7 +10086,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uD604\uC7AC \uBAA9\uD45C"
+  m_text: "\uC77C\uAC04 \uC18C\uBE44 \uBAA9\uD45C"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: f6904cf387c4ebe418e61b548e85ca7b, type: 2}
   m_sharedMaterial: {fileID: 624451197120226969, guid: f6904cf387c4ebe418e61b548e85ca7b, type: 2}
@@ -10203,7 +10222,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uD604\uC7AC \uC218\uC785"
+  m_text: "\uC804\uC77C \uC18C\uBE44\uC561"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: f6904cf387c4ebe418e61b548e85ca7b, type: 2}
   m_sharedMaterial: {fileID: 624451197120226969, guid: f6904cf387c4ebe418e61b548e85ca7b, type: 2}
@@ -10316,9 +10335,9 @@ RectTransform:
   - {fileID: 1178796449}
   - {fileID: 45973551}
   - {fileID: 471349541}
-  - {fileID: 851902834}
   - {fileID: 299507778}
   - {fileID: 42806316}
+  - {fileID: 851902834}
   m_Father: {fileID: 2104835649}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -13433,6 +13452,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5154204969113357740, guid: a37a58237d4169249860a5e6c44299ef, type: 3}
       propertyPath: currentPetId
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5154204969113357740, guid: a37a58237d4169249860a5e6c44299ef, type: 3}
+      propertyPath: selectedPetId
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5796661455333989002, guid: a37a58237d4169249860a5e6c44299ef, type: 3}
