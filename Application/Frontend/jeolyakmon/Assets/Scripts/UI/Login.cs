@@ -511,7 +511,13 @@ public class Login : MonoBehaviour
 
     private IEnumerator PostLoginToServer(string pin)
     {
-        string publicId = GameManager.instance?.GetPublicId() ?? "01K5RAMQMC51KTG4BACNRXVCDR";
+        string publicId = GameManager.instance?.GetPublicId();
+        if (string.IsNullOrEmpty(publicId))
+        {
+            Debug.LogError("[Login] publicId를 가져올 수 없습니다. 로그인을 중단합니다");
+            SceneManager.LoadScene(nextSceneName);
+            yield break;
+        }
         
         // 임시 해결책: 파일에서 직접 로드 시도
         try

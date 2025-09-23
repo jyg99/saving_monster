@@ -91,9 +91,8 @@ public class PinForm : MonoBehaviour, IScreenValidator
         }
         else
         {
-            // 폴백: 하드코딩된 값 (개발/테스트용)
-            publicId = "01K5RAMQMC51KTG4BACNRXVCDR";
-            Debug.LogWarning($"[PinForm] SignupService publicId가 없어 폴백값 사용: {publicId}");
+            Debug.LogError("[PinForm] SignupService에서 publicId를 가져올 수 없습니다");
+            return;
         }
         
         string deviceId = SystemInfo.deviceUniqueIdentifier ?? "dev-001";
