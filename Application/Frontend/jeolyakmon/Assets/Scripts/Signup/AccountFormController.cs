@@ -38,7 +38,12 @@ public class AccountFormController : MonoBehaviour, IScreenValidator
 
     void OnDisable()
     {
-        // 이벤트 정리 - NextBtn은 AppRouter에서 관리됨
+        // 이벤트 정리
+        if (nextBtn != null)
+        {
+            nextBtn.clicked -= ValidateAndProceed;
+        }
+
         if (accountField != null)
         {
             accountField.UnregisterValueChangedCallback(OnAccountFieldChanged);
