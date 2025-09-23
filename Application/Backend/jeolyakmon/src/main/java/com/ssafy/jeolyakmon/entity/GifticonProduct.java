@@ -1,6 +1,8 @@
 package com.ssafy.jeolyakmon.entity;
 import jakarta.persistence.*;
 import java.time.Instant;
+import java.time.LocalDateTime;
+
 import lombok.*;
 
 @Getter
@@ -35,7 +37,7 @@ public class GifticonProduct {
     private Boolean active;
 
     @Column(name = "created_at", nullable = false)
-    private Instant createdAt;
+    private LocalDateTime createdAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "provider_id")

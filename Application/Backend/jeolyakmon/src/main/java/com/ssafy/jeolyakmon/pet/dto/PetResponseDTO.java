@@ -27,10 +27,9 @@ public class PetResponseDTO {
         // PetStats와 Buffs 엔티티가 있다는 가정 하에 로직 구현
         // PetStats stats = pet.getPetStats();
         // Buffs buffs = pet.getBuffs();
-        LocalDateTime createdAtInSeoul = LocalDateTime.ofInstant(
-                pet.getCreatedAt(),
-                ZoneId.of("Asia/Seoul") // 한국 시간대를 기준으로 변환
-        );
+        LocalDateTime createdAtInSeoul =
+                pet.getCreatedAt();
+
 
         return PetResponseDTO.builder()
                 .id(pet.getId())

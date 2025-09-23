@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Getter;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Getter
 @Builder
@@ -16,7 +17,7 @@ public class BuffResponseDTO {
     private int def;
     private int spd;
     private int crit;
-    private Instant updatedAt;
+    private LocalDateTime updatedAt;
 
     public static BuffResponseDTO from(Buff buff) {
         if (buff == null) {

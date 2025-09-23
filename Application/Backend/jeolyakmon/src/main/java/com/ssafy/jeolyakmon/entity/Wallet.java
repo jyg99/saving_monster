@@ -3,8 +3,11 @@ package com.ssafy.jeolyakmon.entity;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
+
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
 
 @Getter
 @Setter
@@ -27,8 +30,9 @@ public class Wallet {
     @Column(name = "crystal", nullable = false)
     private Long crystal;
 
+    @CreationTimestamp
     @Column(name = "updated_at", nullable = false)
-    private Instant updatedAt;
+    private LocalDateTime updatedAt;
 
     /**
      * 지갑의 재화(gameCash)를 차감합니다.
