@@ -8,7 +8,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.ChunkListener;
+import org.springframework.batch.core.SkipListener;
 import org.springframework.batch.item.ExecutionContext;
 import org.springframework.batch.item.ItemProcessor;
 import org.springframework.batch.item.ItemReader;
@@ -29,6 +31,7 @@ import java.util.stream.Collectors;
 
 @Configuration
 @RequiredArgsConstructor
+@Slf4j
 public class DailyTipsJobConfig {
 
     private final JobRepository jobRepository;
@@ -38,7 +41,7 @@ public class DailyTipsJobConfig {
     private final JobExecutionListener jobLogger;
     private final StepExecutionListener stepLogger;
     private final ChunkListener chunkLogger;
-
+    private final SkipListener<Object,Object> skipLogger;
 
     @Value("${batch.daily.grid-size:8}")
     private int gridSize;
@@ -60,6 +63,7 @@ public class DailyTipsJobConfig {
                 .partitioner("dailyChunkStep", grid -> {
                     // ID만 조회 권장 (findAllIds()로 교체)
                     List<Long> ids = userRepository.findAllIds();
+                    log.info("[partition] daily: totalUsers={}", ids.size());
 
                     Map<String, ExecutionContext> map = new HashMap<>();
                     if (ids.isEmpty()) return map;
@@ -92,6 +96,7 @@ public class DailyTipsJobConfig {
                 .skipLimit(50).skip(Exception.class)
                 .listener(stepLogger)
                 .listener(chunkLogger)
+                .listener(skipLogger)
                 .build();
     }
 
