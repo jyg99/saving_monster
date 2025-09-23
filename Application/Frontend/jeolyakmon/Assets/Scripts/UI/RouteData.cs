@@ -2,6 +2,6 @@ using System.Collections.Generic;
 
 public static class RouteData
 {
-    public static List<string> SelectedCardNos = new();
+    // SelectedCardNos 제거됨 - CardSelect 기능 삭제
     public static List<long> SelectedIncomes = new();
 }

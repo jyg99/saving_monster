@@ -19,8 +19,7 @@ public class SignupService : MonoBehaviour
         SmsVerification, // 2단계: SMS 인증 (SmsForm)
         PinSetup,       // 3단계: PIN 설정 (PinForm)
         AccountSetup,   // 4단계: 계좌 설정 (AccountForm)
-        CardSelect,     // 5단계: 카드 선택
-        IncomeSelect,   // 6단계: 수입 선택
+        IncomeSelect,   // 5단계: 수입 선택
         Complete        // 완료
     }
 
@@ -255,9 +254,6 @@ public class SignupService : MonoBehaviour
                 currentStep = SignupStep.AccountSetup;
                 break;
             case SignupStep.AccountSetup:
-                currentStep = SignupStep.CardSelect;
-                break;
-            case SignupStep.CardSelect:
                 currentStep = SignupStep.IncomeSelect;
                 break;
             case SignupStep.IncomeSelect:

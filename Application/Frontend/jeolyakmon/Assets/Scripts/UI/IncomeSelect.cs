@@ -58,19 +58,14 @@ public class IncomeSelect : MonoBehaviour, IScreenValidator
 void OnEnable()
 {
     // [0] 가장 먼저: RouteData에서 cardNos를 즉시 읽고 디버그 출력
-    var rdCardNos = (RouteData.SelectedCardNos ?? new List<string>())
-                    .Where(s => !string.IsNullOrEmpty(s))
-                    .ToList();
-    Debug.Log($"[IncomeSelect] RouteData.SelectedCardNos[{rdCardNos.Count}] = [{string.Join(", ", rdCardNos)}]");
+    // CardSelect 기능이 제거되었으므로 카드 선택 관련 코드 제거
 
     // 이하 기존 초기화 로직 유지
     _doc = GetComponent<UIDocument>();
     var root = _doc.rootVisualElement;
     if (root == null) { Debug.LogError("[IncomeSelect] rootVisualElement is null"); return; }
 
-    _scope     = root.Q<VisualElement>("IncomeSelect")
-              ?? root.Q<VisualElement>("CardSelect")
-              ?? root;
+    _scope     = root.Q<VisualElement>("IncomeSelect") ?? root;
 
     _selectAll = _scope.Q<Toggle>("SelectAllToggle");
     _list      = _scope.Q<ListView>("CardList");
@@ -87,43 +82,21 @@ void OnEnable()
     _selectAll?.RegisterValueChangedCallback(OnSelectAllChanged);
     // NextBtn은 AppRouter에서 처리됨
 
-    if (useApi)
-    {
-        // 기존: RouteData에서 읽어 API 호출
-        var cardNos = rdCardNos; // 위에서 읽은 값 재사용
-        if (cardNos.Count == 0)
-        {
-            Debug.Log("[IncomeSelect] RouteData.SelectedCardNos 가 비어 있어 더미 데이터를 사용합니다.");
-            // 카드 선택 기능이 비활성화되었으므로 더미 데이터 사용
-            string dummyJson = @"
-            [
-                { ""amount"": 42000, ""date"": ""2025-08-26"", ""time"": ""120530"", ""merchantName"": ""이마트월급3Test1"" },
-                { ""amount"": 42000, ""date"": ""2025-08-23"", ""time"": ""120530"", ""merchantName"": ""이마트월급3Test1"" },
-                { ""amount"": 42000, ""date"": ""2025-08-15"", ""time"": ""120530"", ""merchantName"": ""이마트월급Test"" },
-                { ""amount"": 42000, ""date"": ""2025-08-10"", ""time"": ""120530"", ""merchantName"": ""이마트월급2Test"" }
-            ]";
-            SetIncomesFromJson(dummyJson);
-            return;
-        }
-
-        StartCoroutine(FetchIncomesFromApi(cardNos));
-    }
-    else
-    {
-        string dummyJson = @"
+    // CardSelect 기능이 제거되었으므로 더미 데이터 사용
+    string dummyJson = @"
         [
             { ""amount"": 42000, ""date"": ""2025-08-26"", ""time"": ""120530"", ""merchantName"": ""이마트월급3Test1"" },
             { ""amount"": 42000, ""date"": ""2025-08-23"", ""time"": ""120530"", ""merchantName"": ""이마트월급3Test1"" },
             { ""amount"": 42000, ""date"": ""2025-08-15"", ""time"": ""120530"", ""merchantName"": ""이마트월급Test"" },
             { ""amount"": 42000, ""date"": ""2025-08-10"", ""time"": ""120530"", ""merchantName"": ""이마트월급2Test"" }
         ]";
-        SetIncomesFromJson(dummyJson);
-    }
+    SetIncomesFromJson(dummyJson);
 }
 
 
     // ================== 네트워크 ==================
-    private IEnumerator FetchIncomesFromApi(List<string> cardNos)
+    // FetchIncomesFromApi 메서드는 CardSelect 기능 제거로 인해 더 이상 사용되지 않음
+    private IEnumerator FetchIncomesFromApi_UNUSED(List<string> cardNos)
     {
         if (string.IsNullOrWhiteSpace(apiUrl)) { Debug.LogError("[IncomeSelect] apiUrl is empty"); yield break; }
 
