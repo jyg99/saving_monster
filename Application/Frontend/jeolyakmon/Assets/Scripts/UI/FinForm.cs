@@ -141,8 +141,113 @@ public class PinForm : MonoBehaviour, IScreenValidator
             {
                 Debug.Log($"▶ status {req.responseCode}");
                 Debug.Log($"▶ response {req.downloadHandler.text}");
+                
+                try
+                {
+                    // 서버 응답에서 토큰 파싱
+                    string responseText = req.downloadHandler.text;
+                    Debug.Log($"[PinForm] 📥 서버 응답 원본: {responseText}");
+                    
+                    EnrollResponse enrollResponse = JsonUtility.FromJson<EnrollResponse>(responseText);
+                    
+                    if (enrollResponse != null)
+                    {
+                        Debug.Log($"[PinForm] 📋 파싱된 응답 - statusCode: {enrollResponse.statusCode}, message: {enrollResponse.message}");
+                        
+                        // 서버 응답에서 토큰 찾기 (data 안에 있거나 root 레벨에 있을 수 있음)
+                        string accessToken = null;
+                        string refreshToken = null;
+                        string token = null;
+                        string jwt = null;
+                        
+                        // 1순위: data 객체 안에서 찾기
+                        if (enrollResponse.data != null)
+                        {
+                            accessToken = enrollResponse.data.accessToken;
+                            refreshToken = enrollResponse.data.refreshToken;
+                            token = enrollResponse.data.token;
+                            jwt = enrollResponse.data.jwt;
+                            Debug.Log("[PinForm] 🔍 data 객체에서 토큰 검색");
+                        }
+                        
+                        // 2순위: root 레벨에서 찾기 (실제 서버 응답 구조)
+                        if (string.IsNullOrEmpty(accessToken)) accessToken = enrollResponse.accessToken;
+                        if (string.IsNullOrEmpty(refreshToken)) refreshToken = enrollResponse.refreshToken;
+                        if (string.IsNullOrEmpty(token)) token = enrollResponse.token;
+                        if (string.IsNullOrEmpty(jwt)) jwt = enrollResponse.jwt;
+                        
+                        Debug.Log($"[PinForm] 🔑 토큰 데이터 확인:");
+                        Debug.Log($"  - token: {(!string.IsNullOrEmpty(token) ? "✅ 존재" : "❌ 없음")} (길이: {token?.Length ?? 0})");
+                        Debug.Log($"  - accessToken: {(!string.IsNullOrEmpty(accessToken) ? "✅ 존재" : "❌ 없음")} (길이: {accessToken?.Length ?? 0})");
+                        Debug.Log($"  - refreshToken: {(!string.IsNullOrEmpty(refreshToken) ? "✅ 존재" : "❌ 없음")} (길이: {refreshToken?.Length ?? 0})");
+                        Debug.Log($"  - jwt: {(!string.IsNullOrEmpty(jwt) ? "✅ 존재" : "❌ 없음")} (길이: {jwt?.Length ?? 0})");
+                        
+                        // 기존 토큰 정리 후 새 토큰 저장
+                        Debug.Log("[PinForm] 🔄 핀 등록 토큰 수신 - 기존 토큰 정리 후 새 토큰 저장");
+                        GameManager.ClearAllTokens();
+                        
+                        // 받아온 토큰들을 GameManager에 저장
+                        bool tokenSaved = false;
+                        
+                        if (!string.IsNullOrEmpty(token))
+                        {
+                            GameManager.SaveTokenToFile("auth_token", token);
+                            Debug.Log($"[PinForm] 💾 메인 토큰 저장 완료: {token.Substring(0, Math.Min(20, token.Length))}...");
+                            tokenSaved = true;
+                        }
+                        
+                        if (!string.IsNullOrEmpty(accessToken))
+                        {
+                            // accessToken을 영구 저장
+                            GameManager.SaveTokenToFile("access_token", accessToken);
+                            Debug.Log($"[PinForm] 💾 액세스 토큰 저장 완료: {accessToken.Substring(0, Math.Min(20, accessToken.Length))}...");
+                            
+                            // accessToken이 JWT 형식이므로 메모리에도 저장 (앱 종료시 자동 삭제)
+                            GameManager.SaveTokenToFile("jwt", accessToken);
+                            Debug.Log($"[PinForm] 💾 JWT 토큰 (메모리 저장) 완료: {accessToken.Substring(0, Math.Min(20, accessToken.Length))}...");
+                            tokenSaved = true;
+                        }
+                        
+                        if (!string.IsNullOrEmpty(refreshToken))
+                        {
+                            GameManager.SaveTokenToFile("refresh_token", refreshToken);
+                            Debug.Log($"[PinForm] 💾 리프레시 토큰 저장 완료: {refreshToken.Substring(0, Math.Min(20, refreshToken.Length))}...");
+                            tokenSaved = true;
+                        }
+                        
+                        if (!string.IsNullOrEmpty(jwt))
+                        {
+                            GameManager.SaveTokenToFile("jwt_token", jwt);
+                            Debug.Log($"[PinForm] 💾 JWT 토큰 저장 완료: {jwt.Substring(0, Math.Min(20, jwt.Length))}...");
+                            tokenSaved = true;
+                        }
+                        
+                        if (tokenSaved)
+                        {
+                            Debug.Log("[PinForm] ✅ 토큰 저장 완료! PIN 등록 성공!");
+                            
+                            // 회원가입 완료 후 토큰 상태 최종 확인
+                            Debug.Log("🎉 [PinForm] 회원가입 완료 - 최종 토큰 상태 확인:");
+                            GameManager.LogAllTokens();
+                        }
+                        else
+                        {
+                            Debug.LogWarning("[PinForm] ⚠️ 응답에 토큰이 없습니다. 서버 응답을 확인해주세요.");
+                            Debug.LogWarning($"[PinForm] 원본 응답: {responseText}");
+                        }
+                    }
+                    else
+                    {
+                        Debug.LogWarning("[PinForm] ⚠️ 응답 파싱에 실패했습니다.");
+                    }
+                }
+                catch (System.Exception e)
+                {
+                    Debug.LogError($"[PinForm] ❌ 토큰 파싱 중 오류 발생: {e.Message}");
+                    Debug.LogError($"[PinForm] 응답 데이터: {req.downloadHandler.text}");
+                }
+                
                 Debug.Log("[PinForm] ✅ PIN 등록 성공! AppRouter로 성공 콜백 전달");
-
                 // AppRouter로 성공 결과 전달
                 callback?.Invoke(true, "PIN 등록 완료");
             }
@@ -164,6 +269,29 @@ public class PinForm : MonoBehaviour, IScreenValidator
         public string publicId;
         public string deviceId;
         public string publicKeyPem;
+    }
+
+    [Serializable]
+    private class EnrollResponse
+    {
+        public int statusCode;
+        public string message;
+        public EnrollData data;
+        
+        // 서버가 직접 토큰을 root 레벨에서 반환하는 경우
+        public string accessToken;
+        public string refreshToken;
+        public string token;
+        public string jwt;
+    }
+
+    [Serializable]
+    private class EnrollData
+    {
+        public string token;
+        public string accessToken;
+        public string refreshToken;
+        public string jwt;
     }
 
     private (string privPem, string pubPem) LoadOrCreateKeys(string userPin)
