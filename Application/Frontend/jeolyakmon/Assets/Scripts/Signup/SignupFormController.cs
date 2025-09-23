@@ -90,8 +90,7 @@ public class SignupFormController : MonoBehaviour, IScreenValidator
 
         if (!IsValidPhoneNumber(phone))
         {
-            string formattedPhone = FormatPhoneNumber(phone);
-            ShowValidationError($"올바른 전화번호 형식이 아닙니다. 입력: {formattedPhone}");
+            ShowValidationError($"올바른 전화번호 형식이 아닙니다. (10~11자리 숫자, 0으로 시작)");
             callback?.Invoke(false, "올바른 전화번호 형식이 아닙니다.");
             return;
         }
@@ -163,45 +162,6 @@ public class SignupFormController : MonoBehaviour, IScreenValidator
         return phone.Length >= 10 && phone.Length <= 11 && phone.StartsWith("0");
     }
 
-    string FormatPhoneNumber(string phone)
-    {
-        // 이미 숫자만 정리된 상태라고 가정
-        string cleaned = phone;
-        Debug.Log($"[포맷팅 디버그] 입력: '{cleaned}' (길이: {cleaned.Length})");
-        
-        string result;
-        
-        // 점진적 포맷팅 - 사용자가 입력하는 대로 실시간 포맷
-        if (cleaned.Length <= 3)
-        {
-            result = cleaned;
-        }
-        else if (cleaned.Length <= 7)
-        {
-            result = $"{cleaned.Substring(0, 3)}-{cleaned.Substring(3)}";
-        }
-        else if (cleaned.Length == 10)
-        {
-            // 010-123-4567 형태 (10자리)
-            result = $"{cleaned.Substring(0, 3)}-{cleaned.Substring(3, 3)}-{cleaned.Substring(6, 4)}";
-        }
-        else if (cleaned.Length == 11)
-        {
-            // 010-1234-5678 형태 (11자리)
-            string part1 = cleaned.Substring(0, 3);   // 010
-            string part2 = cleaned.Substring(3, 4);   // 1234
-            string part3 = cleaned.Substring(7, 4);   // 5678
-            Debug.Log($"[포맷팅 디버그 11자리] part1: '{part1}', part2: '{part2}', part3: '{part3}'");
-            result = $"{part1}-{part2}-{part3}";
-        }
-        else
-        {
-            result = cleaned;
-        }
-        
-        Debug.Log($"[포맷팅 디버그] 결과: '{result}'");
-        return result;
-    }
 
     void ShowValidationError(string message)
     {
