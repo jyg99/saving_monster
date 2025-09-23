@@ -4,21 +4,6 @@ using TMPro;
 using UnityEngine.UI;
 public class PlayerDataManager : MonoBehaviour
 {
-    // --- 싱글톤 구현 ---
-    public static PlayerDataManager Instance { get; private set; }
-
-    void Awake()
-    {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(this.gameObject);
-            return;
-        }
-        Instance = this;
-        DontDestroyOnLoad(this.gameObject);
-    }
-    // --- 싱글톤 끝 ---
-
     [Header("플레이어 상태")]
     public int battlePoints = 30;
 
@@ -27,6 +12,9 @@ public class PlayerDataManager : MonoBehaviour
 
     public TextMeshProUGUI battlePointText;
 
+    public int level;
+    public int exp;
+    public int statPoint;
     void Start()
     {
         // 시작 시 팝업은 비활성화
@@ -36,11 +24,18 @@ public class PlayerDataManager : MonoBehaviour
             // 예: gameOverPopup.GetComponentInChildren<Button>().onClick.AddListener(GoToMainMenu);
             gameOverPopup.SetActive(false);
         }
+        battlePointText.text="배틀포인트: "+battlePoints;
     }
 
     /// <summary>
     /// 전투 패배 시 호출되는 함수
     /// </summary>
+    ///
+    public void OnBattleWin()
+    {
+        battlePoints -= 1;
+        battlePointText.text="배틀포인트: "+battlePoints;
+    }
     public void OnBattleLost()
     {
         battlePoints -= 3;

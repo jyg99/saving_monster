@@ -23,7 +23,7 @@ public class AutoBattleSystem : MonoBehaviour
     public TextMeshProUGUI battleLogText; // 인스펙터에서 LogText 연결
 
     public WalletViewer walletViewer;
-    
+    public PlayerDataManager playerDataManager;
     // VFX & SFX
     [Header("VFX and SFX")]
     public GameObject playerAttackVFXPrefab;
@@ -197,7 +197,7 @@ public class AutoBattleSystem : MonoBehaviour
 
             // 요청 Body 예시: {"amount": crystalAmount}
             string jsonBody = JsonUtility.ToJson(new CrystalIncreaseRequest { amount = crystalAmount });
-
+            playerDataManager.OnBattleWin();
             bool apiSuccess = false;
             yield return StartCoroutine(ApiHelper.PostRequest(endpoint, jsonBody, (response, success) =>
             {
@@ -224,9 +224,9 @@ public class AutoBattleSystem : MonoBehaviour
         {
 
             
-            if (PlayerDataManager.Instance != null)
+            if (playerDataManager != null)
             {
-                PlayerDataManager.Instance.OnBattleLost();
+                playerDataManager.OnBattleLost();
             }
            
         }

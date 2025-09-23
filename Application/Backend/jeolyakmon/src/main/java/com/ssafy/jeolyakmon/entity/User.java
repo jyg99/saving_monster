@@ -3,8 +3,6 @@ package com.ssafy.jeolyakmon.entity;
 import com.github.f4b6a3.ulid.UlidCreator;
 import jakarta.persistence.*;
 
-import java.time.Instant;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import lombok.Getter;
