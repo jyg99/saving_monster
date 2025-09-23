@@ -74,8 +74,8 @@ public class AutoBattleSystem : MonoBehaviour
             yield return ShowMessage("플레이어의 턴!", 0.2f);
             // 플레이어 공격 VFX/SFX 실행
             PlayVFXAndSFX(playerAttackVFXPrefab, playerAttackSFX,0);
-            int playerDamage = playerUnit.Attack;
-            int playerCrit=playerUnit.Critical;
+            int playerDamage = playerDataManager.attack+playerDataManager.bonusAttack;
+            int playerCrit=playerDataManager.crit;
             bool isCritHit=false;
             float roll = UnityEngine.Random.Range(0f, 100f);
             if(roll<playerCrit) isCritHit = true;
@@ -95,7 +95,8 @@ public class AutoBattleSystem : MonoBehaviour
             // --- 몬스터 턴 ---
             yield return ShowMessage("몬스터의 턴!", 0.2f);
             PlayVFXAndSFX(monsterAttackVFXPrefab, monsterAttackSFX,1);
-            int monsterDamage = Mathf.Max(0, monsterUnit.Attack - playerUnit.Defense);
+            int monsterDamage = Mathf.Max(0, monsterUnit.Attack - playerDataManager.defense-playerDataManager.bonusDefense);
+            if (monsterDamage == 0) monsterDamage = 1; //최소데미지
             playerUnit.TakeDamage(monsterDamage);
             
             yield return ShowMessage($"플레이어에게 {monsterDamage}의 데미지!", 0.3f);
@@ -193,7 +194,6 @@ public class AutoBattleSystem : MonoBehaviour
             //battleWindow.SetActive(false);
             //resultWindowController.ShowVictory(crystalAmount); 
             
-            // 경험치 획득 예시: 몬스터 크리스탈 수 * 10 으로 경험치 획득
             if (playerDataManager != null)
             {
                 int expGained = monsterUnit.monsterStats.expGained;
