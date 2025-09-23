@@ -24,5 +24,5 @@ public interface DailyAdviceRepository extends JpaRepository<DailyAdvice, Long> 
                                  @Param("start") LocalDate start,
                                  @Param("end") LocalDate end);
 
-
+    List<DailyAdvice> findByUser_IdAndReportDate(Long userId, LocalDate reportDate);
 }
