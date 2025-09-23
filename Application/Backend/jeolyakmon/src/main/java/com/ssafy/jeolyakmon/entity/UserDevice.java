@@ -5,7 +5,7 @@ import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -30,14 +30,14 @@ public class UserDevice {
     private String publicKeyPem; // "-----BEGIN PUBLIC KEY----- ..."
 
     @Column(name="registered_at", nullable=false)
-    private Instant registeredAt;
+    private LocalDateTime registeredAt;
 
     @Column(name="revoked", nullable=false)
     private boolean revoked;
 
     @Column(name="last_used_at")
-    private Instant lastUsedAt;
+    private LocalDateTime lastUsedAt;
 
     @PrePersist
-    void onCreate() { if (registeredAt == null) registeredAt = Instant.now(); }
+    void onCreate() { if (registeredAt == null) registeredAt = LocalDateTime.now(); }
 }
