@@ -92,6 +92,8 @@ public class PinForm : MonoBehaviour, IScreenValidator
         else
         {
             Debug.LogError("[PinForm] SignupService에서 publicId를 가져올 수 없습니다");
+            Debug.LogWarning("[PinForm] 사용자 안내: 회원가입 과정에 오류가 발생했습니다. 다시 시도해주세요");
+            // TODO: 사용자에게 오류 메시지 표시 UI 추가 필요
             return;
         }
         

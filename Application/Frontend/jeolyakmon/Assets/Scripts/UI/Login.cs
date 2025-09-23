@@ -515,7 +515,7 @@ public class Login : MonoBehaviour
         if (string.IsNullOrEmpty(publicId))
         {
             Debug.LogError("[Login] publicId를 가져올 수 없습니다. 로그인을 중단합니다");
-            SceneManager.LoadScene(nextSceneName);
+            ShowError("계정 정보를 찾을 수 없습니다. 회원가입을 먼저 진행해주세요.");
             yield break;
         }
         

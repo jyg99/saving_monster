@@ -93,6 +93,7 @@ void OnEnable()
         if (GameManager.instance == null)
         {
             Debug.LogError("[IncomeSelect] GameManager 인스턴스가 없습니다. API 호출 중단");
+            Debug.LogWarning("[IncomeSelect] 사용자 안내: 앱을 다시 시작해주세요");
             SetIncomes(new List<IncomeData>());
             yield break;
         }
@@ -101,6 +102,7 @@ void OnEnable()
         if (string.IsNullOrEmpty(publicId))
         {
             Debug.LogError("[IncomeSelect] publicId를 가져올 수 없습니다. 로그인이 필요합니다");
+            Debug.LogWarning("[IncomeSelect] 사용자 안내: 로그인 후 다시 시도해주세요");
             SetIncomes(new List<IncomeData>());
             yield break;
         }
@@ -146,6 +148,7 @@ void OnEnable()
                                
                 // 실패 시 빈 데이터로 처리
                 Debug.Log("[IncomeSelect] API 실패 - 빈 데이터로 초기화");
+                Debug.LogWarning("[IncomeSelect] 사용자 안내: 수입 데이터를 불러올 수 없습니다. 네트워크 연결을 확인해주세요");
                 SetIncomes(new List<IncomeData>());
                 yield break;
             }
@@ -162,6 +165,7 @@ void OnEnable()
                 Debug.LogError($"[IncomeSelect] JSON parse error: {ex.Message}\nRAW: {json}");
                 // JSON 파싱 실패 시 빈 데이터로 처리
                 Debug.Log("[IncomeSelect] JSON 파싱 실패 - 빈 데이터로 초기화");
+                Debug.LogWarning("[IncomeSelect] 사용자 안내: 수입 데이터 형식이 올바르지 않습니다. 나중에 다시 시도해주세요");
                 SetIncomes(new List<IncomeData>());
             }
         }

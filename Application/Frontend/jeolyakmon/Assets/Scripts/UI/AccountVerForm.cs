@@ -66,6 +66,8 @@ public class AccountVerForm : MonoBehaviour, IScreenValidator
             if (string.IsNullOrEmpty(currentPublicId))
             {
                 Debug.LogError("[AccountVerForm] publicId를 가져올 수 없습니다");
+                Debug.LogWarning("[AccountVerForm] 사용자 안내: 로그인 후 다시 시도해주세요");
+                // TODO: 사용자에게 오류 메시지 표시 UI 추가 필요
                 return;
             }
         }
