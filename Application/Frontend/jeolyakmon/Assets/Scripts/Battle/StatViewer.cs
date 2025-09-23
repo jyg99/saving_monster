@@ -23,7 +23,8 @@ public class StatViewer : MonoBehaviour
     private void Start()
     {
         string publicId = GameManager.instance.uuid;
-        string endpoint = $"pets/{publicId}/stats/1"; // petId 1 고정
+        int petId = GameManager.instance.selectedPetId;
+        string endpoint = $"pets/{publicId}/stats/{petId}"; // petId 1 고정
 
         StartCoroutine(ApiHelper.GetRequest(endpoint, OnApiResponse));
     }

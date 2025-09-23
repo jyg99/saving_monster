@@ -8,6 +8,7 @@ public class MonsterStat
     public int attack;
     public int defense;
     public int crystalYield; // 몬스터가 주는 보상
+    public int expGained;
     public int crit;
     /// <summary>
     /// Scriptable Object 데이터로 스탯을 설정합니다.
@@ -19,6 +20,7 @@ public class MonsterStat
         attack = monsterData.attack;
         defense = monsterData.defense;
         crystalYield = monsterData.crystalYield;
+        expGained = monsterData.expGained;
     }
     
     public void TakeDamage(int damage)

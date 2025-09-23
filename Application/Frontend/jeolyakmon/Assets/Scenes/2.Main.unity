@@ -1391,7 +1391,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 9.6
+  orthographic size: 11.7
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -4692,8 +4692,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 332, y: 185}
-  m_SizeDelta: {x: 77.1868, y: 68.437}
+  m_AnchoredPosition: {x: 299.89877, y: 156.53763}
+  m_SizeDelta: {x: 150, y: 150}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &851902835
 MonoBehaviour:
@@ -8539,9 +8539,9 @@ RectTransform:
   - {fileID: 1178796449}
   - {fileID: 45973551}
   - {fileID: 471349541}
-  - {fileID: 851902834}
   - {fileID: 299507778}
   - {fileID: 42806316}
+  - {fileID: 851902834}
   m_Father: {fileID: 2104835649}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -8986,7 +8986,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1653874102
 RectTransform:
   m_ObjectHideFlags: 0
@@ -11319,6 +11319,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5154204969113357740, guid: a37a58237d4169249860a5e6c44299ef, type: 3}
       propertyPath: currentPetId
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5154204969113357740, guid: a37a58237d4169249860a5e6c44299ef, type: 3}
+      propertyPath: selectedPetId
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5796661455333989002, guid: a37a58237d4169249860a5e6c44299ef, type: 3}

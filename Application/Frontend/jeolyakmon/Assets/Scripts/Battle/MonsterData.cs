@@ -15,4 +15,5 @@ public class MonsterData : ScriptableObject
 
     [Header("보상")]
     public int crystalYield; // 승리 시 제공할 크리스탈
+    public int expGained;
 }

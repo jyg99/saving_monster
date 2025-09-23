@@ -34,7 +34,11 @@ public class AutoBattleSystem : MonoBehaviour
     public RectTransform vfxParent;
     public RectTransform monsterParent;
     public Canvas uiCanvas; // UI 캔버스 참조 추가 (Inspector에 연결)
-
+    
+    public StatAllocationPanel  statAllocationPanel;
+    //
+    //최종 스탯은 스탯업글패널에서 가져오기
+    //
     
     private bool isBattling = false;
 
@@ -82,10 +86,6 @@ public class AutoBattleSystem : MonoBehaviour
                 monsterUnit.TakeDamage(playerDamage);
             }
             else monsterUnit.TakeDamage(playerDamage);
-            
-            
-            
-            
             
             // 데미지 메시지를 잠시 보여줌
             yield return ShowMessage($"몬스터에게 {playerDamage}의 데미지!", 0.3f);
@@ -192,6 +192,15 @@ public class AutoBattleSystem : MonoBehaviour
         {
             //battleWindow.SetActive(false);
             //resultWindowController.ShowVictory(crystalAmount); 
+            
+            // 경험치 획득 예시: 몬스터 크리스탈 수 * 10 으로 경험치 획득
+            if (playerDataManager != null)
+            {
+                int expGained = monsterUnit.monsterStats.expGained;
+                playerDataManager.AddExp(expGained);
+            }
+            
+            
             clearPanel.SetActive(true);
             string endpoint = $"wallets/{GameManager.instance.uuid}/crystal/increase";
 
