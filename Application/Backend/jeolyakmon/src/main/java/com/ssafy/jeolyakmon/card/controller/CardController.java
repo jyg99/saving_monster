@@ -5,12 +5,11 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.ssafy.jeolyakmon.card.dto.Request.*;
 import com.ssafy.jeolyakmon.card.dto.Response.BudgetResponseDto;
 import com.ssafy.jeolyakmon.card.dto.Response.DaySpendDto;
-import com.ssafy.jeolyakmon.card.dto.Response.IncomeResponseDto;
+import com.ssafy.jeolyakmon.card.service.AmountMerchantView;
 import com.ssafy.jeolyakmon.card.service.CardService;
 import com.ssafy.jeolyakmon.entity.TransactionsRaw;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -48,12 +47,9 @@ public class CardController {
 
 
     @PostMapping("/income")
-    public ResponseEntity<List<IncomeResponseDto>> incomeAll(@RequestBody RequestCardListDto requestDto){
+    public ResponseEntity<List<AmountMerchantView>> incomeAll(@RequestBody RequestIncomeDto requestDto){
 
-
-        List<String> chk = requestDto.getCardsNo();
-
-        List<IncomeResponseDto> list = cardService.findAllIncome(requestDto.getPublic_id(), requestDto.getCardsNo());
+        List<AmountMerchantView> list = cardService.findAllIncome(requestDto.getPublic_id());
 
         return ResponseEntity.ok(list);
     }
