@@ -18,9 +18,8 @@ public class IncomeSelect : MonoBehaviour, IScreenValidator
     public class IncomeData
     {
         public long amount;
-        public string date;
-        public string time;
         public string merchantName;
+        // date와 time은 새로운 API에서 제공하지 않으므로 제거
     }
 
     // JsonUtility 루트 배열 파싱용 래퍼
@@ -30,14 +29,8 @@ public class IncomeSelect : MonoBehaviour, IScreenValidator
     [Serializable] private class LongListWrapper { public List<long> items; }
 
     // ====== 인스펙터 ======
-    [Header("데이터 소스 선택")]
-    [SerializeField] private bool useApi = true; // false면 더미 JSON 사용
-
     [Header("API 설정")]
-    [SerializeField] private string apiUrl = "http://localhost:8080/api/card/income";
-    // bearerToken 제거됨 - TokenManager가 자동으로 처리
     [SerializeField] private int requestTimeoutSec = 10;
-    [SerializeField] private string publicId = "10";   // 요청 body의 public_id 값
 
     // ====== UI ======
     UIDocument _doc;
@@ -82,56 +75,29 @@ void OnEnable()
     _selectAll?.RegisterValueChangedCallback(OnSelectAllChanged);
     // NextBtn은 AppRouter에서 처리됨
 
-    // CardSelect 기능이 제거되었으므로 더미 데이터 사용
-    string dummyJson = @"
-        [
-            { ""amount"": 42000, ""date"": ""2025-08-26"", ""time"": ""120530"", ""merchantName"": ""이마트월급3Test1"" },
-            { ""amount"": 42000, ""date"": ""2025-08-23"", ""time"": ""120530"", ""merchantName"": ""이마트월급3Test1"" },
-            { ""amount"": 42000, ""date"": ""2025-08-15"", ""time"": ""120530"", ""merchantName"": ""이마트월급Test"" },
-            { ""amount"": 42000, ""date"": ""2025-08-10"", ""time"": ""120530"", ""merchantName"": ""이마트월급2Test"" }
-        ]";
-    SetIncomesFromJson(dummyJson);
+    // JWT 토큰의 publicId를 기반으로 실제 수입 데이터 가져오기
+    StartCoroutine(FetchIncomesFromApi());
 }
 
 
     // ================== 네트워크 ==================
-    // FetchIncomesFromApi 메서드는 CardSelect 기능 제거로 인해 더 이상 사용되지 않음
-    private IEnumerator FetchIncomesFromApi_UNUSED(List<string> cardNos)
+    private IEnumerator FetchIncomesFromApi()
     {
-        if (string.IsNullOrWhiteSpace(apiUrl)) { Debug.LogError("[IncomeSelect] apiUrl is empty"); yield break; }
+        Debug.Log("[IncomeSelect] JWT 토큰 기반 수입 데이터 로딩 시작");
+        
+        // GameManager에서 baseUrl 가져오기
+        string baseUrl = GameManager.instance?.baseUrl ?? "https://j13c106.p.ssafy.io/api/";
+        string fullUrl = baseUrl.TrimEnd('/') + "/card/income";
 
-        // baseUrl을 기준으로 최종 URL을 구성한다
-        string baseUrl ="http://localhost:8080/api/";
-        string endpoint = apiUrl;
-        try
-        {
-            int idx = apiUrl.IndexOf("/api/", StringComparison.OrdinalIgnoreCase);
-            if (idx >= 0)
-            {
-                endpoint = apiUrl.Substring(idx + 5);
-            }
-            else if (apiUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase))
-            {
-                var uri = new Uri(apiUrl);
-                endpoint = uri.AbsolutePath.TrimStart('/');
-            }
-            else
-            {
-                endpoint = apiUrl.TrimStart('/');
-            }
-        }
-        catch { endpoint = apiUrl.TrimStart('/'); }
-
-        string fullUrl = baseUrl.TrimEnd('/') + "/" + endpoint;
-
-        string arr = (cardNos == null || cardNos.Count == 0)
-            ? "[]"
-            : "[" + string.Join(",", cardNos.Select(s => $"\"{EscapeJsonString(s)}\"")) + "]";
-
-        string body = "{"
-                    + "\"public_id\":\"" + EscapeJsonString(publicId) + "\","
-                    + "\"cardsNo\":" + arr
-                    + "}";
+        // GameManager에서 publicId 가져오기
+        string publicId = GameManager.instance?.GetPublicId() ?? "01K5RAMQMC51KTG4BACNRXVCDR";
+        Debug.Log($"[IncomeSelect] 사용할 publicId: {publicId}");
+        
+        // 새로운 API 스펙에 맞는 요청 바디 생성
+        string body = $"{{\"public_id\":\"{publicId}\"}}";
+        
+        Debug.Log($"[IncomeSelect] POST {fullUrl}");
+        Debug.Log($"[IncomeSelect] REQ body: {body}");
 
         byte[] bodyRaw = Encoding.UTF8.GetBytes(body);
         using (var req = new UnityWebRequest(fullUrl, "POST"))
@@ -157,25 +123,33 @@ void OnEnable()
 #endif
             if (hasError)
             {
-                string resp = req.downloadHandler != null ? req.downloadHandler.text : null;
-                var headers = req.GetResponseHeaders();
-                if (headers != null) foreach (var kv in headers) Debug.Log($"[IncomeSelect] RESP HDR {kv.Key}: {kv.Value}");
-                string parsed = TryExtractErrorMessage(resp);
-                Debug.LogError("[IncomeSelect] API 요청 실패\n" +
+                string resBody = req.downloadHandler?.text ?? "No response body";
+                Debug.LogError($"[IncomeSelect] API 요청 실패\n" +
                                $"- URL: {fullUrl}\n" +
-                               $"- Status: {(int)req.responseCode} {req.responseCode}\n" +
-                               $"- UnityWebRequest.error: {req.error}\n" +
-                               $"- Parsed message: {parsed}\n" +
-                               $"- Raw body:\n{resp}");
+                               $"- Status: {req.responseCode}\n" +
+                               $"- Error: {req.error}\n" +
+                               $"- Response: {resBody}");
+                               
+                // 실패 시 빈 데이터로 처리
+                Debug.Log("[IncomeSelect] API 실패 - 빈 데이터로 초기화");
+                SetIncomes(new List<IncomeData>());
                 yield break;
             }
 
             string json = req.downloadHandler.text;
-            var preview = json != null && json.Length > 200 ? json.Substring(0, 200) + "..." : json;
-            Debug.Log($"[IncomeSelect] body preview: {preview}");
-
-            try { SetIncomesFromJson(json); }
-            catch (Exception ex) { Debug.LogError($"[IncomeSelect] JSON parse error: {ex.Message}\nRAW: {json}"); }
+            Debug.Log($"[IncomeSelect] ✅ API 성공 응답: {json}");
+            
+            try 
+            { 
+                SetIncomesFromJson(json); 
+            }
+            catch (Exception ex) 
+            { 
+                Debug.LogError($"[IncomeSelect] JSON parse error: {ex.Message}\nRAW: {json}");
+                // JSON 파싱 실패 시 빈 데이터로 처리
+                Debug.Log("[IncomeSelect] JSON 파싱 실패 - 빈 데이터로 초기화");
+                SetIncomes(new List<IncomeData>());
+            }
         }
     }
 
@@ -226,12 +200,10 @@ void OnEnable()
 
         var d = _items[index];
         string title = string.IsNullOrEmpty(d.merchantName) ? "입금" : d.merchantName;
-        string date  = string.IsNullOrEmpty(d.date) ? "" : d.date;
-        string time  = string.IsNullOrEmpty(d.time) ? "" : d.time;
         string amt   = FormatAmount(d.amount);
 
         row.Q<Label>("name").text = title;
-        row.Q<Label>("sub").text  = $"{date} {time} · {amt}";
+        row.Q<Label>("sub").text  = amt;
 
         bool isSel = _selIndices.Contains(index);
         row.EnableInClassList("selected-card", isSel);

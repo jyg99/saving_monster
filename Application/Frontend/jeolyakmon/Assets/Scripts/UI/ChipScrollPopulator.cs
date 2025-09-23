@@ -107,7 +107,7 @@ public class ChipScrollPopulator : MonoBehaviour
 {
     if (content == null || spawned.Count == 0) return;
 
-    float padX = 8f, padY = 8f, gapX = 8f, gapY = 8f;
+    float padX = 8f, padY = 8f, gapX = 8f;
     float vw = (viewport ? viewport.rect.width : content.rect.width);
     float xMax = Mathf.Max(0f, vw - padX);
 
