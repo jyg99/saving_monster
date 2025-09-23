@@ -669,12 +669,24 @@ public class Login : MonoBehaviour
                     var tokenResponse = JsonUtility.FromJson<TokenResponse>(req.downloadHandler.text);
                     if (!string.IsNullOrEmpty(tokenResponse.accessToken) && !string.IsNullOrEmpty(tokenResponse.refreshToken))
                     {
-                        PlayerPrefs.SetString("access_token", tokenResponse.accessToken);
-                        PlayerPrefs.SetString("refresh_token", tokenResponse.refreshToken);
+                        Debug.Log($"[Login] 🔄 로그인 토큰 수신 - 기존 토큰 정리 후 새 토큰 저장");
+                        
+                        // 기존 토큰 정리 (GameManager 통합 관리 사용)
+                        GameManager.ClearAllTokens();
+                        
+                        // 새 토큰 저장 (GameManager 통합 관리 사용)
+                        GameManager.SaveTokenToFile("access_token", tokenResponse.accessToken);
+                        GameManager.SaveTokenToFile("refresh_token", tokenResponse.refreshToken);
+                        GameManager.SaveTokenToFile("jwt", tokenResponse.accessToken); // JWT는 메모리 저장
+                        
                         PlayerPrefs.SetString("login_time", System.DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ"));
                         PlayerPrefs.Save();
                         
-                        Debug.Log($"[Login] 토큰 저장 완료!");
+                        Debug.Log($"[Login] ✅ 로그인 토큰 저장 완료!");
+                        
+                        // 로그인 완료 후 토큰 상태 최종 확인
+                        Debug.Log("🎉 [Login] 로그인 완료 - 최종 토큰 상태 확인:");
+                        GameManager.LogAllTokens();
                         
                         if (GameManager.instance != null)
                         {

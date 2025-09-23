@@ -16,7 +16,7 @@ public class FinishedSignup : MonoBehaviour
     [SerializeField] private int requestTimeoutSec = 10;
 
     [Header("Navigation")]
-    [SerializeField] private string targetSceneName = "1.Auth"; // 이동할 '다른' 씬 이름 (Build Settings에 등록 필요)
+    [SerializeField] private string targetSceneName = "2.Main"; // 메인 화면으로 바로 이동 (로그인 화면 건너뛰기)
 
     UIDocument _doc;
     Button _loginBtn;
@@ -61,7 +61,10 @@ public class FinishedSignup : MonoBehaviour
         // 중복 클릭 방지(선택): 버튼 잠시 비활성화
         if (_loginBtn != null) _loginBtn.SetEnabled(false);
 
-        // 완전히 다른 Scene으로 전환
+        Debug.Log($"[FinishedSignup] 🎯 회원가입 완료! 메인 화면으로 이동: {targetSceneName}");
+        Debug.Log("[FinishedSignup] ✅ 토큰은 이미 PIN 등록 시 받아왔으므로 별도 로그인 불필요");
+        
+        // 메인 화면으로 바로 이동 (로그인 화면 건너뛰기)
         SceneManager.LoadScene(targetSceneName, LoadSceneMode.Single);
     }
 
