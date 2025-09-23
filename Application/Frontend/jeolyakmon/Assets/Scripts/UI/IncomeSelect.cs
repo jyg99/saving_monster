@@ -11,7 +11,7 @@ using UnityEngine.UIElements;
 using UnityEngine.SceneManagement;
 
 [RequireComponent(typeof(UIDocument))]
-public class IncomeSelect : MonoBehaviour
+public class IncomeSelect : MonoBehaviour, IScreenValidator
 {
     // ====== 모델 ======
     [Serializable]
@@ -85,7 +85,7 @@ void OnEnable()
     _list.bindItem        = BindRow;
 
     _selectAll?.RegisterValueChangedCallback(OnSelectAllChanged);
-    if (_nextBtn != null) _nextBtn.clicked += GoNext;
+    // NextBtn은 AppRouter에서 처리됨
 
     if (useApi)
     {
@@ -93,7 +93,16 @@ void OnEnable()
         var cardNos = rdCardNos; // 위에서 읽은 값 재사용
         if (cardNos.Count == 0)
         {
-            Debug.LogWarning("[IncomeSelect] RouteData.SelectedCardNos 가 비어 있어 API 호출을 건너뜁니다.");
+            Debug.Log("[IncomeSelect] RouteData.SelectedCardNos 가 비어 있어 더미 데이터를 사용합니다.");
+            // 카드 선택 기능이 비활성화되었으므로 더미 데이터 사용
+            string dummyJson = @"
+            [
+                { ""amount"": 42000, ""date"": ""2025-08-26"", ""time"": ""120530"", ""merchantName"": ""이마트월급3Test1"" },
+                { ""amount"": 42000, ""date"": ""2025-08-23"", ""time"": ""120530"", ""merchantName"": ""이마트월급3Test1"" },
+                { ""amount"": 42000, ""date"": ""2025-08-15"", ""time"": ""120530"", ""merchantName"": ""이마트월급Test"" },
+                { ""amount"": 42000, ""date"": ""2025-08-10"", ""time"": ""120530"", ""merchantName"": ""이마트월급2Test"" }
+            ]";
+            SetIncomesFromJson(dummyJson);
             return;
         }
 
@@ -323,29 +332,36 @@ void OnEnable()
         return string.Format("{0:#,0}원", amt);
     }
 
-    void GoNext()
-{
-    // 1) 선택된 income들의 amount만 수집 (소문자!)
-    var amounts = _selIndices
-        .Where(i => i >= 0 && i < _items.Count)
-        .Select(i => _items[i].amount)
-        .ToList();
-
-    // 2) RouteData에 저장 (List<long>)
-    RouteData.SelectedIncomes = new List<long>(amounts);
-
-    // 3) 로그
-    Debug.Log($"[IncomeSelect] Next → RouteData.SelectedIncomes[{amounts.Count}] = [{string.Join(", ", amounts)}]");
-
-    // 4) 다음 라우트로 이동
-    var router = UnityEngine.Object.FindFirstObjectByType<AppRouter>();
-    if (router != null)
+    // IScreenValidator 구현
+    public void StartValidation(System.Action<bool, string> callback)
     {
-        router.Navigate("GoalShow");
+        // 1) 선택된 income들의 amount만 수집
+        var amounts = _selIndices
+            .Where(i => i >= 0 && i < _items.Count)
+            .Select(i => _items[i].amount)
+            .ToList();
+
+        // 2) 검증: 최소 1개 이상 선택 필수
+        if (amounts.Count == 0)
+        {
+            Debug.LogWarning("[IncomeSelect] 최소 1개 이상의 수입을 선택해주세요.");
+            ShowValidationError("최소 1개 이상의 수입을 선택해주세요.");
+            callback(false, "최소 1개 이상의 수입을 선택해주세요.");
+            return;
+        }
+
+        // 3) RouteData에 저장 (List<long>)
+        RouteData.SelectedIncomes = new List<long>(amounts);
+
+        // 4) 성공 콜백
+        string message = $"{amounts.Count}개 수입 선택 완료";
+        Debug.Log($"[IncomeSelect] 검증 성공: {message}");
+        callback(true, message);
     }
-    else
+
+    void ShowValidationError(string message)
     {
-        Debug.LogWarning("[IncomeSelect] AppRouter not found. Navigation skipped.");
+        Debug.LogWarning($"⚠️ [IncomeSelect] 검증 오류: {message}");
+        // TODO: 실제 UI 에러 메시지 표시
     }
-}
 }

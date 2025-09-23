@@ -71,24 +71,8 @@ public class AppRouter : MonoBehaviour
         main.Add(current);
         Debug.Log($"[AppRouter] Loaded '{route.key}'");
 
-        // NextBtn 처리 (기존 로직 유지) - AccountForm, SmsForm은 제외
-        if (route.key != "AccountForm" && route.key != "SmsForm")
-        {
-            var nextBtn = current.Q<Button>("NextBtn");
-            if (nextBtn != null && !string.IsNullOrEmpty(route.nextKey))
-            {
-                string next = route.nextKey;
-                nextBtn.clicked += () =>
-                {
-                    Debug.Log($"[AppRouter] NextBtn clicked on '{route.key}' -> '{next}'");
-                    Navigate(next);
-                };
-            }
-        }
-        else
-        {
-            Debug.Log($"[AppRouter] {route.key}은 자체 검증 로직을 사용하므로 자동 NextBtn 처리 건너뜀");
-        }
+        // NextBtn 처리 복원 - 응답 기반 검증 방식
+        SetupNextButton(route);
 
         // 🔹 기존 로직 제거
         if (_activeLogics.Count > 0)
@@ -144,4 +128,64 @@ public class AppRouter : MonoBehaviour
 
         SendMessage("Apply", SendMessageOptions.DontRequireReceiver);
     }
+
+    void SetupNextButton(Route route)
+    {
+        var nextBtn = current.Q<Button>("NextBtn");
+        if (nextBtn != null && !string.IsNullOrEmpty(route.nextKey))
+        {
+            string nextKey = route.nextKey;
+            nextBtn.clicked += () =>
+            {
+                Debug.Log($"[AppRouter] NextBtn clicked on '{route.key}' -> 검증 시작");
+                StartValidationProcess(route.key, nextKey);
+            };
+            
+            Debug.Log($"[AppRouter] NextBtn setup for '{route.key}' -> '{nextKey}'");
+        }
+    }
+
+    void StartValidationProcess(string currentKey, string nextKey)
+    {
+        // 현재 활성화된 검증기 찾기
+        IScreenValidator validator = null;
+        
+        foreach (var logic in _activeLogics)
+        {
+            if (logic is IScreenValidator screenValidator)
+            {
+                validator = screenValidator;
+                break;
+            }
+        }
+
+        if (validator != null)
+        {
+            Debug.Log($"[AppRouter] 검증기 발견: {validator.GetType().Name}");
+            validator.StartValidation((success, message) =>
+            {
+                if (success)
+                {
+                    Debug.Log($"[AppRouter] 검증 성공: {message} -> {nextKey}로 이동");
+                    Navigate(nextKey);
+                }
+                else
+                {
+                    Debug.LogWarning($"[AppRouter] 검증 실패: {message} -> 현재 화면 유지");
+                }
+            });
+        }
+        else
+        {
+            // 검증기가 없으면 바로 이동 (기본 동작)
+            Debug.Log($"[AppRouter] 검증기 없음 -> {nextKey}로 바로 이동");
+            Navigate(nextKey);
+        }
+    }
+}
+
+// 검증 인터페이스
+public interface IScreenValidator
+{
+    void StartValidation(System.Action<bool, string> callback);
 }
