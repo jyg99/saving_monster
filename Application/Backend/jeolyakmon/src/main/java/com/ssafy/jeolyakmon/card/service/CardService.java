@@ -244,8 +244,14 @@ public class CardService {
         User user = userRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found: " + publicId));
 
+        ZoneId KST = ZoneId.of("Asia/Seoul");
+        LocalDate today = LocalDate.now(KST);
+        YearMonth prev = YearMonth.from(today).minusMonths(1); // 2025-08
+        LocalDate start = prev.atDay(1);        // 2025-08-01
+        LocalDate end   = prev.atEndOfMonth();  // 2025-08-31
+
         List<AmountMerchantView> rows =
-                transactionIncomeRawRepository.findByUser_IdOrderBySpendDateDescSpendTimeDesc(user.getId());
+                transactionIncomeRawRepository.findByUser_IdAndSpendDateBetweenOrderBySpendDateDescSpendTimeDesc(user.getId(), start, end);
 
         return rows;
     }
