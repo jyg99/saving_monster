@@ -1,6 +1,7 @@
 package com.ssafy.jeolyakmon.card.service;
 
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -11,9 +12,11 @@ import com.ssafy.jeolyakmon.card.dto.Response.DaySpendDto;
 import com.ssafy.jeolyakmon.card.dto.Response.IncomeResponseDto;
 import com.ssafy.jeolyakmon.card.repository.BudgetRepository;
 import com.ssafy.jeolyakmon.card.repository.TransactionsRawRepository;
+import com.ssafy.jeolyakmon.common.repository.UserRepository;
 import com.ssafy.jeolyakmon.entity.Budget;
 import com.ssafy.jeolyakmon.entity.TransactionsRaw;
 import com.ssafy.jeolyakmon.entity.User;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -28,10 +31,7 @@ import org.springframework.web.client.RestTemplate;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.time.YearMonth;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
+import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
 import java.util.*;
@@ -47,6 +47,7 @@ public class CardService {
     private final ObjectMapper objectMapper;
     private final TransactionsRawRepository tRawRepo;
     private final BudgetRepository budgetRepository;
+    private final UserRepository userRepository;
 
     @Value("${spring.datasource.bankapi}")
     private String bankBaseApi;
@@ -54,6 +55,104 @@ public class CardService {
     @Value("${spring.datasource.apikey}")
     private String apiBaseKey;
 
+
+    public List<TransactionsRaw>  findByDay(String publicId, LocalDate startDate, LocalDate endDate) throws JsonProcessingException {
+
+        User user = userRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new EntityNotFoundException("User not found: " + publicId));
+
+
+        List<Map<String, String>> list = findAll(publicId);
+
+        String url = bankBaseApi + "creditCard/inquireCreditCardTransactionList\n";
+
+
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
+        Calendar c1 = Calendar.getInstance();
+        String strToday = sdf.format(c1.getTime());
+        ZonedDateTime nowSeoul = ZonedDateTime.now(ZoneId.of("Asia/Seoul"));
+        DateTimeFormatter f = DateTimeFormatter.ofPattern("HHmm").withLocale(Locale.KOREAN);
+        String time = nowSeoul.format(f) + "00";
+
+        String start = startDate.format(DateTimeFormatter.BASIC_ISO_DATE);
+        String end = endDate.format(DateTimeFormatter.BASIC_ISO_DATE);
+        List<TransactionsRaw> toSave = new ArrayList<>();
+
+        for(Map<String, String> card : list){
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            HashMap<String, String> header = new LinkedHashMap<>();
+
+            header.put("apiName", "inquireCreditCardTransactionList");
+            header.put("transmissionDate" , strToday);
+            header.put("transmissionTime", time);
+            header.put("institutionCode", "00100");
+            header.put("fintechAppNo", "001");
+            header.put("apiServiceCode", "inquireCreditCardTransactionList");
+            header.put("institutionTransactionUniqueNo", String.valueOf(RandomNumber()));
+            header.put("apiKey", apiBaseKey);
+            header.put("userKey", user.getUserKey());
+            System.out.println("start : " + start);
+            System.out.println("end : " + end);
+            Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put("Header" , header);
+            payload.put("cardNo", card.get("cardNo"));
+            payload.put("cvc" , card.get("cvc"));
+            payload.put("startDate", start);
+            payload.put("endDate", end);
+            HttpEntity<Map<String, Object>> res = new HttpEntity(payload, headers);
+
+            ResponseEntity<String> response = restTemplate.postForEntity(url, res, String.class);
+            JsonNode root = objectMapper.readTree(response.getBody());
+            JsonNode rec = root.path("REC");
+            JsonNode txList = rec.path("transactionList");
+
+            DateTimeFormatter YMD = DateTimeFormatter.BASIC_ISO_DATE;
+            DateTimeFormatter HMS = DateTimeFormatter.ofPattern("HHmmss");
+
+            LocalDate spendDate = LocalDate.parse(start, YMD);
+
+            if (txList.isArray()) {
+                for (JsonNode tx : txList) {
+
+                    long amount = tx.path("transactionBalance").asLong(0L);
+                    String categoryName = tx.path("categoryName").asText("");
+                    String merchantName = tx.path("merchantName").asText("");
+                    String transUniqueNo = tx.path("transactionUniqueNo").asText(null);
+                    String hhmmss = tx.path("transactionTime").asText("000000");
+
+                    Long cardId;
+                    try {
+                        cardId = Long.valueOf(card.get("cardNo"));
+                    } catch (NumberFormatException e) {
+                        continue;
+                    }
+
+                    LocalTime timeDB = LocalTime.parse(hhmmss, HMS);
+                    LocalDateTime spendDateTime = LocalDateTime.of(spendDate, timeDB);
+
+                    // 엔티티 생성/세팅
+                    TransactionsRaw tr = new TransactionsRaw();
+                    tr.setSpendDate(spendDate);
+                    tr.setSpendTime(spendDateTime);
+                    tr.setAmount(amount);
+                    tr.setCardId(cardId);
+                    tr.setUserId(user.getId());
+                    tr.setCatType(categoryName);
+                    tr.setMerchantName(merchantName);
+                    tr.setTransactionType("1");
+                    tr.setTransId(transUniqueNo);
+
+                    toSave.add(tr);
+                }
+            }
+
+            //tRawRepo.saveAll(toSave);
+
+        }
+        return toSave;
+    }
 
     @Transactional(readOnly = true)
     public List<DailySpendDto> findDailySpend(User user, LocalDate start, LocalDate end){
@@ -108,14 +207,6 @@ public class CardService {
     public BudgetResponseDto setBudget(String publicId, int money){
 
         User user = cardQueryService.getById(publicId);
-//        BudgetResponseDto budget = new BudgetResponseDto();
-//        budget.setIncome(money);
-//        int totalBudget = money*30/100;
-//        int WeekBudget = totalBudget/4;
-//        int DayBudget = (totalBudget/4)/7;
-//        budget.setTotalAvailableBudget(totalBudget);
-//        budget.setWeekIncomeBudget(WeekBudget);
-//        budget.setDayIncomeBudget(DayBudget);
 
         ZoneId KST = ZoneId.of("Asia/Seoul");
         LocalDate thisMonth = YearMonth.now(KST).atDay(1);
@@ -173,14 +264,6 @@ public class CardService {
                 tRawRepo.findByUserIdAndCardIdInAndSpendDateBetweenAndTransactionTypeOrderBySpendDateDescSpendTimeDesc(
                         user.getId(), targetCards, start, end, "2");
 
-//        return rows.stream()
-//                .map(t -> IncomeResponseDto.builder()
-//                        .amount(t.getAmount())
-//                        .date(t.getSpendDate())                               // 필요시 .format(DateTimeFormatter.BASIC_ISO_DATE) -> "yyyyMMdd"
-//                        .time(t.getSpendTime().toLocalTime().format(HHMMSS))  // "HHmmss" 예: 120530
-//                        .merchantName(t.getMerchantName())
-//                        .build())
-//                .toList();
 
         return rows.stream()
                 .map(t -> {
@@ -191,8 +274,8 @@ public class CardService {
                     }
                     return IncomeResponseDto.builder()
                             .amount(t.getAmount())
-                            .date(t.getSpendDate())       // 필요하면 .format(DateTimeFormatter.BASIC_ISO_DATE)
-                            .time(timeStr)                // "HHmmss"
+                            .date(t.getSpendDate())
+                            .time(timeStr)
                             .merchantName(t.getMerchantName())
                             .build();
                 })
@@ -202,7 +285,6 @@ public class CardService {
     public List<DaySpendDto> findDaySpend(String publicId){
 
         User user = cardQueryService.getById(publicId);
-        //List<String> card = findCardNo(user.getId());
         ZoneId KST = ZoneId.of("Asia/Seoul");
         DateTimeFormatter HHMMSS = DateTimeFormatter.ofPattern("HHmmss");
 
@@ -229,7 +311,6 @@ public class CardService {
 
         User user = cardQueryService.getById(publicId);
 
-        // HTTP 활용해 데이터 불러오기
         String url = bankBaseApi + "creditCard/inquireSignUpCreditCardList";
 
         SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
@@ -259,21 +340,14 @@ public class CardService {
         try {
             ResponseEntity<String> resp = restTemplate.postForEntity(url, entity, String.class);
 
-//            // 1) 상태·헤더 로그
-//            System.out.println("[FinOpenAPI] HTTP Status=" + resp.getStatusCode());
-//            resp.getHeaders().forEach((k, v) -> System.out.println("[FinOpenAPI] Header " + k + ": " + v));
-//
-//            // 2) 바디 원문 + 예쁘게
             String raw = resp.getBody();
-//            System.out.println("[FinOpenAPI] RAW body: " + raw);
 
             try {
                 JsonNode pretty = objectMapper.readTree(raw);
                 String prettyJson = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(pretty);
-                System.out.println("[FinOpenAPI] Pretty body:\n" + prettyJson);
             } catch (Exception ignore) { /* RAW만 출력해도 OK */ }
 
-            //
+
             if (!resp.getStatusCode().is2xxSuccessful() || resp.getBody() == null) {
                 throw new IllegalStateException("FinOpenAPI 호출 실패: " + resp.getStatusCode());
             }
@@ -311,7 +385,6 @@ public class CardService {
             int tmpNum = random.nextInt(10);
             num += String.valueOf(tmpNum);
         }
-        //System.out.println("Random Number : " + num);
         return num;
     }
 
