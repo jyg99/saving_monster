@@ -62,7 +62,12 @@ public class AccountVerForm : MonoBehaviour, IScreenValidator
         else
         {
             // 폴백: GameManager에서 가져오기
-            currentPublicId = GameManager.instance?.GetPublicId() ?? "01K5RAMQMC51KTG4BACNRXVCDR";
+            currentPublicId = GameManager.instance?.GetPublicId();
+            if (string.IsNullOrEmpty(currentPublicId))
+            {
+                Debug.LogError("[AccountVerForm] publicId를 가져올 수 없습니다");
+                return;
+            }
         }
         
         Debug.Log($"[AccountVerForm] 초기화된 데이터:");

@@ -136,9 +136,9 @@ public class GameManager : MonoBehaviour
             return currentUserPublicId;
         }
         
-        // 4순위: 하드코딩된 폴백값 (최후의 수단, 개발/테스트용)
-        Debug.LogWarning("[GameManager] 폴백값 사용 - 실서비스에서는 위험!");
-        return "01K5RAMQMC51KTG4BACNRXVCDR";
+        // 모든 방법이 실패한 경우 null 반환 (로그인 필요)
+        Debug.LogWarning("[GameManager] publicId를 찾을 수 없습니다. 로그인이 필요합니다");
+        return null;
     }
     
     /// <summary>

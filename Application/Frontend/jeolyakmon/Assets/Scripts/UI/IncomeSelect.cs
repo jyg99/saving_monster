@@ -90,7 +90,21 @@ void OnEnable()
         string fullUrl = baseUrl.TrimEnd('/') + "/card/income";
 
         // GameManager에서 publicId 가져오기
-        string publicId = GameManager.instance?.GetPublicId() ?? "01K5RAMQMC51KTG4BACNRXVCDR";
+        if (GameManager.instance == null)
+        {
+            Debug.LogError("[IncomeSelect] GameManager 인스턴스가 없습니다. API 호출 중단");
+            SetIncomes(new List<IncomeData>());
+            yield break;
+        }
+        
+        string publicId = GameManager.instance.GetPublicId();
+        if (string.IsNullOrEmpty(publicId))
+        {
+            Debug.LogError("[IncomeSelect] publicId를 가져올 수 없습니다. 로그인이 필요합니다");
+            SetIncomes(new List<IncomeData>());
+            yield break;
+        }
+        
         Debug.Log($"[IncomeSelect] 사용할 publicId: {publicId}");
         
         // 새로운 API 스펙에 맞는 요청 바디 생성
