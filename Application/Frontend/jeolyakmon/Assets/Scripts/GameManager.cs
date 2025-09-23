@@ -34,7 +34,7 @@ public class GameManager : MonoBehaviour
             
             // 앱 시작 시 토큰 상태 확인
             Debug.Log("🚀 [GameManager] 앱 시작 - 토큰 상태 확인");
-            LogAllTokens();
+            TokenManager.LogTokenStatus();
         }
         else
         {
@@ -48,7 +48,7 @@ public class GameManager : MonoBehaviour
         if (pauseStatus)
         {
             Debug.Log("📱 [GameManager] 앱 일시정지");
-            LogAllTokens();
+            TokenManager.LogTokenStatus();
         }
     }
     
@@ -60,7 +60,7 @@ public class GameManager : MonoBehaviour
     private void OnDestroy()
     {
         Debug.Log("💀 [GameManager] GameManager 인스턴스 파괴 - 최종 토큰 상태");
-        LogAllTokens();
+        TokenManager.LogTokenStatus();
         
         SceneManager.sceneLoaded -= OnSceneLoadedGM;
     }
@@ -73,7 +73,7 @@ public class GameManager : MonoBehaviour
         // 회원가입 씬에서만 토큰 상태 확인
         if (scene.name.Contains("Signup") || scene.name.Contains("4."))
         {
-            LogAllTokens();
+            TokenManager.LogTokenStatus();
         }
         GameObject btnObj = GameObject.FindWithTag("ReturnMainBtn");
         if (btnObj != null)
@@ -100,27 +100,9 @@ public class GameManager : MonoBehaviour
     /// </summary>
     public static void CheckTokens()
     {
-        LogAllTokens();
+        TokenManager.LogTokenStatus();
     }
     
-    /// <summary>
-    /// 모든 토큰 정리 (로그인 시 중복 방지용)
-    /// </summary>
-    public static void ClearAllTokens()
-    {
-        try
-        {
-            // 메모리 저장소 토큰 정리 (모든 토큰이 메모리에만 저장됨)
-            int memoryTokenCount = memoryTokens.Count;
-            memoryTokens.Clear();
-            
-            Debug.Log($"[GameManager] 🧹 메모리 토큰 정리 완료 - {memoryTokenCount}개 삭제");
-        }
-        catch (Exception ex)
-        {
-            Debug.LogError($"[GameManager] 토큰 정리 실패: {ex.Message}");
-        }
-    }
     
     /// <summary>
     /// publicId 조회 (로그인 인증용) - 파일 우선, PIN 불필요
@@ -257,113 +239,4 @@ public class GameManager : MonoBehaviour
         }
     }
     
-    // JWT 토큰을 메모리에만 저장 (앱 종료 시 자동 삭제)
-    private static Dictionary<string, TokenData> memoryTokens = new Dictionary<string, TokenData>();
-    
-    [System.Serializable]
-    private class TokenData
-    {
-        public string token;
-        public string savedTime;
-        
-        public TokenData(string token, string savedTime)
-        {
-            this.token = token;
-            this.savedTime = savedTime;
-        }
-    }
-    
-    /// <summary>
-    /// 토큰 저장 - JWT는 메모리에만, 나머지는 PlayerPrefs에 저장
-    /// </summary>
-    public static void SaveTokenToFile(string tokenType, string token)
-    {
-        try
-        {
-            if (string.IsNullOrEmpty(tokenType) || string.IsNullOrEmpty(token))
-            {
-                Debug.LogError($"[GameManager] 토큰 저장 실패 - tokenType: '{tokenType}', token: '{(string.IsNullOrEmpty(token) ? "비어있음" : "존재")}'");
-                return;
-            }
-            
-            string savedTime = System.DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ");
-            
-            // 모든 토큰을 메모리에만 저장 (보안 최우선)
-            memoryTokens[tokenType] = new TokenData(token, savedTime);
-            
-            if (tokenType.Contains("jwt"))
-            {
-                Debug.Log($"[GameManager] ✅ JWT 토큰 메모리 저장 - {tokenType} (길이: {token.Length})");
-            }
-            else if (tokenType == "refresh_token")
-            {
-                Debug.Log($"[GameManager] ✅ Refresh 토큰 메모리 저장 - {tokenType} (길이: {token.Length}) [보안 강화: 앱 종료 시 삭제]");
-            }
-            else
-            {
-                Debug.Log($"[GameManager] ✅ 액세스 토큰 메모리 저장 - {tokenType} (길이: {token.Length})");
-            }
-        }
-        catch (Exception ex)
-        {
-            Debug.LogError($"[GameManager] 토큰 저장 실패: {ex.Message}");
-        }
-    }
-    
-    /// <summary>
-    /// 토큰 로드 - JWT는 메모리에서, 나머지는 PlayerPrefs에서 로드
-    /// </summary>
-    public static string LoadTokenFromFile(string tokenType)
-    {
-        try
-        {
-            // 모든 토큰을 메모리에서 로드 (보안 강화)
-            if (memoryTokens.ContainsKey(tokenType))
-            {
-                var tokenData = memoryTokens[tokenType];
-                Debug.Log($"[GameManager] 토큰 메모리 로드 성공 - {tokenType}");
-                return tokenData.token;
-            }
-            else
-            {
-                Debug.Log($"[GameManager] 토큰이 메모리에 없음 - {tokenType} [앱 재시작으로 삭제됨]");
-                return "";
-            }
-        }
-        catch (Exception ex)
-        {
-            Debug.LogError($"[GameManager] 토큰 로드 실패: {ex.Message}");
-            return "";
-        }
-    }
-    
-    /// <summary>
-    /// 메모리에 저장된 JWT 토큰 목록 확인
-    /// </summary>
-    public static void LogMemoryTokens()
-    {
-        Debug.Log($"[GameManager] 📋 메모리 토큰 상태 (총 {memoryTokens.Count}개):");
-        foreach (var kvp in memoryTokens)
-        {
-            Debug.Log($"  - {kvp.Key}: 길이 {kvp.Value.token.Length}, 저장 시간 {kvp.Value.savedTime}");
-        }
-    }
-    
-    /// <summary>
-    /// 저장된 모든 토큰 상태 확인 (영구 저장소 + 메모리)
-    /// </summary>
-    public static void LogAllTokens()
-    {
-        Debug.Log($"🔍 [GameManager] 토큰 상태: 메모리 {memoryTokens.Count}개 (모든 토큰 메모리 저장으로 보안 강화)");
-        
-        // 상세 정보는 필요시에만 출력
-        if (memoryTokens.Count == 0)
-        {
-            Debug.Log("   📭 모든 토큰 삭제됨 (정상: 앱 재시작 또는 로그아웃)");
-        }
-        else if (memoryTokens.Count > 0)
-        {
-            Debug.Log($"   💾 활성 토큰: [{string.Join(", ", memoryTokens.Keys)}]");
-        }
-    }
 }

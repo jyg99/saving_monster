@@ -28,7 +28,7 @@ public class CardSelect : MonoBehaviour
     [Header("API 설정")]
     [SerializeField] private string apiUrl = "http://localhost:8080/api/card/init";
     [SerializeField, TextArea] private string apiRequestBody = @"{ ""public_id"": ""10"" }";
-    [SerializeField] private string bearerToken = "";
+    // bearerToken 제거됨 - TokenManager가 자동으로 처리
     [SerializeField] private int requestTimeoutSec = 10;
 
     UIDocument _doc;
@@ -148,9 +148,8 @@ public class CardSelect : MonoBehaviour
             req.SetRequestHeader("Content-Type", "application/json");
             req.SetRequestHeader("Accept", "application/json");
 
-            var trimmedToken = string.IsNullOrWhiteSpace(bearerToken) ? "" : bearerToken.Trim();
-            if (!string.IsNullOrEmpty(trimmedToken))
-                req.SetRequestHeader("Authorization", $"Bearer {trimmedToken}");
+            // TokenManager를 통한 자동 인증 헤더 추가
+            ApiHelper.AddAuthorizationHeader(req);
 
             req.timeout = Mathf.Max(1, requestTimeoutSec);
 
