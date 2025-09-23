@@ -37,6 +37,7 @@ public class MonthlyClosedJobConfig {
     private final JobExecutionListener jobLogger;
     private final StepExecutionListener stepLogger;
     private final ChunkListener chunkLogger;
+    private final SkipListener<Object,Object> skipLogger;
 
     @Bean
     public Job monthlyClosedJob() {
@@ -50,13 +51,17 @@ public class MonthlyClosedJobConfig {
     public Step monthlyClosedPartitionedStep() {
         return new StepBuilder("monthlyClosedPartitionedStep", jobRepository)
                 .partitioner("monthlyClosedChunkStep", grid -> {
-                    var ids = userRepository.findAll().stream().map(User::getId).toList();
+                    List<Long> ids = userRepository.findAllIds();
+                    log.info("[partition] daily: totalUsers={}", ids.size());
                     Map<String, ExecutionContext> map = new HashMap<>();
                     int gridSize = 8, size = Math.max(1, ids.size()/gridSize + 1);
-                    for (int i=0,p=0;i<ids.size();i+=size,p++){
+                    for (int i = 0, p = 0; i < ids.size(); i += size, p++) {
+                        int to = Math.min(i + size, ids.size());
+                        var slice = new java.util.ArrayList<>(ids.subList(i, to)); // Serializable
+
                         ExecutionContext ec = new ExecutionContext();
-                        ec.put("userIds", ids.subList(i, Math.min(i+size, ids.size())));
-                        map.put("part-"+p, ec);
+                        ec.put("userIds", slice);
+                        map.put("part-" + p, ec);
                     }
                     return map;
                 })
@@ -75,6 +80,7 @@ public class MonthlyClosedJobConfig {
                 .faultTolerant().retryLimit(2).retry(Exception.class).skipLimit(50).skip(Exception.class)
                 .listener(stepLogger)
                 .listener(chunkLogger)
+                .listener(skipLogger)
                 .build();
     }
 

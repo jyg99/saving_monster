@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+  <!-- 콘솔 -->
+  <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+      <!-- ↓ %wEx 제거, %ex{full} 사용 -->
+      <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n%ex{full}</pattern>
+    </encoder>
+  </appender>
+
+  <!-- 배치 전용 파일 (롤링) -->
+  <appender name="BATCH_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>logs/batch.log</file>
+    <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+      <fileNamePattern>logs/batch.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+      <maxFileSize>50MB</maxFileSize>
+      <maxHistory>30</maxHistory>
+    </rollingPolicy>
+    <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+      <!-- ↓ 동일하게 수정 -->
+      <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level %logger{36} - %msg%n%ex{full}</pattern>
+    </encoder>
+  </appender>
+
+  <!-- 비동기 래퍼 -->
+  <appender name="BATCH_ASYNC" class="ch.qos.logback.classic.AsyncAppender">
+    <appender-ref ref="BATCH_FILE"/>
+    <queueSize>1024</queueSize>
+    <discardingThreshold>0</discardingThreshold>
+  </appender>
+
+  <root level="INFO">
+    <appender-ref ref="CONSOLE"/>
+  </root>
+
+  <logger name="com.ssafy.jeolyakmon.batch" level="INFO" additivity="true">
+    <appender-ref ref="BATCH_ASYNC"/>
+  </logger>
+
+  <logger name="org.springframework.batch" level="INFO" additivity="true">
+    <appender-ref ref="BATCH_ASYNC"/>
+  </logger>
+
+</configuration>

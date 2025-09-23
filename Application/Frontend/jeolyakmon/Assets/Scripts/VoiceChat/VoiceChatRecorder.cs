@@ -9,10 +9,7 @@ using UnityEngine.Networking;
 using UnityEngine.UI;
 using TMPro;
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine.EventSystems;
-using UnityEngine.UI;
-using TMPro;
 
 public class VoiceChatRecorder : MonoBehaviour
 {

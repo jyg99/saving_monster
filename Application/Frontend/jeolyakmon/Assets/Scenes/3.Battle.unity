@@ -1714031,11 +1714031,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5154204969113357740, guid: a37a58237d4169249860a5e6c44299ef, type: 3}
       propertyPath: uuid
-      value: 01K5DD2H2FS5VK0S3SEHN5PFY4
+      value: 01K5QKJJPMZDM1E89Y7BVWQKSH
       objectReference: {fileID: 0}
     - target: {fileID: 5154204969113357740, guid: a37a58237d4169249860a5e6c44299ef, type: 3}
       propertyPath: baseUrl
       value: https://j13c106.p.ssafy.io/api/
+      objectReference: {fileID: 0}
+    - target: {fileID: 5154204969113357740, guid: a37a58237d4169249860a5e6c44299ef, type: 3}
+      propertyPath: currentPetId
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5154204969113357740, guid: a37a58237d4169249860a5e6c44299ef, type: 3}
       propertyPath: returnHomeBtn

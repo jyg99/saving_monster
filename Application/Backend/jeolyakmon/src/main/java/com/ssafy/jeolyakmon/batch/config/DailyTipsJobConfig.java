@@ -2,12 +2,15 @@ package com.ssafy.jeolyakmon.batch.config;
 
 import com.ssafy.jeolyakmon.common.repository.UserRepository;
 import com.ssafy.jeolyakmon.entity.User;
+import com.ssafy.jeolyakmon.report.exception.DuplicateDailyAdviceException;
 import com.ssafy.jeolyakmon.report.service.ReportService;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.ChunkListener;
+import org.springframework.batch.core.SkipListener;
 import org.springframework.batch.item.ExecutionContext;
 import org.springframework.batch.item.ItemProcessor;
 import org.springframework.batch.item.ItemReader;
@@ -24,18 +27,27 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.batch.core.Step;
+import java.util.stream.Collectors;
 
 @Configuration
 @RequiredArgsConstructor
+@Slf4j
 public class DailyTipsJobConfig {
 
     private final JobRepository jobRepository;
     private final PlatformTransactionManager tm;
     private final UserRepository userRepository;
-    private final ReportService reportService;          // ⬅️ 서비스 재사용
+    private final ReportService reportService;
     private final JobExecutionListener jobLogger;
     private final StepExecutionListener stepLogger;
     private final ChunkListener chunkLogger;
+    private final SkipListener<Object,Object> skipLogger;
+
+    @Value("${batch.daily.grid-size:8}")
+    private int gridSize;
+
+    @Value("${batch.daily.chunk-size:50}")
+    private int chunkSize;
 
     @Bean
     public Job dailyTipsJob() {
@@ -49,12 +61,20 @@ public class DailyTipsJobConfig {
     public Step dailyPartitionedStep() {
         return new StepBuilder("dailyPartitionedStep", jobRepository)
                 .partitioner("dailyChunkStep", grid -> {
-                    var ids = userRepository.findAll().stream().map(User::getId).toList();
+                    // ID만 조회 권장 (findAllIds()로 교체)
+                    List<Long> ids = userRepository.findAllIds();
+                    log.info("[partition] daily: totalUsers={}", ids.size());
+
                     Map<String, ExecutionContext> map = new HashMap<>();
-                    int gridSize = 8, size = Math.max(1, ids.size() / gridSize + 1);
+                    if (ids.isEmpty()) return map;
+
+                    int size = (ids.size() + gridSize - 1) / gridSize; // ceil
                     for (int i = 0, p = 0; i < ids.size(); i += size, p++) {
+                        int to = Math.min(i + size, ids.size());
+                        var slice = new java.util.ArrayList<>(ids.subList(i, to)); // Serializable
+
                         ExecutionContext ec = new ExecutionContext();
-                        ec.put("userIds", ids.subList(i, Math.min(i + size, ids.size())));
+                        ec.put("userIds", slice);
                         map.put("part-" + p, ec);
                     }
                     return map;
@@ -67,21 +87,22 @@ public class DailyTipsJobConfig {
     @Bean
     public Step dailyChunkStep() {
         return new StepBuilder("dailyChunkStep", jobRepository)
-                .<Long, Long>chunk(50, tm)                    // ⬅️ 결과타입 Long(Long)
+                .<Long, Long>chunk(chunkSize, tm)
                 .reader(dailyUserReader(null))
                 .processor(dailyProcessor(null))
-                .writer(items -> { /* no-op: 저장은 서비스 내부에서 */ }) // ⬅️ no-op writer
-                .faultTolerant().retryLimit(2).retry(Exception.class).skipLimit(50).skip(Exception.class)
+                .writer(items -> { /* no-op: 서비스 내부 저장 */ })
+                .faultTolerant()
+                .retryLimit(2).retry(Exception.class)
+                .skipLimit(50).skip(Exception.class)
                 .listener(stepLogger)
                 .listener(chunkLogger)
+                .listener(skipLogger)
                 .build();
     }
 
     @Bean
     @StepScope
-    public ItemReader<Long> dailyUserReader(
-            @Value("#{stepExecutionContext['userIds']}") List<Long> ids
-    ) {
+    public ItemReader<Long> dailyUserReader(@Value("#{stepExecutionContext['userIds']}") List<Long> ids) {
         return new IteratorItemReader<>(ids == null ? List.of() : ids);
     }
 
@@ -91,18 +112,17 @@ public class DailyTipsJobConfig {
             @Value("#{jobParameters['targetDate']}") String targetDate
     ) {
         return userId -> {
-            var user = userRepository.findById(userId).orElse(null);
+            User user = userRepository.findById(userId).orElse(null);
             if (user == null) return null;
-
             try {
-                // ⬇️ 서비스가 AI 호출/해시 중복체크/최대 5개 저장까지 처리
                 reportService.generateDailyReports(user.getPublicId());
-                return userId; // 성공 사용자 id
-            } catch (Exception e) {
-                // DuplicateDailyAdviceException 등은 skip 처리
-                // (로깅은 전역 step/chunk 로거로도 충분)
+                return userId;
+            } catch (DuplicateDailyAdviceException e) {
                 return null;
+            } catch (Exception e) {
+                throw e;     // 재시도/스킵 정책 적용
             }
         };
     }
 }
+
