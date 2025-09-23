@@ -17,7 +17,7 @@ using Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.OpenSsl;
 using Org.BouncyCastle.Asn1.X509;
 
-public class PinForm : MonoBehaviour
+public class PinForm : MonoBehaviour, IScreenValidator
 {
     // 영구 저장 폴더 경로 (플랫폼별 안전한 앱 전용 경로)
     private static string KeyDir     => Path.Combine(Application.persistentDataPath, "keys");
@@ -37,34 +37,48 @@ public class PinForm : MonoBehaviour
             var root = doc.rootVisualElement;
             nextBtn = root?.Q<Button>("NextBtn");
             pinHidden = root?.Q<TextField>("PinHidden");
-            if (nextBtn != null)
-            {
-                nextBtn.clicked -= OnNextClicked;
-                nextBtn.clicked += OnNextClicked;
-            }
+        // NextBtn은 AppRouter에서 처리됨
+        Debug.Log("[PinForm] NextBtn은 AppRouter에서 처리됨");
         }
+    }
+
+    // IScreenValidator 구현
+    public void StartValidation(System.Action<bool, string> callback)
+    {
+        var pin = pinHidden != null ? (pinHidden.value ?? "").Trim() : "";
+        Debug.Log($"[PinForm] PIN 검증 시작, pin='{pin}' (len={pin.Length})");
+
+        // ✅ 조건 1: PIN 입력 필수
+        if (string.IsNullOrEmpty(pin))
+        {
+            Debug.LogWarning("[PinForm] PIN을 입력해주세요.");
+            callback(false, "PIN을 입력해주세요.");
+            return;
+        }
+
+        // ✅ 조건 2: 6자리 숫자 형식
+        bool isDigits = true;
+        for (int i = 0; i < pin.Length; i++) if (!char.IsDigit(pin[i])) { isDigits = false; break; }
+        if (pin.Length != 6 || !isDigits)
+        {
+            Debug.LogWarning("[PinForm] PIN 형식이 올바르지 않습니다 (숫자 6자리 필수)");
+            callback(false, "PIN은 숫자 6자리로 입력해주세요.");
+            return;
+        }
+
+        // ✅ 조건 3: 서버 키 등록 성공
+        Debug.Log("[PinForm] PIN 형식 검증 통과 - 서버 등록 시작");
+        Enroll(pin, callback);
     }
 
     void OnNextClicked()
     {
-        var pin = pinHidden != null ? (pinHidden.value ?? "").Trim() : "";
-        Debug.Log($"[PinForm] Next clicked, pin='{pin}' (len={pin.Length})");
-
-        // 간단한 검증: 숫자 6자리 고정
-        bool isDigits = true;
-        for (int i = 0; i < pin.Length; i++) if (!char.IsDigit(pin[i])) { isDigits = false; break; }
-        if (string.IsNullOrEmpty(pin) || pin.Length != 6 || !isDigits)
-        {
-            Debug.LogWarning("[PinForm] PIN 형식이 올바르지 않습니다 (숫자 6자리 필수)");
-            return;
-        }
-
-        // PIN을 사용한 키 생성 및 암호화 저장
-        Enroll(pin);
+        Debug.Log("[PinForm] NextBtn 클릭 -> AppRouter에서 처리됨");
+        // AppRouter가 StartValidation을 호출할 예정
     }
     
 
-    public async void Enroll(string userPin)
+    public async void Enroll(string userPin, System.Action<bool, string> callback = null)
     {
         // 회원가입 시에는 SignupService에서 서버로부터 받은 실제 publicId 사용
         string publicId = null;
@@ -127,23 +141,19 @@ public class PinForm : MonoBehaviour
             {
                 Debug.Log($"▶ status {req.responseCode}");
                 Debug.Log($"▶ response {req.downloadHandler.text}");
+                Debug.Log("[PinForm] ✅ PIN 등록 성공! AppRouter로 성공 콜백 전달");
 
-                // 성공 시 다음 단계로 이동: PIN → AccountForm (안전 가드)
-                if (this == null || gameObject == null)
-                {
-                    Debug.Log("[PinForm] 완료 콜백 시점에 PinForm이 파괴됨. 네비게이션 스킵");
-                    return;
-                }
-                var router = UnityEngine.Object.FindFirstObjectByType<AppRouter>();
-                if (router != null)
-                {
-                    router.Navigate("AccountForm");
-                }
+                // AppRouter로 성공 결과 전달
+                callback?.Invoke(true, "PIN 등록 완료");
             }
             else
             {
                 Debug.LogError($"Request failed: {req.error}");
                 Debug.LogError($"Body: {req.downloadHandler?.text}");
+                Debug.LogError("[PinForm] ❌ PIN 등록 실패");
+
+                // AppRouter로 실패 결과 전달
+                callback?.Invoke(false, $"PIN 등록 실패: {req.error}");
             }
         }
     }

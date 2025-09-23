@@ -96,7 +96,8 @@ public class CardSelect : MonoBehaviour
             sv.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
         }
 
-        _selectAll?.RegisterValueChangedCallback(OnSelectAllChanged);
+        // 카드 선택 기능 비활성화 - SelectAll 이벤트 제거
+        // _selectAll?.RegisterValueChangedCallback(OnSelectAllChanged);
 
         _nextBtn = _scope.Q<Button>("NextBtn");
         if (_nextBtn != null)
@@ -105,17 +106,11 @@ public class CardSelect : MonoBehaviour
             _nextBtn.clicked += GoNext;
         }
 
-        if (useApi) StartCoroutine(FetchCardsFromApi());
-        else
-        {
-            string dummyJson = @"
-            [
-            { ""cardNo"": ""1003198565339181"", ""cvc"": ""149"", ""cardIssuerName"": ""롯데카드"", ""cardName"": ""디지로카 SEOUL"", ""cardExpiryDate"": ""20290409"" },
-            { ""cardNo"": ""1005518816096479"", ""cvc"": ""725"", ""cardIssuerName"": ""신한카드"", ""cardName"": ""신한 TRAVEL 카드"", ""cardExpiryDate"": ""20290403"" },
-            { ""cardNo"": ""2001112233445566"", ""cvc"": ""111"", ""cardIssuerName"": ""KB국민카드"", ""cardName"": ""KB 스타 GOLD"", ""cardExpiryDate"": ""20251231"" }
-            ]";
-            SetCardsFromJson(dummyJson);
-        }
+        // 카드 선택 기능 비활성화 - 데이터 로딩 건너뛰기
+        Debug.Log("[CardSelect] 카드 선택 기능이 비활성화되어 데이터 로딩을 건너뜁니다.");
+        
+        // 빈 리스트로 설정하여 UI 표시 없음
+        SetCards(new List<CardData>());
 
         // 화면 리사이즈/회전에 맞춰 전체 요소 재스케일
         root.RegisterCallback<GeometryChangedEvent>(_ => _resizer?.SendMessage("Apply"));
@@ -211,10 +206,11 @@ public class CardSelect : MonoBehaviour
         row.Add(name);
         row.Add(sub);
 
-        row.RegisterCallback<ClickEvent>(evt =>
-        {
-            if (row.userData is int idx) ToggleIndex(idx);
-        });
+        // 카드 선택 기능 비활성화 - 클릭 이벤트 제거
+        // row.RegisterCallback<ClickEvent>(evt =>
+        // {
+        //     if (row.userData is int idx) ToggleIndex(idx);
+        // });
 
         return row;
     }
@@ -227,9 +223,9 @@ public class CardSelect : MonoBehaviour
         row.Q<Label>("name").text = string.IsNullOrEmpty(d.cardName) ? "카드이름" : d.cardName;
         row.Q<Label>("sub").text  = $"{ShortNo(d.cardNo)}, {d.cardIssuerName ?? ""}";
 
-        bool isSel = _selIndices.Contains(index);
-        row.EnableInClassList("selected-card", isSel);
-        row.EnableInClassList("card", !isSel);
+        // 카드 선택 기능 비활성화 - 모든 카드를 비선택 상태로 표시
+        row.EnableInClassList("selected-card", false);
+        row.EnableInClassList("card", true);
 
         float listH = _list.worldBound.height;
         if (listH > 0f)
@@ -324,15 +320,11 @@ public class CardSelect : MonoBehaviour
 
     void GoNext()
     {
-        var cardNos = _selIndices
-            .Where(i => i >= 0 && i < _items.Count)
-            .Select(i => _items[i]?.cardNo)
-            .Where(s => !string.IsNullOrEmpty(s))
-            .Distinct()
-            .ToList();
-
-        RouteData.SelectedCardNos = new List<string>(cardNos);
-        Debug.Log($"[CardSelect] Next → RouteData.SelectedCardNos[{cardNos.Count}] = [{string.Join(", ", cardNos)}]");
+        // 카드 선택 기능 비활성화 - 바로 다음 단계로 이동
+        Debug.Log("[CardSelect] 카드 선택 기능이 비활성화됨 - IncomeSelect로 바로 이동");
+        
+        // 빈 리스트로 설정
+        RouteData.SelectedCardNos = new List<string>();
 
         var router = UnityEngine.Object.FindFirstObjectByType<AppRouter>();
         if (router != null) router.Navigate("IncomeSelect");

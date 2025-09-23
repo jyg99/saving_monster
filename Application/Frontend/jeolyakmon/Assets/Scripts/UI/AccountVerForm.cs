@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UIElements;
 
-public class AccountVerForm : MonoBehaviour
+public class AccountVerForm : MonoBehaviour, IScreenValidator
 {
     [Header("API")]
     [SerializeField] private string startApiUrl = "http://J13C106.p.ssafy.io:8080/api/kyc/one-won/start";
@@ -88,13 +88,169 @@ public class AccountVerForm : MonoBehaviour
         pinHidden = root.Q<TextField>("PinHidden");
         Debug.Log($"[AccountVerForm] UI wired: PinHidden={(pinHidden!=null)}");
         
-        if (nextBtn != null)
+        // NextBtn은 AppRouter에서 처리됨
+        Debug.Log("[AccountVerForm] NextBtn은 AppRouter에서 처리됨");
+    }
+
+    // IScreenValidator 구현
+    public void StartValidation(System.Action<bool, string> callback)
+    {
+        string authCode = pinHidden?.value?.Trim() ?? "";
+        
+        Debug.Log($"[AccountVerForm] 1원 인증 검증 시작: '{authCode}'");
+
+        // ✅ 조건 1: 인증코드 입력 필수
+        if (string.IsNullOrEmpty(authCode))
         {
-            nextBtn.clicked += () =>
+            Debug.LogWarning("[AccountVerForm] 1원 인증 코드를 입력해주세요.");
+            callback(false, "1원 인증 코드를 입력해주세요.");
+            return;
+        }
+
+        // ✅ 조건 2: 인증코드 형식 검증 (숫자만)
+        bool isDigits = true;
+        for (int i = 0; i < authCode.Length; i++) 
+        {
+            if (!char.IsDigit(authCode[i])) 
+            { 
+                isDigits = false; 
+                break; 
+            }
+        }
+        
+        if (!isDigits)
+        {
+            Debug.LogWarning("[AccountVerForm] 1원 인증 코드는 숫자만 입력해주세요.");
+            callback(false, "1원 인증 코드는 숫자만 입력해주세요.");
+            return;
+        }
+
+        // ✅ 조건 3: 서버 인증 성공
+        Debug.Log("[AccountVerForm] 인증코드 형식 검증 통과 - 서버 인증 시작");
+        VerifyAccountWithCallback(authCode, callback);
+    }
+
+    void VerifyAccountWithCallback(string authCode, System.Action<bool, string> callback)
+    {
+        Debug.Log($"[AccountVerForm] 콜백 버전 인증 시작: '{authCode}'");
+        
+        if (string.IsNullOrEmpty(authCode))
+        {
+            Debug.LogError("[AccountVerForm] authCode가 없습니다.");
+            callback(false, "인증 코드가 없습니다.");
+            return;
+        }
+        
+        Debug.Log("[AccountVerForm] PostVerifyKycWithCallback 코루틴 시작");
+        StartCoroutine(PostVerifyKycWithCallback(currentPublicId, currentAccountNo, authCode, callback));
+    }
+
+    IEnumerator PostVerifyKycWithCallback(string publicId, string accountNo, string authCode, System.Action<bool, string> callback)
+    {
+        Debug.Log($"[AccountVerForm] 콜백 버전 PostVerifyKyc 시작: publicId='{publicId}', accountNo='{accountNo}', authCode='{authCode}'");
+        
+        if (string.IsNullOrWhiteSpace(verifyApiUrl))
+        {
+            Debug.LogError("[AccountVerForm] verifyApiUrl이 비어있음!");
+            callback(false, "API URL이 설정되지 않았습니다.");
+            yield break;
+        }
+
+        // baseUrl을 기준으로 최종 URL을 구성한다
+        string baseUrl = GameManager.instance?.baseUrl ?? "http://J13C106.p.ssafy.io:8080/api/";
+        string endpointVerify = verifyApiUrl;
+        try
+        {
+            int idx = verifyApiUrl.IndexOf("/api/", System.StringComparison.OrdinalIgnoreCase);
+            if (idx >= 0)
             {
-                Debug.Log("[AccountVerForm] 확인 버튼 클릭 - 계좌 인증 검증 시작");
-                VerifyAccount();
-            };
+                endpointVerify = verifyApiUrl.Substring(idx + 5);
+            }
+            else if (verifyApiUrl.StartsWith("http", System.StringComparison.OrdinalIgnoreCase))
+            {
+                var uri = new System.Uri(verifyApiUrl);
+                endpointVerify = uri.AbsolutePath.TrimStart('/');
+            }
+            else
+            {
+                endpointVerify = verifyApiUrl.TrimStart('/');
+            }
+        }
+        catch { endpointVerify = verifyApiUrl.TrimStart('/'); }
+
+        string fullVerifyUrl = baseUrl.TrimEnd('/') + "/" + endpointVerify;
+
+        // 요청 바디
+        string body = "{\"publicId\":\"" + Escape(publicId) + "\",\"accountNo\":\"" + Escape(accountNo) + "\",\"authCode\":\"" + Escape(authCode) + "\"}";
+        Debug.Log($"[AccountVerForm] 콜백 버전 요청 바디: {body}");
+
+        using (var req = new UnityWebRequest(fullVerifyUrl, "POST"))
+        {
+            var bodyRaw = Encoding.UTF8.GetBytes(body);
+            req.uploadHandler   = new UploadHandlerRaw(bodyRaw);
+            req.downloadHandler = new DownloadHandlerBuffer();
+            req.SetRequestHeader("Content-Type", "application/json");
+            req.SetRequestHeader("Accept", "application/json");
+            req.timeout = Mathf.Max(1, requestTimeoutSec);
+
+            Debug.Log($"[AccountVerForm] 콜백 버전 계좌 인증 검증 요청 시작: {fullVerifyUrl}");
+
+            yield return req.SendWebRequest();
+            
+            var rawVerifyBody = req.downloadHandler != null ? req.downloadHandler.text : null;
+            Debug.Log($"[AccountVerForm] 콜백 버전 응답: {rawVerifyBody}");
+
+#if UNITY_2020_2_OR_NEWER
+            bool hasError = req.result != UnityWebRequest.Result.Success;
+#else
+            bool hasError = req.isNetworkError || req.isHttpError;
+#endif
+            if (hasError)
+            {
+                string errorMsg = $"계좌 인증 실패: {req.error}";
+                Debug.LogError($"[AccountVerForm] {errorMsg}");
+                callback(false, errorMsg);
+                yield break;
+            }
+
+            var responseText = rawVerifyBody;
+            Debug.Log($"[AccountVerForm] 콜백 버전 계좌 인증 검증 응답: {responseText}");
+
+            // 응답 파싱 (1) 기존 형태(statusCode/message) 시도
+            bool parsed = false;
+            try
+            {
+                var verifyResponse = JsonUtility.FromJson<AccountVerifyResponse>(responseText);
+                if (verifyResponse != null && (verifyResponse.statusCode == 200 || verifyResponse.statusCode == 201))
+                {
+                    Debug.Log($"[AccountVerForm] ✅ 콜백 버전 Verify 성공(statusCode): {verifyResponse.statusCode}");
+                    callback(true, "계좌 인증 완료");
+                    parsed = true;
+                }
+            }
+            catch {}
+
+            // 응답 파싱 (2) SUCCESS 포맷(status/transactionUniqueNo/accountNo)
+            if (!parsed)
+            {
+                try
+                {
+                    var basic = JsonUtility.FromJson<VerifySuccessBasic>(responseText);
+                    if (basic != null && string.Equals(basic.status, "SUCCESS", System.StringComparison.OrdinalIgnoreCase))
+                    {
+                        Debug.Log($"[AccountVerForm] ✅ 콜백 버전 Verify 성공(status): {basic.status}");
+                        callback(true, "계좌 인증 완료");
+                        parsed = true;
+                    }
+                }
+                catch {}
+            }
+
+            if (!parsed)
+            {
+                Debug.LogWarning("[AccountVerForm] ⚠️ 콜백 버전 Verify 응답 형식을 인식하지 못했습니다.");
+                callback(false, "서버 응답을 해석할 수 없습니다.");
+            }
         }
     }
 
@@ -407,7 +563,8 @@ public class AccountVerForm : MonoBehaviour
                         if (router != null)
                         {
                             navigatedToPin = true;
-                            router.Navigate("CardSelect");
+                            // 카드 선택 기능 비활성화로 인해 IncomeSelect로 바로 이동
+                            router.Navigate("IncomeSelect");
                         }
                     }
                     parsed = true;
@@ -430,7 +587,8 @@ public class AccountVerForm : MonoBehaviour
                             if (router != null)
                             {
                                 navigatedToPin = true;
-                                router.Navigate("CardSelect");
+                                // 카드 선택 기능 비활성화로 인해 IncomeSelect로 바로 이동
+                                router.Navigate("IncomeSelect");
                             }
                         }
                         parsed = true;
