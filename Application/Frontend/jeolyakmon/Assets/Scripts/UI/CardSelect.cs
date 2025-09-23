@@ -96,8 +96,8 @@ public class CardSelect : MonoBehaviour
             sv.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
         }
 
-        // 카드 선택 기능 비활성화 - SelectAll 이벤트 제거
-        // _selectAll?.RegisterValueChangedCallback(OnSelectAllChanged);
+        // SelectAll 이벤트 등록
+        _selectAll?.RegisterValueChangedCallback(OnSelectAllChanged);
 
         _nextBtn = _scope.Q<Button>("NextBtn");
         if (_nextBtn != null)
@@ -106,11 +106,11 @@ public class CardSelect : MonoBehaviour
             _nextBtn.clicked += GoNext;
         }
 
-        // 카드 선택 기능 비활성화 - 데이터 로딩 건너뛰기
-        Debug.Log("[CardSelect] 카드 선택 기능이 비활성화되어 데이터 로딩을 건너뜁니다.");
+        // 카드 데이터 로딩
+        Debug.Log("[CardSelect] 카드 데이터를 로딩합니다.");
         
-        // 빈 리스트로 설정하여 UI 표시 없음
-        SetCards(new List<CardData>());
+        // API에서 카드 데이터 가져오기
+        StartCoroutine(FetchCardsFromApi());
 
         // 화면 리사이즈/회전에 맞춰 전체 요소 재스케일
         root.RegisterCallback<GeometryChangedEvent>(_ => _resizer?.SendMessage("Apply"));
@@ -119,6 +119,7 @@ public class CardSelect : MonoBehaviour
     void OnDisable()
     {
         if (_nextBtn != null) _nextBtn.clicked -= GoNext;
+        if (_selectAll != null) _selectAll.UnregisterValueChangedCallback(OnSelectAllChanged);
     }
 
     private IEnumerator FetchCardsFromApi()
@@ -206,11 +207,11 @@ public class CardSelect : MonoBehaviour
         row.Add(name);
         row.Add(sub);
 
-        // 카드 선택 기능 비활성화 - 클릭 이벤트 제거
-        // row.RegisterCallback<ClickEvent>(evt =>
-        // {
-        //     if (row.userData is int idx) ToggleIndex(idx);
-        // });
+        // 카드 클릭 이벤트 등록
+        row.RegisterCallback<ClickEvent>(evt =>
+        {
+            if (row.userData is int idx) ToggleIndex(idx);
+        });
 
         return row;
     }
@@ -223,8 +224,9 @@ public class CardSelect : MonoBehaviour
         row.Q<Label>("name").text = string.IsNullOrEmpty(d.cardName) ? "카드이름" : d.cardName;
         row.Q<Label>("sub").text  = $"{ShortNo(d.cardNo)}, {d.cardIssuerName ?? ""}";
 
-        // 카드 선택 기능 비활성화 - 모든 카드를 비선택 상태로 표시
-        row.EnableInClassList("selected-card", false);
+        // 카드 선택 상태 표시
+        bool isSelected = _selIndices.Contains(index);
+        row.EnableInClassList("selected-card", isSelected);
         row.EnableInClassList("card", true);
 
         float listH = _list.worldBound.height;
@@ -320,11 +322,16 @@ public class CardSelect : MonoBehaviour
 
     void GoNext()
     {
-        // 카드 선택 기능 비활성화 - 바로 다음 단계로 이동
-        Debug.Log("[CardSelect] 카드 선택 기능이 비활성화됨 - IncomeSelect로 바로 이동");
+        // 선택된 카드들의 번호를 RouteData에 저장
+        var selectedCardNos = new List<string>();
+        foreach (var card in _selected)
+        {
+            if (!string.IsNullOrEmpty(card.cardNo))
+                selectedCardNos.Add(card.cardNo);
+        }
         
-        // 빈 리스트로 설정
-        RouteData.SelectedCardNos = new List<string>();
+        RouteData.SelectedCardNos = selectedCardNos;
+        Debug.Log($"[CardSelect] {selectedCardNos.Count}개 카드 선택됨 - IncomeSelect로 이동");
 
         var router = UnityEngine.Object.FindFirstObjectByType<AppRouter>();
         if (router != null) router.Navigate("IncomeSelect");

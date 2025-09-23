@@ -39,11 +39,6 @@ public class AccountFormController : MonoBehaviour, IScreenValidator
     void OnDisable()
     {
         // 이벤트 정리
-        if (nextBtn != null)
-        {
-            nextBtn.clicked -= ValidateAndProceed;
-        }
-
         if (accountField != null)
         {
             accountField.UnregisterValueChangedCallback(OnAccountFieldChanged);
