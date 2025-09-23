@@ -39,7 +39,7 @@ public class PetStatsServiceImpl implements PetStatsService {
                 .def(1)
                 .spd(10)
                 .crit(0)
-                .updatedAt(Instant.now())
+                .updatedAt(LocalDateTime.now())
                 .build();
 
         // --- 3. 데이터베이스 저장 ---
@@ -67,7 +67,7 @@ public class PetStatsServiceImpl implements PetStatsService {
                 .def(petStats.getDef())
                 .spd(petStats.getSpd())
                 .crit(petStats.getCrit())
-                .updatedAt(LocalDateTime.ofInstant(petStats.getUpdatedAt(), ZoneId.systemDefault()))
+                .updatedAt(petStats.getUpdatedAt())
                 .build();
     }
 
@@ -97,7 +97,7 @@ public class PetStatsServiceImpl implements PetStatsService {
                 .def(petStats.getDef())
                 .spd(petStats.getSpd())
                 .crit(petStats.getCrit())
-                .updatedAt(LocalDateTime.ofInstant(petStats.getUpdatedAt(), ZoneId.systemDefault()))
+                .updatedAt(petStats.getUpdatedAt())
                 .build();
     }
 

@@ -3,6 +3,7 @@ package com.ssafy.jeolyakmon.entity;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 import lombok.*;
 
@@ -23,7 +24,7 @@ public class GifticonProvider {
     private String name;
 
     @Column(name = "created_at", nullable = false)
-    private Instant createdAt;
+    private LocalDateTime createdAt;
 
     public GifticonProvider(String name) {
         this.name = name;

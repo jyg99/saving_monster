@@ -8,7 +8,7 @@ public class PetStats
     public int currentHp;
     public int attack;
     public int defense;
-    
+    public int crit;
     /// <summary>
     /// 서버에서 받은 데이터로 스탯을 초기화합니다.
     /// </summary>
@@ -18,6 +18,7 @@ public class PetStats
         currentHp = serverStats.hp; // 전투 시작 시 체력은 최대치
         attack = serverStats.atk;
         defense = serverStats.def;
+        crit = serverStats.crit;
     }
 
     /// <summary>

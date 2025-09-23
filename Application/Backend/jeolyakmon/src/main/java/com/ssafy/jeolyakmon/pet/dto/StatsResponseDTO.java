@@ -21,10 +21,8 @@ public class StatsResponseDTO {
         if (petStat == null) {
             return null;
         }
-        LocalDateTime createdAtInSeoul = LocalDateTime.ofInstant(
-                petStat.getUpdatedAt(),
-                ZoneId.of("Asia/Seoul") // 한국 시간대를 기준으로 변환
-        );
+        LocalDateTime createdAtInSeoul = petStat.getUpdatedAt();
+
         // 2. Builder를 사용하여 필드 값을 복사합니다.
         return StatsResponseDTO.builder()
                 // PetStat에 연관된 Pet 객체가 null일 수 있으므로, Null 체크 후 ID를 가져옵니다.

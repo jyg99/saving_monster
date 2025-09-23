@@ -8,6 +8,6 @@ public class PetStatsResponseDTO
     public int atk;
     public int def;
     public int spd;
-    public float crit;
+    public int crit;
     public string updatedAt;
 }
