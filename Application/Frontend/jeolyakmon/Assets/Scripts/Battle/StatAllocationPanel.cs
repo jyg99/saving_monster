@@ -138,9 +138,18 @@ public class StatAllocationPanel : MonoBehaviour
     {
         for (int i = 0; i < baseStats.Length; i++)
         {
-            expectedStatsText[i].text = $"Expected: {expectedStats[i]}";
+            expectedStatsText[i].text = $"Expected:(+{expectedStats[i]}"+")";
             allocatedStatsText[i].text = $"Allocated: {allocatedTmp[i]}";
+            //
+            
         }
+
+        playerDataManager.bonusHp = expectedStats[0];
+        playerDataManager.bonusAttack = expectedStats[1];
+        playerDataManager.bonusDefense = expectedStats[2];
+        playerDataManager.bonusSpd=expectedStats[3];
+        playerDataManager.bonusCrit=expectedStats[4];
+        
         statText.text = $"Stat Points: {statPoint}";
 
         // Half 버튼 활성화 조건

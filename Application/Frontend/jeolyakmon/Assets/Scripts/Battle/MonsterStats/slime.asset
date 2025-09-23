@@ -18,4 +18,4 @@ MonoBehaviour:
   attack: 5
   defense: 0
   crystalYield: 50
-  expGained: 100
+  expGained: 10000000

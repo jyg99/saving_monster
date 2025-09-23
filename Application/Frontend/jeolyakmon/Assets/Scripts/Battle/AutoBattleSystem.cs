@@ -74,6 +74,8 @@ public class AutoBattleSystem : MonoBehaviour
             yield return ShowMessage("플레이어의 턴!", 0.2f);
             // 플레이어 공격 VFX/SFX 실행
             PlayVFXAndSFX(playerAttackVFXPrefab, playerAttackSFX,0);
+            //print(playerDataManager.attack);
+            //print(playerDataManager.bonusAttack);
             int playerDamage = playerDataManager.attack+playerDataManager.bonusAttack;
             int playerCrit=playerDataManager.crit;
             bool isCritHit=false;

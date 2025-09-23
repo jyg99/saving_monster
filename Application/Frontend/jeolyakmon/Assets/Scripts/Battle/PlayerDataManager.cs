@@ -68,7 +68,13 @@ public class PlayerDataManager : MonoBehaviour
                                  $"DEF: {petStats.def}\n" +
                                  $"SPD: {petStats.spd}\n" +
                                  $"CRIT: {petStats.crit}\n" +
-                                 $"Updated At: {petStats.updatedAt}"; }
+                                 $"Updated At: {petStats.updatedAt}";
+            attack = petStats.atk;
+            defense = petStats.def;
+            spd = petStats.spd;
+            crit = petStats.crit;
+            hp = petStats.hp;
+        }
         else
         {
             Debug.Log(response);
@@ -86,13 +92,15 @@ public class PlayerDataManager : MonoBehaviour
         if (instance == null)
         {
             instance = this;
-            DontDestroyOnLoad(gameObject);
         }
         else
         {
             Destroy(gameObject); // 중복 인스턴스가 있으면 파괴
         }
-        
+    }
+
+    private void Start()
+    {
         string publicId = GameManager.instance.uuid;
         int petId = GameManager.instance.selectedPetId;
         string endpoint = $"pets/{publicId}/stats/{petId}"; // petId 1 고정
