@@ -8,9 +8,14 @@ import java.time.LocalDateTime;
 
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
 @Getter
 @Setter
+@ToString(of = {
+        "spendDate","spendTime","amount","catType","merchantName",
+        "userId","cardId","transactionType","transId"
+})
 @Entity
 @Table(name = "transactions_raw")
 public class TransactionsRaw {
@@ -40,7 +45,10 @@ public class TransactionsRaw {
     @Column(name = "card_id", nullable = false)
     private Long cardId;
 
+
     @Column(name="transaction_type", nullable=false)
     private String transactionType;
 
+    @Column(name = "trans_id", length = 64) // nullable=true가 기본
+    private String transId;
 }

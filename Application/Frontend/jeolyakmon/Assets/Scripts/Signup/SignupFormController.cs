@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 /// SignupForm 화면의 SMS 인증 로직
 /// AppRouter의 logicClassNames에서 사용
 /// </summary>
-public class SignupFormController : MonoBehaviour
+public class SignupFormController : MonoBehaviour, IScreenValidator
 {
     private UIDocument doc;
     private VisualElement root;
@@ -52,11 +52,8 @@ public class SignupFormController : MonoBehaviour
         phoneField = root.Q<TextField>("PhoneField");
         nextBtn = root.Q<Button>("NextBtn");
 
-        if (nextBtn != null)
-        {
-            // 기존 이벤트 위에 검증 로직 추가
-            nextBtn.clicked += ValidateAndProceed;
-        }
+        // NextBtn은 AppRouter에서 처리됨
+        Debug.Log("[SignupFormController] NextBtn은 AppRouter에서 처리됨");
 
         // 전화번호 포맷팅
         if (phoneField != null)
@@ -65,7 +62,13 @@ public class SignupFormController : MonoBehaviour
         }
     }
 
-    void ValidateAndProceed()
+    // IScreenValidator 구현
+    public void StartValidation(System.Action<bool, string> callback)
+    {
+        ValidateAndProceed(callback);
+    }
+
+    void ValidateAndProceed(System.Action<bool, string> callback = null)
     {
         string name = nameField?.value?.Trim() ?? "";
         string phone = phoneField?.value?.Trim() ?? "";
@@ -74,26 +77,29 @@ public class SignupFormController : MonoBehaviour
         if (string.IsNullOrEmpty(name))
         {
             ShowValidationError("이름을 입력해주세요.");
+            callback?.Invoke(false, "이름을 입력해주세요.");
             return;
         }
 
         if (string.IsNullOrEmpty(phone))
         {
             ShowValidationError("전화번호를 입력해주세요.");
+            callback?.Invoke(false, "전화번호를 입력해주세요.");
             return;
         }
 
         if (!IsValidPhoneNumber(phone))
         {
             ShowValidationError("올바른 전화번호 형식이 아닙니다.");
+            callback?.Invoke(false, "올바른 전화번호 형식이 아닙니다.");
             return;
         }
 
         // 검증 통과 - SMS 요청
-        RequestSmsVerification(name, phone);
+        RequestSmsVerification(name, phone, callback);
     }
 
-    void RequestSmsVerification(string name, string phone)
+    void RequestSmsVerification(string name, string phone, System.Action<bool, string> callback = null)
     {
         // 사용자 정보 저장
         SignupService.Instance.SetUserInfo(name, phone);
@@ -118,11 +124,16 @@ public class SignupFormController : MonoBehaviour
             if (success)
             {
                 ShowMessage(message, true);
-                // AppRouter가 자동으로 다음 화면으로 이동함
+                Debug.Log($"[SignupFormController] SMS 요청 성공, AppRouter로 성공 콜백 전달");
+                // AppRouter로 성공 결과 전달
+                callback?.Invoke(true, message);
             }
             else
             {
                 ShowValidationError(message);
+                Debug.LogError($"[SignupFormController] SMS 요청 실패: {message}");
+                // AppRouter로 실패 결과 전달
+                callback?.Invoke(false, message);
             }
         });
     }

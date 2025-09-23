@@ -6,7 +6,7 @@ using System.Collections;
 /// SmsForm 화면의 SMS 인증 검증 로직
 /// AppRouter의 logicClassNames에서 사용
 /// </summary>
-public class SmsFormController : MonoBehaviour
+public class SmsFormController : MonoBehaviour, IScreenValidator
 {
     private UIDocument doc;
     private VisualElement root;
@@ -55,12 +55,8 @@ public class SmsFormController : MonoBehaviour
         Debug.Log($"  - resendBtn: {resendBtn != null}");
         Debug.Log($"  - remindText: {remindText != null}");
 
-        // NextBtn에 검증 로직 추가
-        if (nextBtn != null)
-        {
-            nextBtn.clicked += ValidateAndProceed;
-            Debug.Log("✅ [SmsFormController] SMS 검증 로직 연결 완료");
-        }
+        // NextBtn은 AppRouter에서 처리됨
+        Debug.Log("✅ [SmsFormController] SMS 검증 로직 준비 완료 (AppRouter 연동)");
 
         // 재전송 버튼 이벤트
         if (resendBtn != null)
@@ -76,7 +72,8 @@ public class SmsFormController : MonoBehaviour
         }
     }
 
-    void ValidateAndProceed()
+    // IScreenValidator 구현
+    public void StartValidation(System.Action<bool, string> callback)
     {
         Debug.Log("🔐 [SmsFormController] SMS 코드 검증 시작");
 
@@ -88,6 +85,7 @@ public class SmsFormController : MonoBehaviour
         {
             Debug.LogWarning("⚠️ 인증코드가 비어있습니다.");
             ShowValidationError("인증번호를 입력해주세요.");
+            callback(false, "인증번호를 입력해주세요.");
             return;
         }
 
@@ -95,15 +93,16 @@ public class SmsFormController : MonoBehaviour
         {
             Debug.LogWarning($"⚠️ 잘못된 인증코드 길이: {code.Length}");
             ShowValidationError("인증번호는 6자리입니다.");
+            callback(false, "인증번호는 6자리입니다.");
             return;
         }
 
         // 검증 통과 - SMS 인증 요청
         Debug.Log("✅ [SmsFormController] 코드 형식 검증 통과, 서버 인증 시작");
-        VerifySmsCode(code);
+        VerifySmsCode(code, callback);
     }
 
-    void VerifySmsCode(string code)
+    void VerifySmsCode(string code, System.Action<bool, string> callback)
     {
         // UI 상태 변경
         if (nextBtn != null)
@@ -127,27 +126,20 @@ public class SmsFormController : MonoBehaviour
 
             if (success)
             {
-                Debug.Log("✅ SMS 인증 성공! 다음 화면으로 이동");
+                Debug.Log("✅ SMS 인증 성공! AppRouter로 성공 콜백 전달");
                 ShowMessage(message, true);
                 StopTimer();
                 
-                // 수동으로 다음 화면 이동
-                var appRouter = FindObjectOfType<AppRouter>();
-                if (appRouter != null)
-                {
-                    appRouter.Navigate("PinForm");
-                    Debug.Log($"[SmsFormController] PinForm으로 이동 완료");
-                }
-                else
-                {
-                    Debug.LogError($"[SmsFormController] AppRouter를 찾을 수 없습니다!");
-                }
+                // AppRouter로 성공 결과 전달
+                callback(true, message);
             }
             else
             {
                 Debug.LogError($"❌ SMS 인증 실패: {message}");
                 ShowValidationError(message);
-                // 실패 시 현재 화면에 머물도록 함
+                
+                // AppRouter로 실패 결과 전달
+                callback(false, message);
             }
         });
     }

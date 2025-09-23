@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 /// AccountForm 화면의 계좌번호 입력 및 검증 로직
 /// AppRouter의 logicClassNames에서 사용
 /// </summary>
-public class AccountFormController : MonoBehaviour
+public class AccountFormController : MonoBehaviour, IScreenValidator
 {
     private UIDocument doc;
     private VisualElement root;
@@ -43,6 +43,7 @@ public class AccountFormController : MonoBehaviour
         {
             nextBtn.clicked -= ValidateAndProceed;
         }
+
         if (accountField != null)
         {
             accountField.UnregisterValueChangedCallback(OnAccountFieldChanged);
@@ -61,12 +62,8 @@ public class AccountFormController : MonoBehaviour
         Debug.Log($"  - accountField: {accountField != null}");
         Debug.Log($"  - nextBtn: {nextBtn != null}");
 
-        if (nextBtn != null)
-        {
-            // AppRouter의 기본 이벤트보다 먼저 실행되도록 추가
-            nextBtn.clicked += ValidateAndProceed;
-            Debug.Log("[AccountFormController] 검증 이벤트 등록됨");
-        }
+        // NextBtn은 AppRouter에서 처리됨
+        Debug.Log("[AccountFormController] NextBtn은 AppRouter에서 처리됨");
 
         // 계좌번호 포맷팅 (숫자만 허용)
         if (accountField != null)
@@ -75,43 +72,37 @@ public class AccountFormController : MonoBehaviour
         }
     }
 
-    void ValidateAndProceed()
+    // IScreenValidator 구현
+    public void StartValidation(System.Action<bool, string> callback)
     {
         string accountNo = accountField?.value?.Trim() ?? "";
         
         Debug.Log($"[AccountFormController] 계좌번호 검증 시작: '{accountNo}'");
 
-        // 입력 검증
+        // ✅ 조건 1: 계좌번호 입력 필수
         if (string.IsNullOrEmpty(accountNo))
         {
             ShowValidationError("계좌번호를 입력해주세요.");
+            callback(false, "계좌번호를 입력해주세요.");
             return;
         }
 
+        // ✅ 조건 2: 계좌번호 형식 검증
         if (!IsValidAccountNumber(accountNo))
         {
             ShowValidationError("올바른 계좌번호 형식이 아닙니다.");
+            callback(false, "올바른 계좌번호 형식이 아닙니다.");
             return;
         }
 
-        // 검증 통과 - 계좌번호 저장 및 다음 화면 이동 (테스트용 간소화)
+        // 검증 통과 - 계좌번호 저장
         Debug.Log($"[AccountFormController] 계좌번호 형식 검증 통과: {accountNo}");
         
-        // 계좌번호 저장
         AccountDataManager.SetAccountNumber(accountNo);
         ShowMessage("계좌번호가 설정되었습니다.", true);
         
-        // 다음 화면으로 이동
-        var appRouter = FindObjectOfType<AppRouter>();
-        if (appRouter != null)
-        {
-            appRouter.Navigate("AccountVerForm");
-            Debug.Log($"[AccountFormController] AccountVerForm으로 이동 완료");
-        }
-        else
-        {
-            Debug.LogError($"[AccountFormController] AppRouter를 찾을 수 없습니다!");
-        }
+        // AppRouter로 성공 결과 전달
+        callback(true, "계좌번호 검증 완료");
     }
 
 

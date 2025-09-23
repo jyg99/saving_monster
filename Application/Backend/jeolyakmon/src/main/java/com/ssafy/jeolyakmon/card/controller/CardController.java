@@ -1,13 +1,13 @@
 package com.ssafy.jeolyakmon.card.controller;
 
 
-import com.ssafy.jeolyakmon.card.dto.Request.BudgetRequestDto;
-import com.ssafy.jeolyakmon.card.dto.Request.RequestCardListDto;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.ssafy.jeolyakmon.card.dto.Request.*;
 import com.ssafy.jeolyakmon.card.dto.Response.BudgetResponseDto;
 import com.ssafy.jeolyakmon.card.dto.Response.DaySpendDto;
-import com.ssafy.jeolyakmon.card.dto.Request.RequestCardDto;
 import com.ssafy.jeolyakmon.card.dto.Response.IncomeResponseDto;
 import com.ssafy.jeolyakmon.card.service.CardService;
+import com.ssafy.jeolyakmon.entity.TransactionsRaw;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -24,6 +24,17 @@ import java.util.*;
 public class CardController {
 
     private final CardService cardService;
+
+    @PostMapping("/batchDay")
+    public ResponseEntity<List<TransactionsRaw> > batchDay(@RequestBody RequestDayDto requestDto) throws JsonProcessingException {
+
+        System.out.println("startDate : " + requestDto.getStartDate());
+        System.out.println("endDate : " + requestDto.getEndDate());
+        List<TransactionsRaw>  chk = cardService.findByDay(requestDto.getPublicId(), requestDto.getStartDate(), requestDto.getEndDate());
+
+        return ResponseEntity.ok(chk);
+    }
+
 
     @PostMapping("/init/budgets")
     public ResponseEntity<BudgetResponseDto> initBudgets(@RequestBody BudgetRequestDto requestDto){
