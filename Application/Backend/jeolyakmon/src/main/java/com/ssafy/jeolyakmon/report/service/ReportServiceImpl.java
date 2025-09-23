@@ -424,6 +424,26 @@ public class ReportServiceImpl implements ReportService {
         }
     }
 
+    @Override
+    public DailyInsightResponse getDailyTips(String publicId, LocalDate date) {
+        User user = userRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new UsernameNotFoundException(publicId));
+
+        List<DailyAdvice> dailyAdvices = dailyAdviceRepository.findByUser_IdAndReportDate(user.getId(), date);
+
+        if (dailyAdvices.isEmpty()) {
+            throw new NoSuchElementException( "No daily advice found for user=" + publicId + ", date=" + date);
+        }
+        List<String> tips = dailyAdvices.stream()
+                .map(DailyAdvice::getText)
+                .collect(Collectors.toList());
+        return DailyInsightResponse.builder()
+                .tips(tips)
+                .build();
+
+    }
+
+
 
     @Override
     @Transactional(readOnly = true)

@@ -66,11 +66,25 @@ public class PinForm : MonoBehaviour
 
     public async void Enroll(string userPin)
     {
-        // 서버에서 받은 publicId 사용, 없으면 폴백
-        string publicId = SignupService.Instance?.userPublicId ?? GameManager.instance?.uuid ?? "dev-fallback-id";
+        // 회원가입 시에는 SignupService에서 서버로부터 받은 실제 publicId 사용
+        string publicId = null;
+        
+        // 1순위: SignupService에서 서버로부터 받은 실제 publicId
+        if (SignupService.Instance != null && !string.IsNullOrEmpty(SignupService.Instance.userPublicId))
+        {
+            publicId = SignupService.Instance.userPublicId;
+            Debug.Log($"[PinForm] SignupService에서 publicId 사용: {publicId}");
+        }
+        else
+        {
+            // 폴백: 하드코딩된 값 (개발/테스트용)
+            publicId = "01K5RAMQMC51KTG4BACNRXVCDR";
+            Debug.LogWarning($"[PinForm] SignupService publicId가 없어 폴백값 사용: {publicId}");
+        }
+        
         string deviceId = SystemInfo.deviceUniqueIdentifier ?? "dev-001";
 
-        Debug.Log($"[PinForm] 사용할 publicId(raw): '{publicId}' (len={(publicId ?? "").Length})");
+        Debug.Log($"[PinForm] 사용할 publicId: '{publicId}' (len={(publicId ?? "").Length})");
 
         var (privPem, pubPem) = LoadOrCreateKeys(userPin);     // ← PIN 기반 암호화 저장
 
