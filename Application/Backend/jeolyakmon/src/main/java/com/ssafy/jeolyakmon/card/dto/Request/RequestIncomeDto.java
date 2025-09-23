@@ -10,9 +10,8 @@ import java.util.*;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class RequestCardListDto {
+public class RequestIncomeDto {
 
     private String public_id;
-    private List<String> cardsNo;
 
 }

@@ -5,14 +5,17 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ssafy.jeolyakmon.bankaccount.repository.BankAccountRepository;
 import com.ssafy.jeolyakmon.card.dto.Response.DailySpendDto;
 import com.ssafy.jeolyakmon.card.repository.BudgetRepository;
 import com.ssafy.jeolyakmon.card.dto.Response.BudgetResponseDto;
 import com.ssafy.jeolyakmon.card.dto.Response.DaySpendDto;
 import com.ssafy.jeolyakmon.card.dto.Response.IncomeResponseDto;
 import com.ssafy.jeolyakmon.card.repository.BudgetRepository;
+import com.ssafy.jeolyakmon.card.repository.TransactionIncomeRawRepository;
 import com.ssafy.jeolyakmon.card.repository.TransactionsRawRepository;
 import com.ssafy.jeolyakmon.common.repository.UserRepository;
+import com.ssafy.jeolyakmon.entity.BankAccount;
 import com.ssafy.jeolyakmon.entity.Budget;
 import com.ssafy.jeolyakmon.entity.TransactionsRaw;
 import com.ssafy.jeolyakmon.entity.User;
@@ -48,6 +51,8 @@ public class CardService {
     private final TransactionsRawRepository tRawRepo;
     private final BudgetRepository budgetRepository;
     private final UserRepository userRepository;
+    private final BankAccountRepository bankAccountRepository;
+    private final TransactionIncomeRawRepository transactionIncomeRawRepository;
 
     @Value("${spring.datasource.bankapi}")
     private String bankBaseApi;
@@ -234,53 +239,24 @@ public class CardService {
     }
 
 
-    public List<IncomeResponseDto>  findAllIncome(String publicId, List<String> cardNos){
+    public List<AmountMerchantView>  findAllIncome(String publicId){
 
-        User user = cardQueryService.getById(publicId);
+        User user = userRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new EntityNotFoundException("User not found: " + publicId));
 
-        List<String> targetCards = Optional.ofNullable(cardNos)
-                .orElseGet(Collections::emptyList)
-                .stream()
-                .filter(Objects::nonNull)
-                .map(String::trim)
-                .filter(s -> !s.isEmpty())
-                .distinct()
-                .toList();
+        List<AmountMerchantView> rows =
+                transactionIncomeRawRepository.findByUser_IdOrderBySpendDateDescSpendTimeDesc(user.getId());
 
-        if (targetCards.isEmpty()) {
-            return Collections.emptyList(); // 카드 선택이 없으면 바로 종료
-        }
-
-
-
-        ZoneId KST = ZoneId.of("Asia/Seoul");
-        LocalDate today = LocalDate.now(KST);
-        LocalDate start = today.minusMonths(1).withDayOfMonth(1);
-        LocalDate end = start.with(TemporalAdjusters.lastDayOfMonth());
-
-        DateTimeFormatter HHMMSS = DateTimeFormatter.ofPattern("HHmmss");
-
-        List<TransactionsRaw> rows =
-                tRawRepo.findByUserIdAndCardIdInAndSpendDateBetweenAndTransactionTypeOrderBySpendDateDescSpendTimeDesc(
-                        user.getId(), targetCards, start, end, "2");
-
-
-        return rows.stream()
-                .map(t -> {
-                    String timeStr = null;
-                    if (t.getSpendTime() != null) {
-                        // spendTime이 LocalDateTime 가정
-                        timeStr = t.getSpendTime().toLocalTime().format(HHMMSS);
-                    }
-                    return IncomeResponseDto.builder()
-                            .amount(t.getAmount())
-                            .date(t.getSpendDate())
-                            .time(timeStr)
-                            .merchantName(t.getMerchantName())
-                            .build();
-                })
-                .toList();
+        return rows;
     }
+
+    public List<BankAccount> findAllBankAccount(Long userId){
+
+        List<BankAccount> account = bankAccountRepository.findByUserId(userId);
+
+        return null;
+    }
+
 
     public List<DaySpendDto> findDaySpend(String publicId){
 
