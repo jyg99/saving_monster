@@ -24,9 +24,15 @@ public class PublicKeyAuthController {
 
 
     @PostMapping("/enroll")
-    public ResponseEntity<?> enroll(@Valid @RequestBody EnrollRequest req) {
+    public ResponseEntity<TokenService.Pair> enroll(@Valid @RequestBody EnrollRequest req) {
         svc.enroll(req);
-        return ResponseEntity.ok().build();
+
+        Instant authTime = Instant.now();
+        String access  = tokenService.issueAccess(req.getPublicId(), req.getDeviceId(), authTime);
+        String refresh = tokenService.issueRefresh(req.getPublicId(), req.getDeviceId(),
+                "fam-" + req.getPublicId() + "-" + req.getDeviceId());
+        return ResponseEntity.ok(new TokenService.Pair(access, refresh));
+
     }
 
     @PostMapping("/login/start")
