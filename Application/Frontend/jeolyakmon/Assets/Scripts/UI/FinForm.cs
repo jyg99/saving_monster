@@ -183,52 +183,36 @@ public class PinForm : MonoBehaviour, IScreenValidator
                         Debug.Log($"  - jwt: {(!string.IsNullOrEmpty(jwt) ? "✅ 존재" : "❌ 없음")} (길이: {jwt?.Length ?? 0})");
                         
                         // 기존 토큰 정리 후 새 토큰 저장
-                        Debug.Log("[PinForm] 🔄 핀 등록 토큰 수신 - 기존 토큰 정리 후 새 토큰 저장");
-                        GameManager.ClearAllTokens();
+                        TokenManager.ClearAllTokens();
                         
-                        // 받아온 토큰들을 GameManager에 저장
+                        // 받아온 토큰들을 TokenManager에 저장
                         bool tokenSaved = false;
                         
                         if (!string.IsNullOrEmpty(token))
                         {
-                            GameManager.SaveTokenToFile("auth_token", token);
-                            Debug.Log($"[PinForm] 💾 메인 토큰 저장 완료: {token.Substring(0, Math.Min(20, token.Length))}...");
+                            TokenManager.SaveToken("auth_token", token);
                             tokenSaved = true;
                         }
                         
                         if (!string.IsNullOrEmpty(accessToken))
                         {
-                            // accessToken을 영구 저장
-                            GameManager.SaveTokenToFile("access_token", accessToken);
-                            Debug.Log($"[PinForm] 💾 액세스 토큰 저장 완료: {accessToken.Substring(0, Math.Min(20, accessToken.Length))}...");
-                            
-                            // accessToken이 JWT 형식이므로 메모리에도 저장 (앱 종료시 자동 삭제)
-                            GameManager.SaveTokenToFile("jwt", accessToken);
-                            Debug.Log($"[PinForm] 💾 JWT 토큰 (메모리 저장) 완료: {accessToken.Substring(0, Math.Min(20, accessToken.Length))}...");
+                            TokenManager.SaveToken("access_token", accessToken);
+                            TokenManager.SaveToken("jwt", accessToken);  // API용 JWT 토큰으로 저장
                             tokenSaved = true;
                         }
                         
                         if (!string.IsNullOrEmpty(refreshToken))
                         {
-                            GameManager.SaveTokenToFile("refresh_token", refreshToken);
-                            Debug.Log($"[PinForm] 💾 리프레시 토큰 저장 완료: {refreshToken.Substring(0, Math.Min(20, refreshToken.Length))}...");
+                            TokenManager.SaveToken("refresh_token", refreshToken);
                             tokenSaved = true;
                         }
                         
-                        if (!string.IsNullOrEmpty(jwt))
-                        {
-                            GameManager.SaveTokenToFile("jwt_token", jwt);
-                            Debug.Log($"[PinForm] 💾 JWT 토큰 저장 완료: {jwt.Substring(0, Math.Min(20, jwt.Length))}...");
-                            tokenSaved = true;
-                        }
+                        // jwt는 이미 accessToken으로 저장되었으므로 중복 저장하지 않음
                         
                         if (tokenSaved)
                         {
-                            Debug.Log("[PinForm] ✅ 토큰 저장 완료! PIN 등록 성공!");
-                            
-                            // 회원가입 완료 후 토큰 상태 최종 확인
-                            Debug.Log("🎉 [PinForm] 회원가입 완료 - 최종 토큰 상태 확인:");
-                            GameManager.LogAllTokens();
+                            Debug.Log("[PinForm] ✅ PIN 등록 및 토큰 저장 성공!");
+                            TokenManager.LogTokenStatus();
                         }
                         else
                         {

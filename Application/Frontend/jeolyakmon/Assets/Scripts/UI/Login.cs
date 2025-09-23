@@ -671,22 +671,17 @@ public class Login : MonoBehaviour
                     {
                         Debug.Log($"[Login] 🔄 로그인 토큰 수신 - 기존 토큰 정리 후 새 토큰 저장");
                         
-                        // 기존 토큰 정리 (GameManager 통합 관리 사용)
-                        GameManager.ClearAllTokens();
-                        
-                        // 새 토큰 저장 (GameManager 통합 관리 사용)
-                        GameManager.SaveTokenToFile("access_token", tokenResponse.accessToken);
-                        GameManager.SaveTokenToFile("refresh_token", tokenResponse.refreshToken);
-                        GameManager.SaveTokenToFile("jwt", tokenResponse.accessToken); // JWT는 메모리 저장
+                        // 기존 토큰 정리 후 새 토큰 저장
+                        TokenManager.ClearAllTokens();
+                        TokenManager.SaveToken("access_token", tokenResponse.accessToken);
+                        TokenManager.SaveToken("refresh_token", tokenResponse.refreshToken);
+                        TokenManager.SaveToken("jwt", tokenResponse.accessToken);  // API용 JWT 토큰으로 저장
                         
                         PlayerPrefs.SetString("login_time", System.DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ"));
                         PlayerPrefs.Save();
                         
-                        Debug.Log($"[Login] ✅ 로그인 토큰 저장 완료!");
-                        
-                        // 로그인 완료 후 토큰 상태 최종 확인
-                        Debug.Log("🎉 [Login] 로그인 완료 - 최종 토큰 상태 확인:");
-                        GameManager.LogAllTokens();
+                        Debug.Log("[Login] ✅ 로그인 성공!");
+                        TokenManager.LogTokenStatus();
                         
                         if (GameManager.instance != null)
                         {
@@ -864,7 +859,7 @@ public class Login : MonoBehaviour
 
     public static bool IsTokenValid()
     {
-        string accessToken = PlayerPrefs.GetString("access_token", "");
+        string accessToken = TokenManager.GetToken("access_token");
         string loginTime = PlayerPrefs.GetString("login_time", "");
         
         if (string.IsNullOrEmpty(accessToken) || string.IsNullOrEmpty(loginTime))
@@ -885,13 +880,12 @@ public class Login : MonoBehaviour
     
     public static string GetAccessToken()
     {
-        return PlayerPrefs.GetString("access_token", "");
+        return TokenManager.GetToken("access_token");
     }
     
     public static void ClearTokens()
     {
-        PlayerPrefs.DeleteKey("access_token");
-        PlayerPrefs.DeleteKey("refresh_token");
+        TokenManager.ClearAllTokens();
         PlayerPrefs.DeleteKey("login_time");
         PlayerPrefs.Save();
         Debug.Log("[Login] 토큰 삭제 완료 (로그아웃)");
