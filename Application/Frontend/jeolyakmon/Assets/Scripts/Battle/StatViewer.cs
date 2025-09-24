@@ -20,14 +20,17 @@ public class StatViewer : MonoBehaviour
     public TextMeshProUGUI defText;
     public TextMeshProUGUI spdText;
     public TextMeshProUGUI critText;
-    private void Start()
+    void Awake()
     {
-        string publicId = GameManager.instance.uuid;
-        int petId = GameManager.instance.selectedPetId;
-        string endpoint = $"pets/{publicId}/stats/{petId}"; // petId 1 고정
-
-        StartCoroutine(ApiHelper.GetRequest(endpoint, OnApiResponse));
+        // PetCreationManager의 이벤트에 'RefreshStat' 메서드를 구독(등록)
+        PetCreationManager.OnCreationProcessComplete += RefreshStat;
     }
+    void OnDestroy()
+    {
+        // 씬이 파괴될 때 구독 해제 (메모리 누수 방지)
+        PetCreationManager.OnCreationProcessComplete -= RefreshStat;
+    }
+
 
     private void OnApiResponse(string response, bool success)
     {
@@ -60,7 +63,18 @@ public class StatViewer : MonoBehaviour
     public void RefreshStat()
     {
         string publicId = GameManager.instance.uuid;
-        string endpoint = $"pets/{publicId}/stats/1"; // petId 1 고정
+        // 이제 selectedPetId 대신 PetCreationManager가 설정한 petId를 사용합니다.
+        int petId = GameManager.instance.selectedPetId; 
+
+        // petId가 유효한지 확인 (초기값 0이 아닌지)
+        if (petId <= 0)
+        {
+            Debug.LogWarning("아직 유효한 petId가 설정되지 않았습니다. 스탯 요청을 중단합니다.");
+            return;
+        }
+
+        Debug.Log($"{petId}번 펫의 스탯 정보를 요청합니다.");
+        string endpoint = $"pets/{publicId}/stats/{petId}";
         StartCoroutine(ApiHelper.GetRequest(endpoint, OnApiResponse));
     }
 }
