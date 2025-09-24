@@ -121,10 +121,7 @@ public class AutoBattleSystem : MonoBehaviour
     }
     
     
-    private void ShakeEffect()
-    {
-        player.GameObject
-    }
+
     private void PlayVFXAndSFX(GameObject vfxPrefab, AudioClip sfxClip,int mode)
     {
         if (mode == 0)
