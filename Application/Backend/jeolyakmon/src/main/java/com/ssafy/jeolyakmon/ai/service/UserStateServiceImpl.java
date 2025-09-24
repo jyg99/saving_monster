@@ -121,7 +121,7 @@ public class UserStateServiceImpl implements UserStateService {
         long yCash = Math.max(0L, yDailyBudget - yDailySpend);
 
         Long monthToDateSpend = transactionsRawRepository
-                .sumType1ByUserAndDateBetween(user.getId(), firstMonday, today);
+                .sumAmountByUserAndDateBetween(user.getId(), firstMonday, today);
 
         
         UserStateResponse response = UserStateResponse.builder()
