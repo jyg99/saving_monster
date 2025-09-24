@@ -45,10 +45,6 @@ public class TransactionsRaw {
     @Column(name = "card_id", nullable = false)
     private Long cardId;
 
-
-    @Column(name="transaction_type", nullable=false)
-    private String transactionType;
-
     @Column(name = "trans_id", length = 64) // nullable=true가 기본
     private String transId;
 }

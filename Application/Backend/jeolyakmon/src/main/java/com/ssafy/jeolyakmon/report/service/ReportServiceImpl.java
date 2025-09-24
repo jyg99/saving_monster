@@ -272,7 +272,7 @@ public class ReportServiceImpl implements ReportService {
         Long userId = user.getId();
 
         // 3) 그 주의 지출 트랜잭션 로드 (transaction_type = '1')
-        List<TransactionsRaw> txs = transactionsRawRepository.findByUserIdAndSpendDateBetweenAndTransactionType(userId, weekStart, weekEnd, "1");
+        List<TransactionsRaw> txs = transactionsRawRepository.findByUserIdAndSpendDateBetween(userId, weekStart, weekEnd);
 
         // 4) 카테고리 사전 로드 (이름 → 엔티티)
         List<Category> categories = categoryRepository.findAll(Sort.by("id"));

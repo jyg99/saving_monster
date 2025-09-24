@@ -59,7 +59,7 @@ public class WeekReportServiceImpl implements WeekReportService{
         List<DailySpendDto> dayRows = cardSerive.findDailySpend(user, lastWeekStartDate, lastWeekEndDate);
         report.setTransactions(dayRows);
 
-        Long amount = tRawRepo.sumType1ByUserAndDateBetween(user.getId(), thisMonth , TODAY);
+        Long amount = tRawRepo.sumAmountByUserAndDateBetween(user.getId(), thisMonth , TODAY);
 
         Long monthBudget = budgetRepository.findMonthlyBudget(user.getId(), thisMonth)
                 .map(BigDecimal::longValue)
