@@ -39,6 +39,7 @@ public class AutoBattleSystem : MonoBehaviour
     //
     //최종 스탯은 스탯업글패널에서 가져오기
     //
+    private GameObject spawnedMonsterUI; 
     
     private bool isBattling = false;
 
@@ -53,6 +54,18 @@ public class AutoBattleSystem : MonoBehaviour
         playerUnit.SetupAsPlayer(playerServerStats);
         monsterUnit.SetupAsMonster(monsterData);
 
+        // 몬스터 프리팹을 UI 캔버스 하위에 생성
+        if (monsterData.monsterPrefab != null && uiCanvas != null)
+        {
+            spawnedMonsterUI = Instantiate(monsterData.monsterPrefab, uiCanvas.transform);
+            // 위치, 크기 조정 필요 시 여기서 수행
+            RectTransform rt = spawnedMonsterUI.GetComponent<RectTransform>();
+            if (rt != null)
+            {
+                rt.anchoredPosition = Vector2.zero; // 중앙에 위치시키기 예시
+                rt.localScale = Vector3.one;
+            }
+        }
         
         StartCoroutine(BattleRoutine(monsterData.monsterName));
     }
@@ -74,8 +87,10 @@ public class AutoBattleSystem : MonoBehaviour
             yield return ShowMessage("플레이어의 턴!", 0.2f);
             // 플레이어 공격 VFX/SFX 실행
             PlayVFXAndSFX(playerAttackVFXPrefab, playerAttackSFX,0);
-            int playerDamage = playerUnit.Attack;
-            int playerCrit=playerUnit.Critical;
+            //print(playerDataManager.attack);
+            //print(playerDataManager.bonusAttack);
+            int playerDamage = playerDataManager.attack+playerDataManager.bonusAttack;
+            int playerCrit=playerDataManager.crit;
             bool isCritHit=false;
             float roll = UnityEngine.Random.Range(0f, 100f);
             if(roll<playerCrit) isCritHit = true;
@@ -95,7 +110,8 @@ public class AutoBattleSystem : MonoBehaviour
             // --- 몬스터 턴 ---
             yield return ShowMessage("몬스터의 턴!", 0.2f);
             PlayVFXAndSFX(monsterAttackVFXPrefab, monsterAttackSFX,1);
-            int monsterDamage = Mathf.Max(0, monsterUnit.Attack - playerUnit.Defense);
+            int monsterDamage = Mathf.Max(0, monsterUnit.Attack - playerDataManager.defense-playerDataManager.bonusDefense);
+            if (monsterDamage == 0) monsterDamage = 1; //최소데미지
             playerUnit.TakeDamage(monsterDamage);
             
             yield return ShowMessage($"플레이어에게 {monsterDamage}의 데미지!", 0.3f);
@@ -152,6 +168,14 @@ public class AutoBattleSystem : MonoBehaviour
     private void HandleBattleResult()
     {
         dialogWindow.SetActive(false);
+        
+        // 몬스터 UI 제거
+        if (spawnedMonsterUI != null)
+        {
+            Destroy(spawnedMonsterUI);
+            spawnedMonsterUI = null;
+        }
+        
         if (!monsterUnit.IsAlive())
         {
             int crystalGained = monsterUnit.monsterStats.crystalYield;
@@ -193,7 +217,6 @@ public class AutoBattleSystem : MonoBehaviour
             //battleWindow.SetActive(false);
             //resultWindowController.ShowVictory(crystalAmount); 
             
-            // 경험치 획득 예시: 몬스터 크리스탈 수 * 10 으로 경험치 획득
             if (playerDataManager != null)
             {
                 int expGained = monsterUnit.monsterStats.expGained;

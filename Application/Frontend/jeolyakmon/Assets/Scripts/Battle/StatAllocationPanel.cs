@@ -75,6 +75,7 @@ public class StatAllocationPanel : MonoBehaviour
     private void OnEnable()
     {
         statPoint = playerDataManager.currentStatPoints;
+        RefreshUI();
     }
 
     public void OnHalfClicked(int statIndex)
@@ -116,6 +117,7 @@ public class StatAllocationPanel : MonoBehaviour
         for (int i = 0; i < baseStats.Length; ++i)
         {
             baseStats[i] += allocatedTmp[i];
+            playerDataManager.currentStatPoints-=allocatedTmp[i];
             allocatedTmp[i] = 0;
             expectedStats[i] = baseStats[i];
         }
@@ -138,9 +140,18 @@ public class StatAllocationPanel : MonoBehaviour
     {
         for (int i = 0; i < baseStats.Length; i++)
         {
-            expectedStatsText[i].text = $"Expected: {expectedStats[i]}";
+            expectedStatsText[i].text = $"Expected:(+{expectedStats[i]}"+")";
             allocatedStatsText[i].text = $"Allocated: {allocatedTmp[i]}";
+            //
+            
         }
+
+        playerDataManager.bonusHp = expectedStats[0];
+        playerDataManager.bonusAttack = expectedStats[1];
+        playerDataManager.bonusDefense = expectedStats[2];
+        playerDataManager.bonusSpd=expectedStats[3];
+        playerDataManager.bonusCrit=expectedStats[4];
+        
         statText.text = $"Stat Points: {statPoint}";
 
         // Half 버튼 활성화 조건

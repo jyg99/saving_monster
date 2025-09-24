@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a9406a5c30610dc43861becbe593149f, type: 3}
-  m_Name: slime
+  m_Name: undead_120
   m_EditorClassIdentifier: Assembly-CSharp::MonsterData
-  monsterName: slime
-  monsterPrefab: {fileID: 6146239000383075551, guid: 16dbf598d8a6157408bf25ff524dd7dd, type: 3}
+  monsterName: 120
+  monsterPrefab: {fileID: 0}
   maxHp: 2400
   attack: 5
   defense: 0
   crystalYield: 50
-  expGained: 100
+  expGained: 10000000

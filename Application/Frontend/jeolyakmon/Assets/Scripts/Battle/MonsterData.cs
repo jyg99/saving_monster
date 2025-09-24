@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 // CreateAssetMenu를 사용하면 프로젝트 창에서 쉽게 이 데이터 에셋을 생성할 수 있습니다.
 [CreateAssetMenu(fileName = "New MonsterData", menuName = "Game Data/Monster Data")]
@@ -6,8 +7,7 @@ public class MonsterData : ScriptableObject
 {
     [Header("기본 정보")]
     public string monsterName;
-    public GameObject monsterPrefab; // 몬스터의 시각적 모델 프리팹 (선택 사항)
-
+    public GameObject monsterPrefab;
     [Header("전투 능력치")]
     public int maxHp;
     public int attack;

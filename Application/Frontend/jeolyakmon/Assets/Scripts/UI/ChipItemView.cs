@@ -15,10 +15,6 @@ public class ChipItemView : MonoBehaviour
 
     private bool isSelected;
 
-    private void Awake()    { Debug.Log($"[ChipItemView] Awake on '{name}'"); }
-    private void OnEnable() { Debug.Log($"[ChipItemView] OnEnable on '{name}'"); }
-    private void OnDisable(){ Debug.Log($"[ChipItemView] OnDisable on '{name}'"); }
-    private void OnDestroy(){ Debug.Log($"[ChipItemView] OnDestroy on '{name}'"); }
 
     void Start()
     {
@@ -69,16 +65,15 @@ public class ChipItemView : MonoBehaviour
         var rt = GetComponent<RectTransform>();
         bool ok = true;
 
-        if (!label)  Debug.LogWarning($"[ChipItemView] ({where}) MISSING TMP Label on chip id={Id}");
-        if (!rt)     Debug.LogWarning($"[ChipItemView] ({where}) MISSING RectTransform on chip id={Id}");
+        
 
         if (rt)
         {
-            Debug.Log($"[ChipItemView] ({where}) id={Id} size=({rt.rect.size.x:0.00}, {rt.rect.size.y:0.00}), anchoredPos={rt.anchoredPosition}, worldPos={rt.position}");
+            //Debug.Log($"[ChipItemView] ({where}) id={Id} size=({rt.rect.size.x:0.00}, {rt.rect.size.y:0.00}), anchoredPos={rt.anchoredPosition}, worldPos={rt.position}");
             if (viewport)
             {
                 var visible = RectOverlapsViewport(rt, viewport);
-                Debug.Log($"[ChipItemView] ({where}) id={Id} visibleInViewport={visible}");
+                //Debug.Log($"[ChipItemView] ({where}) id={Id} visibleInViewport={visible}");
             }
         }
 
@@ -89,8 +84,8 @@ public class ChipItemView : MonoBehaviour
     {
         var go = gameObject;
         var rt = GetComponent<RectTransform>();
-        Debug.Log($"[ChipItemView/Vis] ({where}) id={Id} activeSelf={go.activeSelf}, activeInHierarchy={go.activeInHierarchy}, "
-                + $"localScale={(rt? rt.localScale : Vector3.one)}, lossyScale={(rt? rt.lossyScale : Vector3.one)}");
+        //Debug.Log($"[ChipItemView/Vis] ({where}) id={Id} activeSelf={go.activeSelf}, activeInHierarchy={go.activeInHierarchy}, "
+                //+ $"localScale={(rt? rt.localScale : Vector3.one)}, lossyScale={(rt? rt.lossyScale : Vector3.one)}");
 
         var graphics = GetComponentsInChildren<Graphic>(true);
         if (graphics != null)
@@ -99,8 +94,8 @@ public class ChipItemView : MonoBehaviour
             {
                 var g = graphics[i];
                 var c = g.color;
-                Debug.Log($"[ChipItemView/Vis] ({where}) Graphic[{i}] '{g.GetType().Name}' on '{g.gameObject.name}' "
-                        + $"enabled={g.enabled}, raycastTarget={g.raycastTarget}, colorRGBA=({c.r},{c.g},{c.b},{c.a})");
+               //Debug.Log($"[ChipItemView/Vis] ({where}) Graphic[{i}] '{g.GetType().Name}' on '{g.gameObject.name}' "
+                     //   + $"enabled={g.enabled}, raycastTarget={g.raycastTarget}, colorRGBA=({c.r},{c.g},{c.b},{c.a})");
             }
         }
     }

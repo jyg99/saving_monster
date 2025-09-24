@@ -35,15 +35,8 @@ public class TransactionIncomeRaw {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(name = "cat_type", nullable = false, length = 255)
-    private String catType;
-
     @Column(name = "merchant_name", nullable = false, length = 255)
     private String merchantName;
-
-    @Column(name = "transaction_type", nullable = false, length = 255)
-    private String transactionType;
-
 
     @Column(name = "trans_id", length = 64)
     private String transId;
