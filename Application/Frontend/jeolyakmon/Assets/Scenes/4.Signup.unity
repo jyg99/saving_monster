@@ -385,8 +385,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AppRouter
   mainName: Main
-  startKey: SignupForm
+  startKey: TermsAgreement
   routes:
+  - key: TermsAgreement
+    screen: {fileID: 9197481963319205126, guid: cff0a11c2599d074aa728612b2d25bb8, type: 3}
+    nextKey: SignupForm
+    logicClassNames:
+    - TermsAgreement
   - key: SignupForm
     screen: {fileID: 9197481963319205126, guid: 9964402bfda2b464e9ff6a6c4957687d, type: 3}
     nextKey: SmsForm
