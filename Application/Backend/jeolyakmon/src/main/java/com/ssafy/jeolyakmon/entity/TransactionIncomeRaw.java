@@ -25,8 +25,8 @@ public class TransactionIncomeRaw {
     @Column(name = "amount", nullable = false)
     private Long amount;
 
-    @Column(name = "back_No", nullable = false)
-    private Long backNo;
+    @Column(name = "banck_No", nullable = false)
+    private Long banckNo;
 
     @Column(name = "spend_time", nullable = false)
     private LocalDateTime spendTime;
