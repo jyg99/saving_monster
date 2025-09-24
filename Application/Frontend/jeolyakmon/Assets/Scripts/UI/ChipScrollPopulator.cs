@@ -65,9 +65,9 @@ public class ChipScrollPopulator : MonoBehaviour
             }
         }
 
-        // === 추가: 1프레임 지연 후 배치 ===
+        // === 추가: 뷰포트가 준비될 때까지 1프레임 이상 지연 후 수동 배치 ===
         StartCoroutine(DeferredLayout(viewport));
-        // ===============================
+        // =============================================================
 
         if (spawned.Count > 0)
         {
@@ -79,13 +79,12 @@ public class ChipScrollPopulator : MonoBehaviour
 
     private IEnumerator DeferredLayout(RectTransform viewport)
     {
-        // viewport 폭이 0일 경우 → 다음 프레임도 기다림
+        // viewport 폭이 0이면 다음 프레임로 계속 미룸
         while (viewport && viewport.rect.width <= 0f)
             yield return null;
 
         LayoutSpawnedIntoViewport(viewport);
     }
-
 
     private void OnChipSelected(ChipData chip, ChipItemView sender)
     {
@@ -103,50 +102,54 @@ public class ChipScrollPopulator : MonoBehaviour
             current.SetSelected(true);
     }
 
-   private void LayoutSpawnedIntoViewport(RectTransform viewport)
-{
-    if (content == null || spawned.Count == 0) return;
-
-    float padX = 8f, padY = 8f, gapX = 8f;
-    float vw = (viewport ? viewport.rect.width : content.rect.width);
-    float xMax = Mathf.Max(0f, vw - padX);
-
-    // 1) viewport의 y를 탐색
-    float forcedY = viewport ? viewport.anchoredPosition.y : 0f;
-
-    // (content pivot은 고려하지 않고, 요청대로 viewport의 y를 그대로 사용)
-    float cursorX = padX;         // 가로로만 전진
-    float cursorY = padY;         // 높이 계산을 위한 기본값(증가시키지 않음)
-    float rowMaxH = 0f;           // 필요 시 사용
-
-    for (int i = 0; i < spawned.Count; i++)
+    // ====== 여기부터: x 계산법만 교체 (첫 핀 worldX=600, 이후는 + (w+gap)) ======
+    private void LayoutSpawnedIntoViewport(RectTransform viewport)
     {
-        var rt = spawned[i] ? spawned[i].GetComponent<RectTransform>() : null;
-        if (!rt) continue;
+        if (content == null || spawned.Count == 0) return;
 
-        var w = rt.rect.width;
-        var h = rt.rect.height;
+        // 고정 크기/간격 (요청 사양)
+        const float w    = 90f;
+        const float h    = 90f;
+        const float gapX = 65f;
 
-        // 3) chip들 사이의 gap은 지금처럼 처리 (가로로 gap 적용)
-        if (cursorX + w > xMax)
+        // 크기 보정(프리팹 내부 레이아웃 간섭 방지용)
+        for (int i = 0; i < spawned.Count; i++)
         {
-            cursorX = padX; // 줄바꿈 필요 시 x를 리셋 (y는 고정)
+            var rt = spawned[i]?.GetComponent<RectTransform>();
+            if (!rt) continue;
+            rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, w);
+            rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,   h);
         }
 
-        // 2) viewport의 y를 모든 chip들에 강제 할당
-        rt.anchoredPosition = new Vector2(cursorX, forcedY);
+        // ── x만 강제: 첫 핀 worldX=600, 이후는 이전 핀 worldX + (w+gap)
+        for (int i = 0; i < spawned.Count; i++)
+        {
+            var rt = spawned[i]?.GetComponent<RectTransform>();
+            if (!rt) continue;
 
-        cursorX += (w + gapX);
-        if (h > rowMaxH) rowMaxH = h;
+            if (i == 0)
+            {
+                Vector3 wp = rt.position; // 현재 월드 좌표
+                wp.x = 180f;              // 첫 핀 최종 worldX 강제
+                rt.position = wp;
+            }
+            else
+            {
+                var prev = spawned[i - 1].GetComponent<RectTransform>();
+                Vector3 wp = prev.position;
+                wp.x += (w + gapX);       // 직전 핀 기준 등차 이동
+                rt.position = wp;
+            }
+        }
+
+        // 세로 방향 크기만 안전하게 유지(기존 로직 존중)
+        var size = content.sizeDelta;
+        float minH = viewport ? viewport.rect.height : size.y;
+        float safeH = Mathf.Max(minH, h); // 한 줄이므로 h 이상이면 충분
+        content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, safeH);
+
+        // 디버그
+        Debug.Log($"[ChipScrollPopulator] Forced world pos X. First chip worldX={spawned[0].GetComponent<RectTransform>().position.x:0.##}");
     }
-
-    // 높이는 최소한 viewport 높이를 유지
-    var size = content.sizeDelta;
-    float minH = viewport ? viewport.rect.height : size.y;
-    float totalH = cursorY + rowMaxH + padY; // cursorY는 고정이므로 minH가 적용될 것
-    content.sizeDelta = new Vector2(size.x, Mathf.Max(minH, totalH));
-
-    Debug.Log($"[ChipScrollPopulator] Manual layout done (force Y={forcedY}). viewportW={vw:0.##}, contentH={content.sizeDelta.y:0.##}");
-}
-
+    // ====== 여기까지 x 계산 교체 ======
 }
