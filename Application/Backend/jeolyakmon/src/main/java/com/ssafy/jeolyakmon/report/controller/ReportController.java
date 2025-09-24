@@ -67,14 +67,4 @@ public class ReportController {
         return ResponseEntity.ok(tips);
     }
 
-//    @GetMapping("test")
-//    public ResponseEntity<String> test() {
-//        reportService.generateWeeklyReport("10", LocalDate.of(2025,9,19));
-//        return ResponseEntity.ok("test");
-//    }
-//    @GetMapping("monthTest")
-//    public ResponseEntity<String> monthTest() {
-//        reportService.generateMonthlyReport("10", LocalDate.of(2025, 9, 19));
-//        return ResponseEntity.ok("monthTest");
-//    }
 }

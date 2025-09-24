@@ -16,6 +16,7 @@ from app.rag import rag_service
 from app.insight import router as insight_router
 from app.weekly import router as weekly_router
 from app.montly import router as montly_router
+from app.tx_classify import router as tx_classify_router
 
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.prompts import ChatPromptTemplate
@@ -43,6 +44,7 @@ app.add_middleware(
 app.include_router(insight_router, prefix="/api/AI")
 app.include_router(weekly_router, prefix="/api/AI")
 app.include_router(montly_router, prefix="/api/AI")
+app.include_router(tx_classify_router, prefix="/api/AI")
 
 # session scoped store
 session_user_states: dict[str, dict] = {}
