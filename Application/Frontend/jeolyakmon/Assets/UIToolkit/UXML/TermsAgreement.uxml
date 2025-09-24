@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="container">
+    <ui:VisualElement class="form" name="TermsAgreement">
+      
+      <!-- 헤더 -->
+      <ui:VisualElement class="header-section">
+        <ui:Label class="h1-text" text="서비스 이용 약관"/>
+        <ui:Label class="sub-text" text="절약몬 서비스 이용을 위한 약관에 동의해주세요."/>
+      </ui:VisualElement>
+
+      <!-- 양피지 배경 래퍼 -->
+      <ui:VisualElement class="terms-paper-wrapper">
+        
+        <!-- 약관 목록 -->
+        <ui:VisualElement class="terms-section">
+          
+          <!-- 서비스 이용약관 -->
+          <ui:VisualElement class="term-item">
+            <ui:VisualElement class="term-header">
+              <ui:Toggle name="ServiceTermsToggle" class="term-checkbox"/>
+              <ui:VisualElement class="term-text-container">
+                <ui:Label class="term-title" text="서비스 이용약관 동의"/>
+                <ui:Label class="term-subtitle" text="앱 전반 기능 사용을 위한 기본 약관"/>
+              </ui:VisualElement>
+            </ui:VisualElement>
+          </ui:VisualElement>
+
+          <!-- 개인정보 수집·이용 동의 -->
+          <ui:VisualElement class="term-item">
+            <ui:VisualElement class="term-header">
+              <ui:Toggle name="PersonalInfoToggle" class="term-checkbox"/>
+              <ui:VisualElement class="term-text-container">
+                <ui:Label class="term-title" text="개인정보 수집·이용 동의"/>
+                <ui:Label class="term-subtitle" text="회원가입, 로그인, 소비 내역/리포트 생성에 필요한 최소 정보(이메일, 비밀번호, 계좌번호 등)"/>
+              </ui:VisualElement>
+            </ui:VisualElement>
+          </ui:VisualElement>
+
+          <!-- 금융 민감정보 처리 동의 -->
+          <ui:VisualElement class="term-item">
+            <ui:VisualElement class="term-header">
+              <ui:Toggle name="FinancialInfoToggle" class="term-checkbox"/>
+              <ui:VisualElement class="term-text-container">
+                <ui:Label class="term-title" text="금융 민감정보 처리 동의"/>
+                <ui:Label class="term-subtitle" text="계좌 연동, 카드 내역 조회, 입출금 데이터 분석용&#10;(금융거래 API를 통해 제공받는 데이터)"/>
+              </ui:VisualElement>
+            </ui:VisualElement>
+          </ui:VisualElement>
+
+          <!-- 개인정보 제3자 제공 동의 -->
+          <ui:VisualElement class="term-item">
+            <ui:VisualElement class="term-header">
+              <ui:Toggle name="ThirdPartyToggle" class="term-checkbox"/>
+              <ui:VisualElement class="term-text-container">
+                <ui:Label class="term-title" text="개인정보 제3자 제공 동의"/>
+                <ui:Label class="term-subtitle" text="카드사·은행·제휴기관 API로 데이터를 주고받기 위한 필수 항목"/>
+              </ui:VisualElement>
+            </ui:VisualElement>
+          </ui:VisualElement>
+
+        </ui:VisualElement>
+
+        <!-- 모두 동의 섹션 -->
+        <ui:VisualElement class="all-agree-section">
+          <ui:VisualElement class="all-agree-item">
+            <ui:Toggle name="AllAgreeToggle" class="all-agree-checkbox"/>
+            <ui:Label class="all-agree-text" text="위 모든 약관에 동의합니다"/>
+          </ui:VisualElement>
+        </ui:VisualElement>
+        
+      </ui:VisualElement>
+
+      <!-- 버튼 -->
+      <ui:VisualElement class="form-button-row terms-button-row">
+        <ui:Button class="btn vh-6 vw-80 center" name="NextBtn" text="동의하고 다음"/>
+      </ui:VisualElement>
+
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>
