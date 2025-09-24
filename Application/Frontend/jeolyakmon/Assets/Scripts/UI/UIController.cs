@@ -22,6 +22,17 @@ public class UIController : MonoBehaviour
         }
         
     }
+    
+    void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+    
     [SerializeField]
     private GameObject mainPanel;
     [SerializeField]
@@ -54,34 +65,38 @@ public class UIController : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        Debug.Log("UIƒ¡∆Æ∑—∑Ø ∑Œµ˘");
 
-        // Canvas ø¿∫Í¡ß∆Æ √£±‚ (æ¿ ≥ªø°º≠ ¿Ã∏ß¿Ã "Canvas"∂Û∞Ì ∞°¡§)
+        // Canvas ÔøΩÔøΩÔøΩÔøΩÔøΩÔøΩ∆Æ √£ÔøΩÔøΩ (ÔøΩÔøΩ ÔøΩÔøΩÔøΩÔøΩÔøΩÔøΩ ÔøΩÃ∏ÔøΩÔøΩÔøΩ "Canvas"ÔøΩÔøΩÔøΩ ÔøΩÔøΩÔøΩÔøΩ)
         GameObject canvasObj = GameObject.Find("Canvas");
         if (canvasObj == null)
         {
-            Debug.LogError("Canvas ø¿∫Í¡ß∆Æ∏¶ √£¿ª ºˆ æ¯Ω¿¥œ¥Ÿ.");
+            Debug.LogError("Canvas ");
             return;
         }
 
         Transform canvasTransform = canvasObj.transform;
 
+
+        
         mainPanel = canvasTransform.Find("MainPanel")?.gameObject;
         reportPanel = canvasTransform.Find("ReportPanel")?.gameObject;
         shopPanel = canvasTransform.Find("ShopPanel")?.gameObject;
         myPagePanel = canvasTransform.Find("MyPagePanel")?.gameObject;
         walletPanel = canvasTransform.Find("WalletPanel")?.gameObject;
-        StatPanel = canvasTransform.Find("MainPanel/StatPanel")?.gameObject;
+        StatPanel = canvasTransform.Find("MainPanel/StatPanel")?.gameObject; 
         battleBtn = canvasTransform.Find("MainPanel/BattleBtn")?.gameObject;
-        GoldShopPanel = canvasTransform.Find("GoldShopPanel")?.gameObject;
-        CrystalShopPanel = canvasTransform.Find("CrystalShopPanel")?.gameObject;
+        
+        voiceChatBtnObj = canvasTransform.Find("MainPanel/VoiceChatBtn")?.gameObject;
+        
+        GoldShopPanel = canvasTransform.Find("ShopPanel/GoldShop")?.gameObject; //Í≤ΩÎ°ú Î™®Îëê Ï†ÅÏñ¥ÏïºÎê®.
+        CrystalShopPanel = canvasTransform.Find("ShopPanel/CrystalShop")?.gameObject;
         voiceChatPanel = canvasTransform.Find("VoiceChatPanel")?.gameObject;
 
         mainBtnObj = canvasTransform.Find("ButtonBone/ButtonPanel/HomeBtn")?.gameObject;
         shopBtnObj = canvasTransform.Find("ButtonBone/ButtonPanel/ShopBtn")?.gameObject;
         reportBtnObj = canvasTransform.Find("ButtonBone/ButtonPanel/ReportBtn")?.gameObject;
         mypageBtnObj = canvasTransform.Find("ButtonBone/ButtonPanel/MypageBtn")?.gameObject;
-        voiceChatBtnObj = canvasTransform.Find("MainPanel/VoiceChatBtn")?.gameObject;
+        
         voiceChatQuitBtnObj = canvasTransform.Find("VoiceChatPanel/SessionEnd")?.gameObject;
         if (voiceChatPanel != null)
         {
@@ -89,7 +104,7 @@ public class UIController : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning("VoiceChatPanel¿ª √£¿ª ºˆ æ¯Ω¿¥œ¥Ÿ.");
+            Debug.LogWarning("VoiceChatPanel is null");
         }
         //
         Button voiceChatBtn = voiceChatBtnObj.GetComponent<Button>();
