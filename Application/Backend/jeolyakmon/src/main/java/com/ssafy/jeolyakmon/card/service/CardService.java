@@ -98,8 +98,6 @@ public class CardService {
             header.put("institutionTransactionUniqueNo", String.valueOf(RandomNumber()));
             header.put("apiKey", apiBaseKey);
             header.put("userKey", user.getUserKey());
-            System.out.println("start : " + start);
-            System.out.println("end : " + end);
             Map<String, Object> payload = new LinkedHashMap<>();
             payload.put("Header" , header);
             payload.put("cardNo", card.get("cardNo"));
@@ -146,7 +144,6 @@ public class CardService {
                     tr.setUserId(user.getId());
                     tr.setCatType(categoryName);
                     tr.setMerchantName(merchantName);
-                    tr.setTransactionType("1");
                     tr.setTransId(transUniqueNo);
 
                     toSave.add(tr);
@@ -166,13 +163,13 @@ public class CardService {
             return Collections.emptyList();
         }
 
-        return tRawRepo.findDailyRowsByDate(user.getId(), "1" ,start, end);
+        return tRawRepo.findDailyRowsByDate(user.getId(),start, end);
 
     }
 
 
     @Transactional
-    public Long calDayMoney(String publicId, String transactionType){
+    public Long calDayMoney(String publicId){
 
         User user = cardQueryService.getById(publicId);
 
@@ -183,11 +180,9 @@ public class CardService {
         if(end.isBefore(start)) return 0L;
 
         Long sum;
-        if (transactionType == null || transactionType.isBlank()) {
-            sum = tRawRepo.sumAmountByUserAndDateBetween(user.getId(), start, end);
-        } else {
-            sum = tRawRepo.sumAmountByUserAndTypeAndDateBetween(user.getId(), transactionType, start, end);
-        }
+
+        sum = tRawRepo.sumAmountByUserAndDateBetween(user.getId(), start, end);
+
         return (sum == null) ? 0L : sum;
 
     }
@@ -263,7 +258,6 @@ public class CardService {
         return null;
     }
 
-
     public List<DaySpendDto> findDaySpend(String publicId){
 
         User user = cardQueryService.getById(publicId);
@@ -272,7 +266,7 @@ public class CardService {
 
         LocalDate target = LocalDate.now(KST).minusDays(1);
 
-        return tRawRepo.findByUserIdAndSpendDateAndTransactionType(user.getId(), target, "1").stream()
+        return tRawRepo.findByUserIdAndSpendDate(user.getId(), target).stream()
                 .map(t -> DaySpendDto.builder()
                         .spendTime(t.getSpendTime())
                         .merchantName(t.getMerchantName())

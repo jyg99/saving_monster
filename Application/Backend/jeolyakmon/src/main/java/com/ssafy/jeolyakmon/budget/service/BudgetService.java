@@ -90,7 +90,7 @@ public class BudgetService {
         Budget budget = cardService.findBudget(publicId);
 
         //지금까지 사용한 돈 로직 생성.
-        Long addMoney = cardService.calDayMoney(publicId, "1");
+        Long addMoney = cardService.calDayMoney(publicId);
 
         AnalyzeBudget analyze = new AnalyzeBudget();
 
