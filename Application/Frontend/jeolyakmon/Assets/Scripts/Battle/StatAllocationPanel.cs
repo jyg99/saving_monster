@@ -75,6 +75,7 @@ public class StatAllocationPanel : MonoBehaviour
     private void OnEnable()
     {
         statPoint = playerDataManager.currentStatPoints;
+        RefreshUI();
     }
 
     public void OnHalfClicked(int statIndex)
@@ -116,6 +117,7 @@ public class StatAllocationPanel : MonoBehaviour
         for (int i = 0; i < baseStats.Length; ++i)
         {
             baseStats[i] += allocatedTmp[i];
+            playerDataManager.currentStatPoints-=allocatedTmp[i];
             allocatedTmp[i] = 0;
             expectedStats[i] = baseStats[i];
         }

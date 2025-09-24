@@ -123,7 +123,7 @@ public class PlayerDataManager : MonoBehaviour
     public void UpdateLevelUI()
     {
         lvText.text = level.ToString();
-        expText.text = $"EXP: {currentExp} / {GetExpToLevelUp(level)}";
+        expText.text = $"{currentExp} / {GetExpToLevelUp(level)}";
         // 레벨과 경험치 UI가 필요하면 여기에 갱신 로직 추가
         // 예: levelText.text = "Level: " + level;
         // 예: expText.text = $"EXP: {currentExp} / {GetExpToLevelUp(level)}";
