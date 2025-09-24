@@ -22,12 +22,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 
 @Entity
-@Table(
-        name = "daily_advice",
-        uniqueConstraints = {
-                @UniqueConstraint(name = "uk_daily_inputs_hash", columnNames = {"inputs_hash"})
-        }
-)
+@Table(name = "daily_advice")
 @Getter
 @Builder
 @AllArgsConstructor
