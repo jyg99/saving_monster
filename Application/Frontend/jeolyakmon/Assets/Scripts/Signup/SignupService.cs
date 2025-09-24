@@ -15,6 +15,7 @@ public class SignupService : MonoBehaviour
 
     public enum SignupStep
     {
+        TermsAgreement, // 0단계: 약관 동의 (TermsAgreement)
         UserInfo,       // 1단계: 이름, 전화번호 입력 (SignupForm)
         SmsVerification, // 2단계: SMS 인증 (SmsForm)
         PinSetup,       // 3단계: PIN 설정 (PinForm)
@@ -23,10 +24,11 @@ public class SignupService : MonoBehaviour
         Complete        // 완료
     }
 
-    public SignupStep currentStep = SignupStep.UserInfo;
+    public SignupStep currentStep = SignupStep.TermsAgreement;
     public string currentPhone = "";
     public string currentName = "";
     public string userPublicId = "";
+    public bool termsAgreed = false;
 
     void Awake()
     {
@@ -244,6 +246,9 @@ public class SignupService : MonoBehaviour
     {
         switch (currentStep)
         {
+            case SignupStep.TermsAgreement:
+                currentStep = SignupStep.UserInfo;
+                break;
             case SignupStep.UserInfo:
                 currentStep = SignupStep.SmsVerification;
                 break;
@@ -324,6 +329,35 @@ public class SignupService : MonoBehaviour
     {
         currentName = name;
         currentPhone = phone;
+    }
+
+    /// <summary>
+    /// 약관 동의 상태 설정
+    /// </summary>
+    public void SetTermsAgreed(bool agreed)
+    {
+        termsAgreed = agreed;
+        Debug.Log($"[SignupService] 약관 동의 상태: {termsAgreed}");
+    }
+
+    /// <summary>
+    /// 약관 동의 상태 확인
+    /// </summary>
+    public bool IsTermsAgreed()
+    {
+        return termsAgreed;
+    }
+
+    /// <summary>
+    /// 회원가입 데이터 초기화
+    /// </summary>
+    public void ResetSignupData()
+    {
+        currentStep = SignupStep.TermsAgreement;
+        currentPhone = "";
+        currentName = "";
+        userPublicId = "";
+        termsAgreed = false;
     }
 }
 

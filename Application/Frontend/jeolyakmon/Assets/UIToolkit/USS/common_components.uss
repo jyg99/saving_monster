@@ -297,3 +297,106 @@
   display: flex;
   flex-direction: column;
 }
+
+/* Terms Agreement Styles */
+.terms-paper-wrapper {
+  padding: 15px;
+  margin: 8px 0;
+  /* 다른 스타일에 영향주지 않도록 격리 */
+}
+
+.header-section {
+  margin-bottom: 5px;
+  margin-top: 5px;
+  align-items: center;
+}
+
+.header-section .h1-text {
+  font-size: 32px;
+}
+
+.header-section .sub-text {
+  font-size: 18px;
+}
+
+.terms-section {
+  flex-grow: 1;
+  margin-bottom: 24px;
+}
+
+.term-item {
+  margin-bottom: 15px;
+  padding: 12px;
+  background-color: rgb(232, 210, 177);
+  border-radius: 8px;
+  border: 1px solid #2196F3;
+}
+
+.term-header {
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+.term-checkbox {
+  margin-right: 12px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.term-text-container {
+  flex-grow: 1;
+}
+
+.term-title {
+  font-size: 20px;
+  color:rgb(0, 0, 0);
+  margin-bottom: 4px;
+  font-weight: bold;
+}
+
+.term-subtitle {
+  font-size: 20px;
+  color: #6C757D;
+  white-space: normal;
+  flex-wrap: wrap;
+}
+
+.all-agree-section {
+  margin-bottom: 1px;
+}
+
+.divider {
+  height: 1px;
+  background-color: #DEE2E6;
+  margin-bottom: 16px;
+}
+
+.all-agree-item {
+  flex-direction: row;
+  align-items: center;
+  padding: 16px;
+  background-color: rgb(232, 210, 177);
+  border-radius: 8px;
+  border: 2px solid #2196F3;
+}
+
+.all-agree-checkbox {
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+.all-agree-text {
+  font-size: 20px;
+  color: #1565C0;
+  font-weight: bold;
+}
+
+.btn-disabled {
+  opacity: 0.5;
+  background-color: #CED4DA;
+}
+
+/* Terms Agreement 전용 버튼 위치 조정 */
+.terms-button-row {
+  margin-top: 20px !important;
+}
