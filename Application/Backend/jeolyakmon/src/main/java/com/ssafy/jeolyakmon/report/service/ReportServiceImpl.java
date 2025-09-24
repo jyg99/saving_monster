@@ -184,7 +184,10 @@ public class ReportServiceImpl implements ReportService {
                 .orElseThrow(() -> new UsernameNotFoundException(publicId));
         Long userId = user.getId();
 
-        Budget budget = budgetRepository.findByUserIdAndMonth(userId, today.withDayOfMonth(1));
+        LocalDate budgetKey = weekStart.withDayOfMonth(1)
+                .with(java.time.temporal.TemporalAdjusters.firstInMonth(java.time.DayOfWeek.MONDAY));
+
+        Budget budget = budgetRepository.findByUserIdAndMonth(userId, budgetKey);
 
         WeeklySummary current = weeklySummaryRepository
                 .findByUser_IdAndWeekStart(userId, weekStart)
@@ -487,6 +490,9 @@ public class ReportServiceImpl implements ReportService {
     public MonthlyReportDto getMonthlyReport(String publicId, LocalDate anyDateInMonth) {
         if (anyDateInMonth == null) throw new IllegalArgumentException("anyDateInMonth is required.");
 
+        LocalDate budgetKey = anyDateInMonth.withDayOfMonth(1)
+                .with(java.time.temporal.TemporalAdjusters.firstInMonth(java.time.DayOfWeek.MONDAY));
+
         LocalDate monthStart = anyDateInMonth.withDayOfMonth(1);
         LocalDate monthEnd   = monthStart.plusMonths(1).minusDays(1);
 
@@ -495,7 +501,7 @@ public class ReportServiceImpl implements ReportService {
         Long userId = user.getId();
 
         // (선택) 예산
-        Budget budget = budgetRepository.findByUserIdAndMonth(userId, monthStart);
+        Budget budget = budgetRepository.findByUserIdAndMonth(userId, budgetKey);
 
         // 이번 달
         MonthlySummary current = monthlySummaryRepository
