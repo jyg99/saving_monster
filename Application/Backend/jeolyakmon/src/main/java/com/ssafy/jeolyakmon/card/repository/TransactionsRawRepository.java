@@ -104,4 +104,7 @@ public interface TransactionsRawRepository extends JpaRepository<TransactionsRaw
                                       @Param("start") LocalDate start,
                                       @Param("end") LocalDate end);
 
+    @Query("select t.transId from TransactionsRaw t where t.transId in :ids")
+    Set<String> findExistingTransIds(@Param("ids") Collection<String> ids);
+
 }

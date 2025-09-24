@@ -24,16 +24,27 @@ public class ReportBatchSchedulers {
     private final Job dailyTipsJob;
     private final Job weeklyReportJob;
     private final Job monthlyClosedJob;
+    private final Job dailyTransactionJob;
 
     private LocalDate todayKst() { return LocalDate.now(ZoneId.of("Asia/Seoul")); }
 
     @Scheduled(cron = "0 0 3 * * *", zone = "Asia/Seoul")
     public void runDaily() {
+
+
         var params = new JobParametersBuilder()
                 .addString("targetDate", todayKst().toString())
                 .addLong("ts", System.currentTimeMillis())
                 .toJobParameters();
         log.info("[scheduler] dailyTipsJob START targetDate={}", params.getParameters().get("targetDate"));
+
+        try {
+            JobExecution tx = launcher.run(dailyTransactionJob, params);
+            log.info("[scheduler] dailyTransactionJob END status={} exit={}", tx.getStatus(), tx.getExitStatus());
+        } catch (Exception e) {
+            log.error("[scheduler] dailyTransactionJob FAILED", e);
+        }
+
         try {
             JobExecution ex = launcher.run(dailyTipsJob, params);
             log.info("[scheduler] dailyTipsJob END status={} exit={}", ex.getStatus(), ex.getExitStatus());
