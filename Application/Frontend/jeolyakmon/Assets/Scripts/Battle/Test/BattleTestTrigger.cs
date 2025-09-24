@@ -1,45 +1,43 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections.Generic;
 public class BattleTestTrigger : MonoBehaviour
 {
-    [Header("연결 대상")]
-    [Tooltip("씬에 있는 AutoBattleSystem을 연결하세요.")]
     public AutoBattleSystem autoBattleSystem;
+    public PlayerDataManager playerDataManager;
+    // 테스트할 몬스터 데이터 배열 또는 리스트 (에디터에서 연결)
+    public List<MonsterData> allMonsterDataList;
 
-    [Header("테스트 데이터")]
-    [Tooltip("전투를 테스트할 몬스터 데이터를 연결하세요.")]
-    public MonsterData testMonsterData;
-    [Header("API Config")]
-    [Tooltip("api url 연결")]
-
+    // 플레이어 스탯 등 기존 변수들
     private PetStatsResponseDTO playerServerStats;
-    private bool isReady = false; // 플레이어 스탯을 성공적으로 받아왔는지 여부
+    private bool isReady = false;
 
     public GameObject battleReadyPopup;
     public GameObject battlePanel;
+
+    // 현재 선택된 몬스터 데이터
+    public MonsterData testMonsterData;
+
     void Start()
     {
-        // 이 스크립트가 시작되면 자동으로 플레이어 스탯을 요청합니다.
         RequestPlayerStats();
     }
 
-    /// <summary>
-    /// 서버에 플레이어 스탯을 요청합니다.
-    /// </summary>
     public void RequestPlayerStats()
     {
         isReady = false;
-        //string publicId = "4"; // 테스트용 임시 ID
         long petId = GameManager.instance.selectedPetId;
-        
         string endpoint = $"pets/{GameManager.instance.uuid}/stats/{petId}";
-        StartCoroutine(ApiHelper.GetRequest(endpoint, (json, success) => {
+
+        StartCoroutine(ApiHelper.GetRequest(endpoint, (json, success) =>
+        {
             if (success)
             {
                 playerServerStats = JsonUtility.FromJson<PetStatsResponseDTO>(json);
                 isReady = true;
-                Debug.Log("플레이어 스탯 수신 완료. 이제 전투를 시작할 수 있습니다.");
+                Debug.Log("플레이어 스탯 수신 완료.");
+                SelectMonsterBasedOnLevel(ExtractAppropriateLevelFromPlayerStats());
             }
             else
             {
@@ -48,26 +46,62 @@ public class BattleTestTrigger : MonoBehaviour
         }));
     }
 
+    private int ExtractAppropriateLevelFromPlayerStats()
+    {
+        // 예를 들어 playerDataManager 내에 level 필드가 있다고 가정
+        return playerDataManager != null ? playerDataManager.level : 1;
+    }
+
     /// <summary>
-    /// UI 버튼이나 다른 이벤트에서 호출할 전투 시작 함수입니다.
+    /// 적정레벨에 따라 몬스터를 필터링하고 랜덤 선택 후 testMonsterData에 세팅
     /// </summary>
+    /// <param name="playerLevel"></param>
+    private void SelectMonsterBasedOnLevel(int playerLevel)
+    {
+        // 적정 레벨과 가까운 몬스터 필터 (예: ±20 레벨 범위 내 몬스터들)
+        List<MonsterData> filteredMonsters = allMonsterDataList.FindAll(m =>
+        {
+            // 몬스터 이름이나 maxHp, attack 등으로 레벨 판별 가능
+            // 여기서는 임의로 monsterName에 숫자 레벨 포함 가정
+            if (int.TryParse(m.monsterName, out int monsterLevel))
+            {
+                return Mathf.Abs(monsterLevel - playerLevel) <= 20;
+            }
+            return false;
+        });
+
+        if (filteredMonsters.Count == 0)
+        {
+            Debug.LogWarning("해당 레벨대에 맞는 몬스터가 없습니다. 기본 몬스터 할당.");
+            testMonsterData = allMonsterDataList[0]; // 기본 선택
+        }
+        else
+        {
+            int randIndex = Random.Range(0, filteredMonsters.Count);
+            testMonsterData = filteredMonsters[randIndex];
+        }
+    }
+
     public void TriggerBattle()
     {
-        if (!isReady) {
-            Debug.LogError("아직 플레이어 스탯을 받아오지 못했습니다. 잠시 후 다시 시도해주세요.");
+        if (!isReady)
+        {
+            Debug.LogError("아직 플레이어 스탯을 받아오지 못했습니다.");
             return;
         }
-        if (autoBattleSystem == null) {
+        if (autoBattleSystem == null)
+        {
             Debug.LogError("AutoBattleSystem이 연결되지 않았습니다.");
             return;
         }
-        if (testMonsterData == null) {
-            Debug.LogError("테스트할 몬스터 데이터가 연결되지 않았습니다.");
+        if (testMonsterData == null)
+        {
+            Debug.LogError("테스트할 몬스터 데이터가 없습니다.");
             return;
         }
         StartCoroutine(ShowBattlePopupAndWait());
     }
-    
+
     private IEnumerator ShowBattlePopupAndWait()
     {
         battleReadyPopup.SetActive(true);
@@ -75,11 +109,9 @@ public class BattleTestTrigger : MonoBehaviour
         bool inputReceived = false;
         while (!inputReceived)
         {
-            // PC: 마우스 좌클릭 감지
-            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            if (UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame)
                 inputReceived = true;
-            // 모바일: 터치 감지
-            else if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+            else if (UnityEngine.InputSystem.Touchscreen.current != null && UnityEngine.InputSystem.Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
                 inputReceived = true;
 
             yield return null;
@@ -87,7 +119,7 @@ public class BattleTestTrigger : MonoBehaviour
 
         battleReadyPopup.SetActive(false);
         battlePanel.SetActive(true);
-        
+
         autoBattleSystem.StartAutoBattle(playerServerStats, testMonsterData);
     }
 }

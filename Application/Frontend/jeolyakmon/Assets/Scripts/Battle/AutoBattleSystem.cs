@@ -39,6 +39,7 @@ public class AutoBattleSystem : MonoBehaviour
     //
     //최종 스탯은 스탯업글패널에서 가져오기
     //
+    private GameObject spawnedMonsterUI; 
     
     private bool isBattling = false;
 
@@ -53,6 +54,18 @@ public class AutoBattleSystem : MonoBehaviour
         playerUnit.SetupAsPlayer(playerServerStats);
         monsterUnit.SetupAsMonster(monsterData);
 
+        // 몬스터 프리팹을 UI 캔버스 하위에 생성
+        if (monsterData.monsterPrefab != null && uiCanvas != null)
+        {
+            spawnedMonsterUI = Instantiate(monsterData.monsterPrefab, uiCanvas.transform);
+            // 위치, 크기 조정 필요 시 여기서 수행
+            RectTransform rt = spawnedMonsterUI.GetComponent<RectTransform>();
+            if (rt != null)
+            {
+                rt.anchoredPosition = Vector2.zero; // 중앙에 위치시키기 예시
+                rt.localScale = Vector3.one;
+            }
+        }
         
         StartCoroutine(BattleRoutine(monsterData.monsterName));
     }
@@ -155,6 +168,14 @@ public class AutoBattleSystem : MonoBehaviour
     private void HandleBattleResult()
     {
         dialogWindow.SetActive(false);
+        
+        // 몬스터 UI 제거
+        if (spawnedMonsterUI != null)
+        {
+            Destroy(spawnedMonsterUI);
+            spawnedMonsterUI = null;
+        }
+        
         if (!monsterUnit.IsAlive())
         {
             int crystalGained = monsterUnit.monsterStats.crystalYield;
