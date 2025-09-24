@@ -1,7 +1,10 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using Random = UnityEngine.Random;
 
 public class WeeklyReportUIManager : MonoBehaviour
 {
@@ -15,11 +18,12 @@ public class WeeklyReportUIManager : MonoBehaviour
     public Transform categoryListParent;
     public GameObject categoryItemPrefab; // 카테고리별 항목 UI 프리팹
     //public PieChart pieChart; // 파이차트 그리기용 컴포넌트 (예: 사용자 제작 또는 패키지)
-
-    private List<WeeklyReportData> weeklyReports; // API에서 받아온 데이터 리스트
+    
+    private List<WeeklyReportRequester.WeeklyReportData> weeklyReports; // API에서 받아온 데이터 리스트
 
     // API에서 데이터 세팅 후 리스트 생성 호출
-    public void SetWeeklyReports(List<WeeklyReportData> reports)
+
+    public void SetWeeklyReports(List<WeeklyReportRequester.WeeklyReportData> reports)
     {
         weeklyReports = reports;
         PopulateWeekList();
@@ -34,7 +38,7 @@ public class WeeklyReportUIManager : MonoBehaviour
         for (int i = 0; i < weeklyReports.Count; i++)
         {
             int weekIndex = i;
-            WeeklyReportData data = weeklyReports[i];
+            WeeklyReportRequester.WeeklyReportData data = weeklyReports[i];
 
             GameObject buttonGO = Instantiate(weekReportButtonPrefab, weekReportListParent);
             buttonGO.GetComponentInChildren<TextMeshProUGUI>().text = $"{data.weekOfMonth}주차 리포트";
@@ -47,11 +51,11 @@ public class WeeklyReportUIManager : MonoBehaviour
     private void OnWeekReportClicked(int index)
     {
         if(index < 0 || index >= weeklyReports.Count) return;
-        WeeklyReportData data = weeklyReports[index];
+        WeeklyReportRequester.WeeklyReportData data = weeklyReports[index];
         ShowWeeklyDetail(data);
     }
 
-    private void ShowWeeklyDetail(WeeklyReportData data)
+    private void ShowWeeklyDetail(WeeklyReportRequester.WeeklyReportData data)
     {
         detailViewPanel.SetActive(true);
 
@@ -80,32 +84,7 @@ public class WeeklyReportUIManager : MonoBehaviour
     }
 }
 
-// 데이터 클래스 예시 (JSON 직렬화용)
-[System.Serializable]
-public class WeeklyReportData
-{
-    public float weeklyBudget;
-    public string weekStart;
-    public string weekEnd;
-    public int weekOfMonth;
-    public float total;
-    public float previousTotal;
-    public float difference;
-    public float rate;
-    public string ment;
-    public List<CategoryData> categories;
-}
 
-[System.Serializable]
-public class CategoryData
-{
-    public int categoryId;
-    public string categoryName;
-    public float amount;
-    public float prevAmount;
-    public float diff;
-    public float? rate;
-}
 
 // 파이차트용 슬라이스 데이터 예시
 public class PieSliceData

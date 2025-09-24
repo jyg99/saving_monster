@@ -11,17 +11,26 @@ public class DaySpendDto {
     public string catType;
 }
 
-public static class JsonHelper {
-    public static T[] FromJson<T>(string json) {
-        string wrapped = "{\"Items\":" + json + "}";
-        Wrapper<T> wrapper = JsonUtility.FromJson<Wrapper<T>>(wrapped);
+public static class JsonHelper
+{
+    public static T[] FromJson<T>(string json)
+    {
+        Wrapper<T> wrapper = JsonUtility.FromJson<Wrapper<T>>(WrapArray(json));
         return wrapper.Items;
     }
+
+    private static string WrapArray(string json)
+    {
+        return "{\"Items\":" + json + "}";
+    }
+
     [Serializable]
-    private class Wrapper<T> {
+    private class Wrapper<T>
+    {
         public T[] Items;
     }
 }
+
 
 public class DaySpendManager : MonoBehaviour
 {
