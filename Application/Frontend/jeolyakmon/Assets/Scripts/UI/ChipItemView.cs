@@ -9,6 +9,7 @@ public class ChipItemView : MonoBehaviour
     [SerializeField] private TMP_Text label;
     [SerializeField] private Image background; // 선택 상태 시각화용
 
+    public WeeklyReportRequester weeklyReportRequester;
     public int Id { get; private set; }
     private ChipData data;
     private Action<ChipData, ChipItemView> onSelected;
@@ -42,6 +43,10 @@ public class ChipItemView : MonoBehaviour
             button.onClick.AddListener(() =>
             {
                 Debug.Log($"[ChipItemView] Button clicked: id={data.id}, label={data.label}");
+                if (weeklyReportRequester != null)
+                {
+                    weeklyReportRequester.RequestWeeklyReports(data.id);
+                }
                 this.onSelected?.Invoke(this.data, this);
             });
         }

@@ -12,6 +12,8 @@ public class ChipScrollPopulator : MonoBehaviour
     private readonly List<ChipItemView> spawned = new List<ChipItemView>();
     private ChipItemView current;
 
+    [SerializeField]
+    private WeeklyReportRequester weeklyReportRequester;
     [SerializeField] private ChipData[] weeklyChips = new ChipData[]
     {
         new ChipData{ id=1, label="1" }, new ChipData{ id=2, label="2" },
@@ -62,6 +64,7 @@ public class ChipScrollPopulator : MonoBehaviour
                 view.DebugVisibilityDeep("Populate");
 
                 spawned.Add(view);
+
             }
         }
 
