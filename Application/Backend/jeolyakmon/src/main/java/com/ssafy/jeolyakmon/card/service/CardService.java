@@ -98,8 +98,6 @@ public class CardService {
             header.put("institutionTransactionUniqueNo", String.valueOf(RandomNumber()));
             header.put("apiKey", apiBaseKey);
             header.put("userKey", user.getUserKey());
-            System.out.println("start : " + start);
-            System.out.println("end : " + end);
             Map<String, Object> payload = new LinkedHashMap<>();
             payload.put("Header" , header);
             payload.put("cardNo", card.get("cardNo"));
@@ -259,7 +257,6 @@ public class CardService {
 
         return null;
     }
-
 
     public List<DaySpendDto> findDaySpend(String publicId){
 
