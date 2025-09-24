@@ -90,7 +90,7 @@ public class SignupFormController : MonoBehaviour, IScreenValidator
 
         if (!IsValidPhoneNumber(phone))
         {
-            ShowValidationError("올바른 전화번호 형식이 아닙니다.");
+            ShowValidationError($"올바른 전화번호 형식이 아닙니다. (10~11자리 숫자, 0으로 시작)");
             callback?.Invoke(false, "올바른 전화번호 형식이 아닙니다.");
             return;
         }
@@ -140,33 +140,28 @@ public class SignupFormController : MonoBehaviour, IScreenValidator
 
     void OnPhoneFieldChanged(ChangeEvent<string> evt)
     {
-        string cleaned = evt.newValue.Replace("-", "").Replace(" ", "");
-        if (cleaned.Length <= 11)
+        // 간단한 접근: 숫자만 허용, 실시간 포맷팅 제거
+        string cleaned = System.Text.RegularExpressions.Regex.Replace(evt.newValue, @"[^0-9]", "");
+        
+        // 최대 11자리까지만 허용
+        if (cleaned.Length > 11)
         {
-            phoneField.SetValueWithoutNotify(FormatPhoneNumber(cleaned));
+            cleaned = cleaned.Substring(0, 11);
+        }
+        
+        // 숫자만 필드에 표시 (포맷팅 없음)
+        if (phoneField.value != cleaned)
+        {
+            phoneField.SetValueWithoutNotify(cleaned);
         }
     }
 
     bool IsValidPhoneNumber(string phone)
     {
-        string cleaned = phone.Replace("-", "").Replace(" ", "");
-        return cleaned.Length >= 10 && cleaned.Length <= 11 && cleaned.StartsWith("0");
+        // 이미 숫자만 들어있다고 가정 (OnPhoneFieldChanged에서 처리됨)
+        return phone.Length >= 10 && phone.Length <= 11 && phone.StartsWith("0");
     }
 
-    string FormatPhoneNumber(string phone)
-    {
-        string cleaned = phone.Replace("-", "").Replace(" ", "");
-        
-        if (cleaned.Length == 11)
-        {
-            return $"{cleaned.Substring(0, 3)}-{cleaned.Substring(3, 4)}-{cleaned.Substring(7, 4)}";
-        }
-        else if (cleaned.Length == 10)
-        {
-            return $"{cleaned.Substring(0, 3)}-{cleaned.Substring(3, 3)}-{cleaned.Substring(6, 4)}";
-        }
-        return phone;
-    }
 
     void ShowValidationError(string message)
     {

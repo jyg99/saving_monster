@@ -3,6 +3,7 @@ package com.ssafy.jeolyakmon.report.controller;
 import com.ssafy.jeolyakmon.config.WeekOfYearUtils;
 import com.ssafy.jeolyakmon.report.dto.DailyInsightResponse;
 import com.ssafy.jeolyakmon.report.dto.MonthlyReportDto;
+import com.ssafy.jeolyakmon.report.dto.TotalSavingResponse;
 import com.ssafy.jeolyakmon.report.dto.WeeklyReportDto;
 import com.ssafy.jeolyakmon.report.service.ReportService;
 import java.time.LocalDate;
@@ -67,14 +68,10 @@ public class ReportController {
         return ResponseEntity.ok(tips);
     }
 
-//    @GetMapping("test")
-//    public ResponseEntity<String> test() {
-//        reportService.generateWeeklyReport("10", LocalDate.of(2025,9,19));
-//        return ResponseEntity.ok("test");
-//    }
-//    @GetMapping("monthTest")
-//    public ResponseEntity<String> monthTest() {
-//        reportService.generateMonthlyReport("10", LocalDate.of(2025, 9, 19));
-//        return ResponseEntity.ok("monthTest");
-//    }
+    @GetMapping("{publicId}/totalSaving")
+    public ResponseEntity<TotalSavingResponse> getTotalSaving(@PathVariable String publicId) {
+        TotalSavingResponse response = reportService.getTotalSaving(publicId);
+        return ResponseEntity.ok(response);
+    }
+
 }

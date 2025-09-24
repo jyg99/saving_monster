@@ -21,6 +21,7 @@ import com.ssafy.jeolyakmon.entity.WeeklySummary;
 import com.ssafy.jeolyakmon.report.dto.DailyInsightResponse;
 import com.ssafy.jeolyakmon.report.dto.MonthlyCategoryBreakdownDto;
 import com.ssafy.jeolyakmon.report.dto.MonthlyReportDto;
+import com.ssafy.jeolyakmon.report.dto.TotalSavingResponse;
 import com.ssafy.jeolyakmon.report.dto.WeeklyBriefResponse;
 import com.ssafy.jeolyakmon.report.dto.WeeklyCategoryBreakdownDto;
 import com.ssafy.jeolyakmon.report.dto.WeeklyReportDto;
@@ -104,9 +105,21 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
+    @Transactional
     public BudgetResponse generateDailyReports(String publicId) {
 
+        User user = userRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new UsernameNotFoundException(publicId));
+
         BudgetResponse req = budgetService.getDailyReport(publicId);
+
+        int budget = Optional.ofNullable(req.getBudget().getYDailyBudget()).orElse(0);
+        int spend  = Optional.ofNullable(req.getBudget().getYDailySpend()).orElse(0);
+        int totalSaving = budget - spend;
+
+        user.setTotalSaving(user.getTotalSaving() + totalSaving);
+
+
         // 4) AI 호출
         DailyInsightResponse res = aiWebClient.post()
                 .uri("/api/AI/insights/daily-tips")
@@ -140,8 +153,6 @@ public class ReportServiceImpl implements ReportService {
         }
 
 
-        User user = userRepository.findByPublicId(publicId)
-                .orElseThrow(() -> new UsernameNotFoundException(publicId));
         List<DailyAdvice> entities = tips.stream()
                 .limit(5) // ⬅️ 반드시 5개로 제한한다면 유지, 아니면 제거
                 .map(tip -> DailyAdvice.builder()
@@ -662,6 +673,16 @@ public class ReportServiceImpl implements ReportService {
                     .build();
         }).toList();
     }
+    @Override
+    public TotalSavingResponse getTotalSaving(String publicId) {
+        User user = userRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new UsernameNotFoundException(publicId));
+        return TotalSavingResponse.builder()
+                .totalSaving(user.getTotalSaving())
+                .build();
+    }
+
+
 
 
 }
