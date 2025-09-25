@@ -97,6 +97,13 @@ public class TermsAgreementController : MonoBehaviour, IScreenValidator
             thirdPartyToggle
         };
 
+        // 디버깅: 각 토글이 제대로 찾아졌는지 확인
+        Debug.Log($"[TermsAgreementController] serviceTermsToggle: {(serviceTermsToggle != null ? "찾음" : "null")}");
+        Debug.Log($"[TermsAgreementController] personalInfoToggle: {(personalInfoToggle != null ? "찾음" : "null")}");
+        Debug.Log($"[TermsAgreementController] financialInfoToggle: {(financialInfoToggle != null ? "찾음" : "null")}");
+        Debug.Log($"[TermsAgreementController] thirdPartyToggle: {(thirdPartyToggle != null ? "찾음" : "null")}");
+        Debug.Log($"[TermsAgreementController] allAgreeToggle: {(allAgreeToggle != null ? "찾음" : "null")}");
+
         // 이벤트 등록
         if (allAgreeToggle != null)
         {
@@ -148,13 +155,29 @@ public class TermsAgreementController : MonoBehaviour, IScreenValidator
     void OnAllAgreeChanged(ChangeEvent<bool> evt)
     {
         Debug.Log($"[TermsAgreementController] 전체 동의 상태 변경: {evt.newValue}");
+        Debug.Log($"[TermsAgreementController] individualToggles 개수: {individualToggles?.Count ?? 0}");
         
         // 전체 동의 상태에 따라 개별 토글들 설정
-        foreach (var toggle in individualToggles)
+        if (individualToggles != null)
         {
-            if (toggle != null)
+            for (int i = 0; i < individualToggles.Count; i++)
             {
-                toggle.SetValueWithoutNotify(evt.newValue);
+                var toggle = individualToggles[i];
+                if (toggle != null)
+                {
+                    Debug.Log($"[TermsAgreementController] 토글 {i} 설정 전 값: {toggle.value} -> 설정할 값: {evt.newValue}");
+                    
+                    // 개별 토글 이벤트를 일시적으로 해제하여 무한 루프 방지
+                    toggle.UnregisterValueChangedCallback(OnIndividualToggleChanged);
+                    toggle.value = evt.newValue;
+                    toggle.RegisterValueChangedCallback(OnIndividualToggleChanged);
+                    
+                    Debug.Log($"[TermsAgreementController] 토글 {i} 설정 후 값: {toggle.value}");
+                }
+                else
+                {
+                    Debug.LogWarning($"[TermsAgreementController] 토글 {i}이 null입니다!");
+                }
             }
         }
 
@@ -171,7 +194,9 @@ public class TermsAgreementController : MonoBehaviour, IScreenValidator
         // 전체 동의 토글 상태 업데이트 (이벤트 발생 없이)
         if (allAgreeToggle != null)
         {
-            allAgreeToggle.SetValueWithoutNotify(allIndividualChecked);
+            allAgreeToggle.UnregisterValueChangedCallback(OnAllAgreeChanged);
+            allAgreeToggle.value = allIndividualChecked;
+            allAgreeToggle.RegisterValueChangedCallback(OnAllAgreeChanged);
         }
 
         UpdateButtonState();
