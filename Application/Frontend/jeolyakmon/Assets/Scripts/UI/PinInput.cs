@@ -28,10 +28,21 @@ public class PinInput : MonoBehaviour
 
     void OnEnable()
     {
-        if (!doc) doc = GetComponent<UIDocument>();
-        root = doc.rootVisualElement;
-        _buf = new char[Mathf.Max(1, pinLength)];
-        TryWire();
+        // 현재 씬이 로그인 전용 씬인 경우에만 실행 (회원가입 씬에서는 다른 PinInput 사용)
+        string currentSceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        if (currentSceneName.Contains("Auth") || currentSceneName.Contains("1."))
+        {
+            // 로그인 씬에서만 PinInput 실행
+            if (!doc) doc = GetComponent<UIDocument>();
+            root = doc.rootVisualElement;
+            _buf = new char[Mathf.Max(1, pinLength)];
+            TryWire();
+        }
+        else
+        {
+            Log($"[PinInput] 현재 씬({currentSceneName})에서는 PinInput 비활성화");
+            enabled = false;
+        }
     }
 
     void Start()

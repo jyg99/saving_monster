@@ -35,19 +35,73 @@ public class Login : MonoBehaviour
 
     void OnEnable()
     {
-        if (!doc) doc = GetComponent<UIDocument>();
+        // 현재 씬이 회원가입 씬인 경우 Login 컴포넌트 실행하지 않음
+        string currentSceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        if (currentSceneName.Contains("Signup") || currentSceneName.Contains("4."))
+        {
+            Debug.Log($"[Login] 현재 씬이 회원가입 씬({currentSceneName})이므로 Login 컴포넌트 비활성화");
+            enabled = false;
+            return;
+        }
+        
+        // UIDocument 찾기: 자체 컴포넌트 → AppRouter가 주입한 것 → AppRouter의 것
+        if (!doc)
+        {
+            doc = GetComponent<UIDocument>();
+            if (!doc)
+            {
+                // AppRouter에서 동적으로 추가된 경우
+                var appRouter = GetComponent<AppRouter>();
+                if (appRouter != null)
+                {
+                    doc = appRouter.GetComponent<UIDocument>();
+                    Debug.Log("[Login] AppRouter의 UIDocument 사용");
+                }
+            }
+        }
+        
+        if (doc == null)
+        {
+            Debug.LogError("[Login] UIDocument를 찾을 수 없음");
+            return;
+        }
+
         var root = doc.rootVisualElement;
+        if (root == null)
+        {
+            Debug.LogError("[Login] rootVisualElement가 null임");
+            return;
+        }
 
         loginButton = root.Q<Button>(loginButtonName);
         pinHidden = root.Q<TextField>(pinFieldName);
 
         if (loginButton == null || pinHidden == null)
         {
-            Debug.LogError("[Login] UXML 참조 누락");
+            Debug.LogError($"[Login] UXML 참조 누락 - LoginBtn: {loginButton != null}, PinHidden: {pinHidden != null}");
+            Debug.LogError($"[Login] 현재 root 요소: {root.name}, 자식 수: {root.childCount}");
+            
+            // 디버깅을 위해 현재 root의 모든 자식 요소 출력
+            if (root != null)
+            {
+                DebugPrintHierarchy(root, 0);
+            }
             return;
         }
 
         loginButton.clicked += OnLoginClicked;
+        Debug.Log("[Login] UI 요소 연결 완료");
+    }
+    
+    private void DebugPrintHierarchy(VisualElement element, int depth)
+    {
+        string indent = new string(' ', depth * 2);
+        Debug.Log($"[Login Debug] {indent}{element.name} ({element.GetType().Name})");
+        
+        foreach (var child in element.Children())
+        {
+            DebugPrintHierarchy(child, depth + 1);
+        }
     }
 
     void OnDisable()
