@@ -46,8 +46,50 @@ public class AppRouter : MonoBehaviour
             return;
         }
 
-        if (!string.IsNullOrEmpty(startKey))
-            Navigate(startKey);
+        // 앱 시작 시 키 파일 존재 여부에 따라 첫 화면 결정
+        string initialScreen = DetermineInitialScreen();
+        Navigate(initialScreen);
+    }
+    
+    /// <summary>
+    /// 앱 시작 시 첫 화면 결정 (키 파일 존재 여부 기반)
+    /// </summary>
+    private string DetermineInitialScreen()
+    {
+        try
+        {
+            // 키 파일 경로들
+            string keysDir = System.IO.Path.Combine(Application.persistentDataPath, "keys");
+            string privateKeyPath = System.IO.Path.Combine(keysDir, "device.key.pem");
+            string publicKeyPath = System.IO.Path.Combine(keysDir, "device.pub.pem");
+            
+            bool hasPrivateKey = System.IO.File.Exists(privateKeyPath);
+            bool hasPublicKey = System.IO.File.Exists(publicKeyPath);
+            
+            Debug.Log($"[AppRouter] 키 파일 체크:");
+            Debug.Log($"[AppRouter] - 개인키: {privateKeyPath} -> {hasPrivateKey}");
+            Debug.Log($"[AppRouter] - 공개키: {publicKeyPath} -> {hasPublicKey}");
+            
+            if (hasPrivateKey && hasPublicKey)
+            {
+                Debug.Log("[AppRouter] ✅ 키 파일 존재 -> 로그인 화면으로 이동");
+                return "PinLoginForm";  // 기존 사용자 -> 로그인
+            }
+            else
+            {
+                Debug.Log("[AppRouter] ❌ 키 파일 없음 -> 회원가입 씬으로 이동");
+                // 회원가입은 별도 씬으로 이동
+                UnityEngine.SceneManagement.SceneManager.LoadScene("4.Signup");
+                return "PinLoginForm";  // 씬 전환 중이므로 현재 값 반환
+            }
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogError($"[AppRouter] 초기 화면 결정 중 오류: {ex.Message}");
+            // 오류 발생 시 안전하게 회원가입 씬으로
+            UnityEngine.SceneManagement.SceneManager.LoadScene("4.Signup");
+            return "PinLoginForm";
+        }
     }
 
     public void Navigate(string key)
