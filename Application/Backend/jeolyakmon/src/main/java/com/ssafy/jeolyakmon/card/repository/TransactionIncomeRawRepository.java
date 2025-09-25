@@ -9,7 +9,9 @@ import java.util.*;
 
 public interface TransactionIncomeRawRepository extends JpaRepository<TransactionIncomeRaw, Long> {
 
-    List<AmountMerchantView> findByUser_IdAndSpendDateBetweenOrderBySpendDateDescSpendTimeDesc(
-            Long userId, LocalDate start, LocalDate end);
+
+    List<AmountMerchantView> findBySpendDateBetweenOrderBySpendDateDescSpendTimeDesc(
+            LocalDate start, LocalDate end
+    );
 
 }

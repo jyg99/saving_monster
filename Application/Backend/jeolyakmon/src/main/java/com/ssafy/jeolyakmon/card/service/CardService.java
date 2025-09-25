@@ -246,7 +246,7 @@ public class CardService {
         LocalDate end   = prev.atEndOfMonth();  // 2025-08-31
 
         List<AmountMerchantView> rows =
-                transactionIncomeRawRepository.findByUser_IdAndSpendDateBetweenOrderBySpendDateDescSpendTimeDesc(user.getId(), start, end);
+                transactionIncomeRawRepository.findBySpendDateBetweenOrderBySpendDateDescSpendTimeDesc( start, end);
 
         return rows;
     }
