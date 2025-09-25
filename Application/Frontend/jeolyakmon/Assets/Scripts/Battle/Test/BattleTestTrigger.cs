@@ -1,7 +1,10 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
+using Random = UnityEngine.Random;
+
 public class BattleTestTrigger : MonoBehaviour
 {
     public AutoBattleSystem autoBattleSystem;
@@ -24,10 +27,15 @@ public class BattleTestTrigger : MonoBehaviour
         RequestPlayerStats();
     }
 
+    private void OnEnable()
+    {
+        RequestPlayerStats();
+    }
+
     public void RequestPlayerStats()
     {
         isReady = false;
-        long petId = GameManager.instance.selectedPetId;
+        int petId = GameManager.instance.selectedPetId;
         string endpoint = $"pets/{GameManager.instance.userPublicId}/stats/{petId}";
 
         StartCoroutine(ApiHelper.GetRequest(endpoint, (json, success) =>
@@ -49,7 +57,7 @@ public class BattleTestTrigger : MonoBehaviour
     private int ExtractAppropriateLevelFromPlayerStats()
     {
         // 예를 들어 playerDataManager 내에 level 필드가 있다고 가정
-        return playerDataManager != null ? playerDataManager.level : 1;
+        return playerDataManager != null ? playerDataManager.fieldLevel : 1;
     }
 
     /// <summary>
@@ -65,8 +73,10 @@ public class BattleTestTrigger : MonoBehaviour
             // 여기서는 임의로 monsterName에 숫자 레벨 포함 가정
             if (int.TryParse(m.monsterName, out int monsterLevel))
             {
-                return Mathf.Abs(monsterLevel - playerLevel) <= 20;
+                Debug.Log("몬스터를 찾았습니다. 몬스터의 레벨"+monsterLevel);
+                return Mathf.Abs(monsterLevel - PlayerDataManager.instance.fieldLevel) <= 20;
             }
+            
             return false;
         });
 
@@ -84,6 +94,9 @@ public class BattleTestTrigger : MonoBehaviour
 
     public void TriggerBattle()
     {
+        // 매 배틀 호출 시 즉시 몬스터 재선택
+        SelectMonsterBasedOnLevel(ExtractAppropriateLevelFromPlayerStats());
+        
         if (!isReady)
         {
             Debug.LogError("아직 플레이어 스탯을 받아오지 못했습니다.");
