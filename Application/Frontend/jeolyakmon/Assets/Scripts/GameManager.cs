@@ -142,12 +142,28 @@ public class GameManager : MonoBehaviour
     }
     
     /// <summary>
-    /// 로그인 시 현재 사용자 publicId 설정
+    /// 로그인/회원가입 시 현재 사용자 publicId 설정 및 UUID 업데이트
+    /// Scene2 진입 전에 호출하여 게임 기능들이 올바른 사용자 ID 사용하도록 함
     /// </summary>
     public void SetCurrentUserPublicId(string publicId)
     {
+        if (string.IsNullOrEmpty(publicId))
+        {
+            Debug.LogWarning("[GameManager] UUID 업데이트 실패: publicId가 비어있음");
+            return;
+        }
+
+        string previousUuid = uuid;
+        uuid = publicId;
         currentUserPublicId = publicId;
-        Debug.Log($"[GameManager] 현재 사용자 publicId 설정: {publicId}");
+        
+        Debug.Log($"[GameManager] 🔄 UUID 업데이트 완료:");
+        Debug.Log($"  이전 UUID: {previousUuid}");
+        Debug.Log($"  새 UUID: {uuid}");
+        Debug.Log($"  → 이제 게임 기능들이 실제 사용자 ID로 API 호출 가능");
+
+        // publicId를 파일에도 저장하여 영구 보존
+        SavePublicIdToFile(publicId);
     }
     
     /// <summary>
