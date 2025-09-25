@@ -568,7 +568,6 @@ public class Login : MonoBehaviour
         catch (Exception ex)
         {
             Debug.LogError($"[Login] 로그인 시작 요청 준비 중 예외: {ex.Message}");
-            SceneManager.LoadScene(nextSceneName);
             yield break;
         }
 
@@ -589,14 +588,14 @@ public class Login : MonoBehaviour
             catch (Exception ex)
             {
                 Debug.LogError($"[Login] 로그인 시작 응답 파싱 중 예외: {ex.Message}");
-                SceneManager.LoadScene(nextSceneName);
+                yield break;
             }
         }
         else
         {
-            Debug.LogWarning($"[Login] 로그인 시작 실패: {req.responseCode} {req.error}");
-            Debug.Log("[Login] 오프라인 모드로 로그인 진행");
-            SceneManager.LoadScene(nextSceneName);
+            Debug.LogError($"[Login] 로그인 시작 실패: {req.responseCode} {req.error}");
+            // 로그인 실패 시 진행하지 않음
+            yield break;
         }
         
         if (req != null) req.Dispose();
@@ -617,7 +616,6 @@ public class Login : MonoBehaviour
             if (!ValidateNonce(nonceBase64))
             {
                 Debug.LogError("[Login] Nonce 검증 실패");
-                SceneManager.LoadScene(nextSceneName);
                 yield break;
             }
 
@@ -658,7 +656,6 @@ public class Login : MonoBehaviour
         catch (Exception ex)
         {
             Debug.LogError($"[Login] 로그인 완료 준비 중 예외: {ex.Message}");
-            SceneManager.LoadScene(nextSceneName);
             yield break;
         }
         
@@ -689,6 +686,7 @@ public class Login : MonoBehaviour
                         Debug.Log("[Login] ✅ 로그인 성공!");
                         TokenManager.LogTokenStatus();
                         
+                        // Scene 전환 전 GameManager UUID를 실제 사용자 publicId로 업데이트
                         if (GameManager.instance != null)
                         {
                             GameManager.instance.SetCurrentUserPublicId(publicId);
@@ -698,28 +696,29 @@ public class Login : MonoBehaviour
                     }
                     else
                     {
-                        Debug.LogWarning("[Login] 서버 응답에 토큰이 없습니다. 오프라인 모드로 진행");
-                        SceneManager.LoadScene(nextSceneName);
+                        Debug.LogError("[Login] 서버 응답에 토큰이 없습니다. 로그인 실패");
+                        // 토큰이 없으면 로그인 실패로 처리
+                        yield break;
                     }
                 }
                 catch (System.Exception ex)
                 {
                     Debug.LogError($"[Login] 토큰 파싱 실패: {ex.Message}");
-                    SceneManager.LoadScene(nextSceneName);
+                    yield break;
                 }
             }
             else
             {
                 string errorBody = req.downloadHandler?.text ?? "응답 없음";
-                Debug.LogWarning($"[Login] 로그인 완료 실패: {req.responseCode} {req.error}");
+                Debug.LogError($"[Login] 로그인 완료 실패: {req.responseCode} {req.error}");
                 Debug.LogError($"[Login] 서버 오류 상세 내용: {errorBody}");
-                SceneManager.LoadScene(nextSceneName);
+                yield break;
             }
         }
         catch (Exception ex)
         {
             Debug.LogError($"[Login] 로그인 완료 응답 처리 중 예외: {ex.Message}");
-            SceneManager.LoadScene(nextSceneName);
+            yield break;
         }
         finally
         {

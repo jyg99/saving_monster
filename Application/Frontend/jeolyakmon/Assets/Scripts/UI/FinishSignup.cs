@@ -64,6 +64,20 @@ public class FinishedSignup : MonoBehaviour
         Debug.Log($"[FinishedSignup] 🎯 회원가입 완료! 메인 화면으로 이동: {targetSceneName}");
         Debug.Log("[FinishedSignup] ✅ 토큰은 이미 PIN 등록 시 받아왔으므로 별도 로그인 불필요");
         
+        // Scene 전환 전 GameManager UUID를 회원가입한 사용자 publicId로 업데이트
+        if (GameManager.instance != null && SignupService.Instance != null)
+        {
+            string publicId = SignupService.Instance.userPublicId;
+            if (!string.IsNullOrEmpty(publicId))
+            {
+                GameManager.instance.SetCurrentUserPublicId(publicId);
+            }
+            else
+            {
+                Debug.LogWarning("[FinishedSignup] SignupService.userPublicId가 비어있습니다.");
+            }
+        }
+        
         // 메인 화면으로 바로 이동 (로그인 화면 건너뛰기)
         SceneManager.LoadScene(targetSceneName, LoadSceneMode.Single);
     }
