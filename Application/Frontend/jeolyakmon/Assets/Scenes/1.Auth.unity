@@ -226,7 +226,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 4
+  orthographic size: 5.85
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -540,7 +540,8 @@ MonoBehaviour:
   - key: PinLoginForm
     screen: {fileID: 9197481963319205126, guid: 4ac114f297845ec418a384161ea8b29d, type: 3}
     nextKey: 
-    logicClassNames: []
+    logicClassNames:
+    - Login
 --- !u!114 &2140946059
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -260,4 +260,30 @@ public class GameManager : MonoBehaviour
         }
     }
     
+    /// <summary>
+    /// 키 파일 존재 여부 확인 (회원가입 완료 여부 판단용)
+    /// </summary>
+    public static bool HasValidKeyFiles()
+    {
+        try
+        {
+            string privateKeyPath = Path.Combine(KeyDir, "device.key.pem");
+            string publicKeyPath = Path.Combine(KeyDir, "device.pub.pem");
+            
+            bool hasPrivateKey = File.Exists(privateKeyPath);
+            bool hasPublicKey = File.Exists(publicKeyPath);
+            
+            Debug.Log($"[GameManager] 키 파일 검증:");
+            Debug.Log($"[GameManager] - 개인키: {privateKeyPath} -> {hasPrivateKey}");
+            Debug.Log($"[GameManager] - 공개키: {publicKeyPath} -> {hasPublicKey}");
+            
+            return hasPrivateKey && hasPublicKey;
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError($"[GameManager] 키 파일 검증 실패: {ex.Message}");
+            return false;
+        }
+    }
+    
 }
