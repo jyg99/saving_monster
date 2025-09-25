@@ -511,31 +511,47 @@ public class Login : MonoBehaviour
 
     private IEnumerator PostLoginToServer(string pin)
     {
+        Debug.Log("[Login] ========== PostLoginToServer 시작 ==========");
+        Debug.Log($"[Login] GameManager.instance: {(GameManager.instance != null ? "존재" : "null")}");
+        
         string publicId = GameManager.instance?.GetPublicId();
+        Debug.Log($"[Login] GetPublicId() 결과: '{publicId}' (isEmpty: {string.IsNullOrEmpty(publicId)})");
+        
         if (string.IsNullOrEmpty(publicId))
         {
             Debug.LogError("[Login] publicId를 가져올 수 없습니다. 로그인을 중단합니다");
-            ShowError("계정 정보를 찾을 수 없습니다. 회원가입을 먼저 진행해주세요.");
-            yield break;
-        }
-        
-        // 임시 해결책: 파일에서 직접 로드 시도
-        try
-        {
-            string directPath = Path.Combine(Application.persistentDataPath, "keys", "device.publicid");
-            if (File.Exists(directPath))
+            
+            // 직접 파일 경로 확인해보기
+            try
             {
-                string filePublicId = File.ReadAllText(directPath).Trim();
-                if (!string.IsNullOrEmpty(filePublicId))
+                string keysDir = Path.Combine(Application.persistentDataPath, "keys");
+                string publicIdFile = Path.Combine(keysDir, "device.publicid");
+                Debug.Log($"[Login] 직접 확인 - keys 디렉토리: {keysDir}");
+                Debug.Log($"[Login] 직접 확인 - publicId 파일: {publicIdFile}");
+                Debug.Log($"[Login] 직접 확인 - 파일 존재: {File.Exists(publicIdFile)}");
+                
+                if (File.Exists(publicIdFile))
                 {
-                    publicId = filePublicId;
-                    Debug.Log($"[Login] 직접 파일 로드로 publicId 수정: {publicId}");
+                    string content = File.ReadAllText(publicIdFile).Trim();
+                    Debug.Log($"[Login] 직접 확인 - 파일 내용: '{content}' (길이: {content.Length})");
+                    
+                    if (!string.IsNullOrEmpty(content))
+                    {
+                        publicId = content;
+                        Debug.Log($"[Login] 🔧 임시 수정: publicId를 '{publicId}'로 설정");
+                    }
                 }
             }
-        }
-        catch (Exception ex)
-        {
-            Debug.LogWarning($"[Login] 직접 파일 로드 실패: {ex.Message}");
+            catch (Exception ex)
+            {
+                Debug.LogError($"[Login] 직접 파일 확인 실패: {ex.Message}");
+            }
+            
+            if (string.IsNullOrEmpty(publicId))
+            {
+                ShowError("계정 정보를 찾을 수 없습니다. 회원가입을 먼저 진행해주세요.");
+                yield break;
+            }
         }
         
         string deviceId = SystemInfo.deviceUniqueIdentifier ?? "dev-001";
@@ -687,10 +703,21 @@ public class Login : MonoBehaviour
                         TokenManager.LogTokenStatus();
                         
                         // Scene 전환 전 GameManager UUID를 실제 사용자 publicId로 업데이트
+                        Debug.Log($"[Login] Scene 전환 전 GameManager 설정: {(GameManager.instance != null ? "존재" : "null")}");
                         if (GameManager.instance != null)
                         {
+                            Debug.Log($"[Login] GameManager에 publicId 설정: {publicId}");
                             GameManager.instance.SetCurrentUserPublicId(publicId);
                         }
+                        else
+                        {
+                            Debug.LogWarning("[Login] GameManager가 null이므로 Scene 전환 후 설정 예정");
+                        }
+                        
+                        // publicId를 PlayerPrefs에 임시 저장 (Scene 전환 후 복원용)
+                        PlayerPrefs.SetString("temp_login_publicId", publicId);
+                        PlayerPrefs.Save();
+                        Debug.Log($"[Login] 임시 publicId 저장: {publicId}");
                         
                         SceneManager.LoadScene(nextSceneName);
                     }
