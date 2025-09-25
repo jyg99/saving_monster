@@ -391,6 +391,11 @@ MonoBehaviour:
     screen: {fileID: 9197481963319205126, guid: cff0a11c2599d074aa728612b2d25bb8, type: 3}
     nextKey: SignupForm
     logicClassNames:
+    - TermsAgreementController
+  - key: TermsAgreement
+    screen: {fileID: 9197481963319205126, guid: cff0a11c2599d074aa728612b2d25bb8, type: 3}
+    nextKey: SignupForm
+    logicClassNames:
     - TermsAgreement
   - key: SignupForm
     screen: {fileID: 9197481963319205126, guid: 9964402bfda2b464e9ff6a6c4957687d, type: 3}
@@ -464,6 +469,8 @@ MonoBehaviour:
     title: "\uACC4\uC88C\uBD84\uC11D"
   - key: GoalShow
     title: "\uACC4\uC88C\uBD84\uC11D"
+  - key: TermsAgreement
+    title: "\uC774\uC6A9\uC57D\uAD00"
   - key: FinishedSignup
     title: "\uAC00\uC785\uC644\uB8CC"
 --- !u!114 &52772026
