@@ -15,7 +15,9 @@ public class GameManager : MonoBehaviour
     public int selectedPetId=1;
     
     
-    // 금융 앱 보안: publicId 파일 저장 기능 제거됨
+    // 파일 경로들 (저장 로직은 유지, publicId는 저장하지 않음)
+    private static string KeyDir => Path.Combine(Application.persistentDataPath, "keys");
+    private static string PublicIdPath => Path.Combine(KeyDir, "device.publicid");
     
     private Button returnMainBtn;
 
@@ -145,8 +147,9 @@ public class GameManager : MonoBehaviour
         Debug.Log($"  새 ID: {userPublicId}");
         Debug.Log($"  → 이제 게임 기능들이 로그인된 사용자 ID로 API 호출 가능");
         
-        // 금융 앱 보안: publicId를 영구 저장하지 않음 (매번 PIN 로그인 필요)
-        Debug.Log("[GameManager] 🔒 금융 앱 보안 정책: publicId 영구 저장 안함");
+        // 금융 앱 보안: 로그인 시에는 publicId를 영구 저장하지 않음 (매번 PIN 로그인 필요)
+        // 저장 로직은 다른 용도(회원가입 등)에서 사용 가능하도록 유지
+        Debug.Log("[GameManager] 🔒 금융 앱 보안 정책: 로그인 시 publicId 영구 저장 안함");
     }
     
     /// <summary>
@@ -158,7 +161,83 @@ public class GameManager : MonoBehaviour
         Debug.Log("[GameManager] 🔒 현재 사용자 데이터 초기화 완료");
     }
     
-    // 금융 앱 보안 정책: publicId 영구 저장 기능 제거됨
-    // 매번 PIN 로그인을 통해서만 사용자 인증
+    /// <summary>
+    /// 파일에서 publicId 로드 (단순 텍스트) - 정적 메서드
+    /// </summary>
+    public static string LoadPublicIdFromFile()
+    {
+        try
+        {
+            Debug.Log($"[GameManager] KeyDir: {KeyDir}");
+            Debug.Log($"[GameManager] PublicId 파일 경로: {PublicIdPath}");
+            
+            if (!File.Exists(PublicIdPath))
+            {
+                Debug.Log("[GameManager] device.publicid 파일이 존재하지 않음");
+                
+                // 다른 가능한 경로들도 확인
+                string altPath1 = Path.Combine(Application.persistentDataPath, "device.publicid");
+                string altPath2 = Path.Combine(Application.dataPath, "keys", "device.publicid");
+                Debug.Log($"[GameManager] 대안 경로1 확인: {altPath1} -> {File.Exists(altPath1)}");
+                Debug.Log($"[GameManager] 대안 경로2 확인: {altPath2} -> {File.Exists(altPath2)}");
+                
+                return "";
+            }
+            
+            Debug.Log($"[GameManager] 파일 존재 확인됨, 읽기 시도...");
+            string publicId = File.ReadAllText(PublicIdPath).Trim();
+            Debug.Log($"[GameManager] 파일에서 읽은 원본 데이터: '{publicId}' (길이: {publicId.Length})");
+            
+            if (!string.IsNullOrEmpty(publicId))
+            {
+                Debug.Log($"[GameManager] ✅ 파일에서 publicId 로드 성공: {publicId}");
+                return publicId;
+            }
+            else
+            {
+                Debug.LogWarning("[GameManager] 파일은 존재하지만 내용이 비어있음");
+            }
+            
+            return "";
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError($"[GameManager] publicId 파일 로드 실패: {ex.Message}");
+            return "";
+        }
+    }
+    
+    /// <summary>
+    /// 파일에 publicId 저장 (단순 텍스트)
+    /// </summary>
+    public static bool SavePublicIdToFile(string publicId)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(publicId))
+            {
+                Debug.LogError("[GameManager] publicId가 비어있음");
+                return false;
+            }
+            
+            // keys 디렉토리 생성
+            if (!Directory.Exists(KeyDir))
+            {
+                Directory.CreateDirectory(KeyDir);
+                Debug.Log($"[GameManager] keys 디렉토리 생성: {KeyDir}");
+            }
+            
+            // 단순 텍스트로 저장
+            File.WriteAllText(PublicIdPath, publicId);
+            Debug.Log($"[GameManager] ✅ publicId 파일 저장 성공: {publicId}");
+            
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError($"[GameManager] publicId 파일 저장 실패: {ex.Message}");
+            return false;
+        }
+    }
     
 }
