@@ -140,8 +140,9 @@ public class StatAllocationPanel : MonoBehaviour
     {
         for (int i = 0; i < baseStats.Length; i++)
         {
-            expectedStatsText[i].text = $"Expected:(+{expectedStats[i]}"+")";
-            allocatedStatsText[i].text = $"Allocated: {allocatedTmp[i]}";
+            expectedStatsText[i].text = expectedStats[i].ToString();
+            allocatedStatsText[i].text = allocatedTmp[i].ToString();
+            allocatedStatsText[i].color = new Color32(173, 216, 230, 255);
             //
             
         }

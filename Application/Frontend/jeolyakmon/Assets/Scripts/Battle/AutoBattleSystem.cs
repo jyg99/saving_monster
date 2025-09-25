@@ -39,8 +39,8 @@ public class AutoBattleSystem : MonoBehaviour
     //
     //최종 스탯은 스탯업글패널에서 가져오기
     //
-    private GameObject spawnedMonsterUI; 
-    
+    private GameObject spawnedMonsterUI;
+    public RectTransform monsterPos;
     private bool isBattling = false;
 
     public void StartAutoBattle(PetStatsResponseDTO playerServerStats, MonsterData monsterData)
@@ -62,7 +62,7 @@ public class AutoBattleSystem : MonoBehaviour
             RectTransform rt = spawnedMonsterUI.GetComponent<RectTransform>();
             if (rt != null)
             {
-                rt.anchoredPosition = Vector2.zero; // 중앙에 위치시키기 예시
+                rt.anchoredPosition = monsterPos.anchoredPosition; // 중앙에 위치시키기 예시
                 rt.localScale = Vector3.one;
             }
         }
@@ -128,12 +128,12 @@ public class AutoBattleSystem : MonoBehaviour
         {
             if (vfxPrefab != null && vfxParent != null)
             {
-                GameObject vfx = Instantiate(vfxPrefab, vfxParent);
+                GameObject vfx = Instantiate(vfxPrefab, monsterPos);
                 RectTransform rt = vfx.GetComponent<RectTransform>();
                 if (rt != null)
                 {
                     rt.anchoredPosition = Vector2.zero; // 부모 RectTransform 기준으로 중앙 위치 조정 가능
-                    rt.localScale = Vector3.one*20;
+                    rt.localScale = Vector3.one;
                 }
                 Destroy(vfx, 0.5f);
             }
@@ -147,7 +147,7 @@ public class AutoBattleSystem : MonoBehaviour
         {
             if (vfxPrefab != null && vfxParent != null)
             {
-                GameObject vfx = Instantiate(vfxPrefab, monsterParent);
+                GameObject vfx = Instantiate(vfxPrefab, vfxParent);
                 RectTransform rt = vfx.GetComponent<RectTransform>();
                 if (rt != null)
                 {
