@@ -123,7 +123,7 @@ public class AutoBattleSystem : MonoBehaviour
     
     private void ShakeEffect()
     {
-        player.GameObject
+        // TODO: 흔들림 효과 구현
     }
     private void PlayVFXAndSFX(GameObject vfxPrefab, AudioClip sfxClip,int mode)
     {
