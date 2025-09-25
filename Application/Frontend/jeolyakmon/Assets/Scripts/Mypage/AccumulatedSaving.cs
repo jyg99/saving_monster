@@ -12,7 +12,6 @@ public class AccumulatedSaving : MonoBehaviour
 
     public TextMeshProUGUI savingText;
     private TotalSavingResponseDTO totalSavingResponse;
-    private bool isReady = false;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -27,7 +26,6 @@ public class AccumulatedSaving : MonoBehaviour
     // Update is called once per frame
     public void RequestTotalSaving()
     {
-        isReady = false;
         string endpoint = $"reports/{GameManager.instance.uuid}/totalSaving"; // 경로 소문자 일치
 
         StartCoroutine(ApiHelper.GetRequest(endpoint, (json, success) =>
@@ -35,7 +33,6 @@ public class AccumulatedSaving : MonoBehaviour
             if (success)
             {
                 totalSavingResponse = JsonUtility.FromJson<TotalSavingResponseDTO>(json);
-                isReady = true;
                 Debug.Log($"Total Saving 수신 완료: {totalSavingResponse.totalSaving}");
                 // 예) totalSavingResponse.totalSaving 값을 활용하는 함수 호출
                 savingText.text = totalSavingResponse.totalSaving.ToString()+"원";

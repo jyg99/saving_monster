@@ -1,4 +1,8 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
   <Style src="../USS/signup_background.uss" />
-  <ui:VisualElement name="SignupBackground" class="signup-background"/>
+  <ui:VisualElement name="SignupBackground" class="signup-background">
+    <ui:VisualElement name="Header" class="header-container">
+      <!-- PageTitleRouter will add page-title Label here -->
+    </ui:VisualElement>
+  </ui:VisualElement>
 </ui:UXML>
