@@ -16,7 +16,7 @@ public class InitializeUser : MonoBehaviour
     [SerializeField]  private StatViewer statViewer;
     private void Start()
     {
-        string publicId = GameManager.instance.uuid;
+        string publicId = GameManager.instance.userPublicId;
         StartCoroutine(LoadWalletAndProceed(publicId));
     }
 

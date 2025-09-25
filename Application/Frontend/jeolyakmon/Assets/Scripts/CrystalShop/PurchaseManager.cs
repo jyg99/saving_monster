@@ -79,7 +79,7 @@ public class PurchaseManager : MonoBehaviour
     {
         var requestData = new PurchaseRequest
         {
-            publicId = GameManager.instance.uuid,
+            publicId = GameManager.instance.userPublicId,
             petId = 1,
             statItemId = currentStatId,
             qty = 1

@@ -47,20 +47,13 @@ public class SignupService : MonoBehaviour
     }
     
     /// <summary>
-    /// 저장된 PublicId 로드
+    /// 저장된 PublicId 로드 (금융 앱 보안: 영구 저장 안함)
     /// </summary>
     void LoadSavedPublicId()
     {
-        string savedPublicId = GameManager.LoadPublicIdFromFile();
-        if (!string.IsNullOrEmpty(savedPublicId))
-        {
-            userPublicId = savedPublicId;
-            Debug.Log($"[SignupService] 저장된 PublicId 로드됨: {userPublicId}");
-        }
-        else
-        {
-            Debug.Log("[SignupService] 저장된 PublicId가 없습니다.");
-        }
+        // 금융 앱 보안 정책: publicId 영구 저장 기능 제거됨
+        // 매번 PIN 로그인을 통해서만 사용자 인증
+        Debug.Log("[SignupService] 🔒 금융 앱 보안: publicId 자동 로드 비활성화");
     }
 
     /// <summary>
@@ -206,17 +199,17 @@ public class SignupService : MonoBehaviour
                             Debug.Log($"[SignupService] ✅ userPublicId 저장됨: {userPublicId}");
                             
                             // 기기에 영구 저장
-                            GameManager.SavePublicIdToFile(userPublicId);
+                            // 금융 앱 보안: publicId 영구 저장 안함 - GameManager.SavePublicIdToFile(userPublicId);
                         }
                         else
                         {
                             Debug.LogWarning($"[SignupService] ⚠️ publicId가 응답에 없음! data={registerResponse.data?.publicId}");
-                            // 폴백: GameManager의 uuid 사용
-                            userPublicId = GameManager.instance?.uuid ?? "fallback-id";
+                            // 폴백: GameManager의 userPublicId 사용
+                            userPublicId = GameManager.instance?.userPublicId ?? "fallback-id";
                             Debug.Log($"[SignupService] 폴백 사용: {userPublicId}");
                             
                             // 폴백 값도 저장
-                            GameManager.SavePublicIdToFile(userPublicId);
+                            // 금융 앱 보안: publicId 영구 저장 안함 - GameManager.SavePublicIdToFile(userPublicId);
                         }
                         callback?.Invoke(true, registerResponse.message ?? "회원가입이 완료되었습니다.");
                     }
@@ -307,17 +300,16 @@ public class SignupService : MonoBehaviour
     /// <returns>등록된 사용자인지 여부</returns>
     public bool IsUserRegistered()
     {
-        // publicId가 있고 파일에도 저장되어 있으면 등록된 사용자로 판단
-        return !string.IsNullOrEmpty(userPublicId) && !string.IsNullOrEmpty(GameManager.LoadPublicIdFromFile());
+        // 금융 앱 보안: 현재 세션의 userPublicId만으로 등록 상태 판단
+        return !string.IsNullOrEmpty(userPublicId);
     }
     
     /// <summary>
-    /// 저장소 상태 디버그 출력
+    /// 저장소 상태 디버그 출력 (금융 앱 보안)
     /// </summary>
     public void LogStorageStatus()
     {
-        string filePublicId = GameManager.LoadPublicIdFromFile();
-        Debug.Log($"[SignupService] 파일 publicId: '{filePublicId}'");
+        Debug.Log("[SignupService] 🔒 금융 앱 보안: 파일 기반 저장소 비활성화");
         Debug.Log($"[SignupService] 현재 userPublicId: '{userPublicId}'");
         Debug.Log($"[SignupService] 등록 상태: {IsUserRegistered()}");
     }

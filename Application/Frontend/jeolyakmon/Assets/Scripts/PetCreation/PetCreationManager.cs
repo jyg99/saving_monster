@@ -49,8 +49,8 @@ public class PetCreationManager : MonoBehaviour
 
     void Start()
     {
-        // GameManager에서 publicId(uuid) 가져오기
-        publicId = GameManager.instance.uuid;
+        // GameManager에서 userPublicId 가져오기
+        publicId = GameManager.instance.userPublicId;
         
         // 확인 버튼에 리스너 연결
         if (confirmButton != null)

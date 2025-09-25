@@ -62,7 +62,7 @@ public class StatViewer : MonoBehaviour
     }
     public void RefreshStat()
     {
-        string publicId = GameManager.instance.uuid;
+        string publicId = GameManager.instance.userPublicId;
         // 이제 selectedPetId 대신 PetCreationManager가 설정한 petId를 사용합니다.
         int petId = GameManager.instance.selectedPetId; 
 

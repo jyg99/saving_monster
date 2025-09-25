@@ -28,7 +28,7 @@ public class BattleTestTrigger : MonoBehaviour
     {
         isReady = false;
         long petId = GameManager.instance.selectedPetId;
-        string endpoint = $"pets/{GameManager.instance.uuid}/stats/{petId}";
+        string endpoint = $"pets/{GameManager.instance.userPublicId}/stats/{petId}";
 
         StartCoroutine(ApiHelper.GetRequest(endpoint, (json, success) =>
         {

@@ -18,7 +18,7 @@ public class WalletViewer : MonoBehaviour
 
     private void Start()
     {
-        string publicId = GameManager.instance.uuid;
+        string publicId = GameManager.instance.userPublicId;
         string endpoint = $"wallets/{publicId}";
 
         StartCoroutine(ApiHelper.GetRequest(endpoint, OnApiResponse));
@@ -41,7 +41,7 @@ public class WalletViewer : MonoBehaviour
     }
     public void RefreshWallet()
     {
-        string publicId = GameManager.instance.uuid;
+        string publicId = GameManager.instance.userPublicId;
         string endpoint = $"wallets/{publicId}";
         StartCoroutine(ApiHelper.GetRequest(endpoint, OnApiResponse));
     }
