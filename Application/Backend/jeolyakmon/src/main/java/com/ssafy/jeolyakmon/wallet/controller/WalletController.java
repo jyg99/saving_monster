@@ -2,6 +2,7 @@ package com.ssafy.jeolyakmon.wallet.controller;
 
 import com.ssafy.jeolyakmon.wallet.dto.*;
 import com.ssafy.jeolyakmon.wallet.service.WalletService;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -134,5 +135,20 @@ public class WalletController {
     public ResponseEntity<WalletResponseDTO> decreaseCrystal(@PathVariable String publicId, @RequestBody WalletAssetUpdateDTO requestDTO) {
         WalletResponseDTO responseDTO = walletService.decreaseCrystal(publicId,requestDTO);
         return ResponseEntity.ok(responseDTO);
+    }
+
+    @GetMapping("/{publicId}/pending")
+    public ResponseEntity<PendingCashListResponse> getPending(@PathVariable String publicId) {
+        PendingCashListResponse res = walletService.getPendingList(publicId);
+        return ResponseEntity.ok(res);
+    }
+
+
+    @PostMapping("/{publicId}/claim")
+    public ResponseEntity<CashClaimResponse> claim(@PathVariable String publicId, @RequestBody CashClaimRequest req) {
+
+        List<Long> ids = (req == null) ? List.of() : req.getIds();
+        CashClaimResponse res = walletService.claim(publicId, ids);
+        return ResponseEntity.ok(res);
     }
 }

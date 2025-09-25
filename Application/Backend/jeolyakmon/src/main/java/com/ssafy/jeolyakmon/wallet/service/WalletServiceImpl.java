@@ -1,17 +1,19 @@
 package com.ssafy.jeolyakmon.wallet.service;
 
 import com.ssafy.jeolyakmon.common.repository.UserRepository;
+import com.ssafy.jeolyakmon.entity.DailySpend;
 import com.ssafy.jeolyakmon.entity.User; // User 엔티티 import
 import com.ssafy.jeolyakmon.entity.Wallet;
+import com.ssafy.jeolyakmon.report.repository.DailySpendRepository;
 import com.ssafy.jeolyakmon.wallet.dto.*;
 import com.ssafy.jeolyakmon.wallet.repository.WalletRepository;
 import jakarta.persistence.EntityManager;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.cglib.core.Local;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
 
 @Service
@@ -21,6 +23,9 @@ public class WalletServiceImpl implements WalletService {
     private final WalletRepository walletRepository;
     private final UserRepository userRepository; // User 조회를 위해 주입
     private final EntityManager em;
+    private final DailySpendRepository dailySpendRepository;
+
+
     @Override
     @Transactional
     public WalletResponseDTO createWallet(WalletCreateRequestDTO requestDTO) {
@@ -162,4 +167,72 @@ public class WalletServiceImpl implements WalletService {
         wallet.setUpdatedAt(LocalDateTime.now());
         return WalletResponseDTO.fromEntity(wallet);
     }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public PendingCashListResponse getPendingList(String publicId) {
+        User user = userRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new UsernameNotFoundException(publicId));
+
+        List<DailySpend> rows =
+                dailySpendRepository.findAllByUser_IdOrderByDateAsc(user.getId());
+
+        List<DailyCashDto> items = rows.stream()
+                .map(r -> DailyCashDto.builder()
+                        .id(r.getId())
+                        .date(r.getDate())
+                        .amount(r.getAmount())
+                        .received(r.isReceived())
+                        .build())
+                .toList();
+
+        long total = rows.stream().mapToLong(DailySpend::getAmount).sum();
+        return PendingCashListResponse.builder()
+                .items(items)
+                .totalUnclaimed(total)
+                .build();
+    }
+
+    @Override
+    @Transactional
+    public CashClaimResponse claim(String publicId, List<Long> ids) {
+        User user = userRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new UsernameNotFoundException(publicId));
+
+        Wallet wallet = walletRepository.findByUsers_PublicId(publicId)
+                .orElseThrow(() -> new IllegalArgumentException("해당 유저의 지갑을 찾을 수 없습니다. UUID: " + publicId));
+
+        List<DailySpend> targets = (ids == null || ids.isEmpty())
+                ? dailySpendRepository.findAllByUser_IdAndReceivedFalseOrderByDateAsc(user.getId())
+                : dailySpendRepository.findAllByIdInAndUser_IdAndReceivedFalse(ids, user.getId());
+
+        if (targets.isEmpty()) {
+            return CashClaimResponse.builder()
+                    .claimed(0L)
+                    .newWallet(wallet.getGameCash())
+                    .claimedIds(List.of())
+                    .build();
+        }
+
+        long add = targets.stream().mapToLong(DailySpend::getAmount).sum();
+
+        // Wallet 엔티티 메서드 활용
+        wallet.increaseGameCash(add);
+
+        // 수령 처리
+        for (DailySpend r : targets) r.setReceived(true);
+
+        dailySpendRepository.saveAll(targets);
+        walletRepository.save(wallet);
+
+        List<Long> claimedIds = targets.stream().map(DailySpend::getId).toList();
+        return CashClaimResponse.builder()
+                .claimed(add)
+                .newWallet(wallet.getGameCash())
+                .claimedIds(claimedIds)
+                .build();
+    }
+
+    private long nvl(Long v) { return v == null ? 0L : v; }
 }

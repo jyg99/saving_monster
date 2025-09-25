@@ -1,6 +1,7 @@
 package com.ssafy.jeolyakmon.wallet.service;
 
 import com.ssafy.jeolyakmon.wallet.dto.*;
+import java.util.List;
 
 public interface WalletService {
     WalletResponseDTO createWallet(WalletCreateRequestDTO requestDTO);
@@ -21,4 +22,7 @@ public interface WalletService {
     WalletResponseDTO decreaseGameCash(String publicId, WalletAssetUpdateDTO requestDTO);
     WalletResponseDTO increaseCrystal(String publicId, WalletAssetUpdateDTO requestDTO);
     WalletResponseDTO decreaseCrystal(String publicId, WalletAssetUpdateDTO requestDTO);
+
+    PendingCashListResponse getPendingList(String publicId);
+    CashClaimResponse claim(String publicId, List<Long> ids);
 }

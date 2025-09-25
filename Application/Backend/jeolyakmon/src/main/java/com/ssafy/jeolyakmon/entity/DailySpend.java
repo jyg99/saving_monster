@@ -4,22 +4,29 @@ package com.ssafy.jeolyakmon.entity;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
 
 @Getter
 @Entity
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(
         name = "daily_spend",
         uniqueConstraints = {
                 @UniqueConstraint(
-                        name = "uk_daily_spend_user_date_category",
-                        columnNames = {"user_id", "date", "category_id"}
+                        name = "uk_daily_spend_user_date",
+                        columnNames = {"user_id", "date"}
                 )
         },
         indexes = {
                 @Index(name = "idx_daily_spend_user_date", columnList = "user_id,date"),
-                @Index(name = "idx_daily_spend_category", columnList = "category_id")
         }
 )
 public class DailySpend {
@@ -31,9 +38,11 @@ public class DailySpend {
     @Column(name = "date", nullable = false)
     private LocalDate date;
 
+    @Setter
     @Column(name = "amount", nullable = false)
     private Long amount;
 
+    @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -41,12 +50,9 @@ public class DailySpend {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "category_id")
-    private Category category; // 생활-세부 분류 or 상위 분류
+    @Setter
+    @Column(name = "received", nullable = false)
+    private boolean received = false;
 
-    @PrePersist
-    void onCreate() {
-        if (createdAt == null) createdAt = LocalDateTime.now();
-    }
+
 }
