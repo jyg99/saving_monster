@@ -64,8 +64,8 @@
         <!-- 모두 동의 섹션 -->
         <ui:VisualElement class="all-agree-section">
           <ui:VisualElement class="all-agree-item">
-            <ui:Toggle name="AllAgreeToggle" class="all-agree-checkbox"/>
             <ui:Label class="all-agree-text" text="위 모든 약관에 동의합니다"/>
+            <ui:Toggle name="AllAgreeToggle" class="all-agree-checkbox"/>
           </ui:VisualElement>
         </ui:VisualElement>
         

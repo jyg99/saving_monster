@@ -2,6 +2,33 @@
   <ui:VisualElement class="container">
     <ui:VisualElement class="form" name="GoalShow">
       <ui:Label class="h2-text" text="절약 목표를 산출했습니다."/>
+      
+      <!-- 상태 메시지 -->
+      <ui:Label class="body-text center-text" name="StatusLabel" text="목표 산출 중..."/>
+      
+      <!-- 예산 정보 표시 -->
+      <ui:VisualElement class="budget-info-container">
+        
+        <!-- 한달 생활비 -->
+        <ui:VisualElement class="budget-item">
+          <ui:Label class="budget-label" text="한달 생활비는"/>
+          <ui:Label class="budget-amount main-budget" name="MonthBudgetLabel" text=""/>
+          <ui:Label class="budget-label" text="입니다"/>
+        </ui:VisualElement>
+        
+        <!-- 주간 권장 소비 -->
+        <ui:VisualElement class="budget-item">
+          <ui:Label class="budget-label" text="주간 권장 소비:"/>
+          <ui:Label class="budget-amount" name="WeekBudgetLabel" text=""/>
+        </ui:VisualElement>
+        
+        <!-- 하루 권장 소비 -->
+        <ui:VisualElement class="budget-item">
+          <ui:Label class="budget-label" text="하루 권장 소비:"/>
+          <ui:Label class="budget-amount" name="DayBudgetLabel" text=""/>
+        </ui:VisualElement>
+        
+      </ui:VisualElement>
 
       <ui:VisualElement class="form-button-row">
         <ui:Button class="btn vh-6 vw-80 center" name="NextBtn" text="확인"/>
