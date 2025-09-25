@@ -16,6 +16,8 @@ public class AutoBattleSystem : MonoBehaviour
     public GameObject uiPanel;
     public GameObject player;
     public TextMeshProUGUI rewardCrystalText;
+    public TextMeshProUGUI rewardExpText;
+    public TextMeshProUGUI rewardLevelText;
     public GameObject clearPanel;
     public GameObject defeatPanel;
     public GameObject battlePanel;
@@ -42,12 +44,15 @@ public class AutoBattleSystem : MonoBehaviour
     private GameObject spawnedMonsterUI;
     public RectTransform monsterPos;
     private bool isBattling = false;
-
+    
+    private int levelBeforeBattle;
+    
     public void StartAutoBattle(PetStatsResponseDTO playerServerStats, MonsterData monsterData)
     {
         if (isBattling) return;
         battleWindow.SetActive(true);
-       
+        levelBeforeBattle = playerDataManager.level;
+        Debug.Log($"전투 시작 전 레벨: {levelBeforeBattle}");
         // 로그 텍스트 초기화
         battleLogText.text = ""; 
 
@@ -124,16 +129,17 @@ public class AutoBattleSystem : MonoBehaviour
 
     private void PlayVFXAndSFX(GameObject vfxPrefab, AudioClip sfxClip,int mode)
     {
-        if (mode == 0)
+        if (mode == 0) //플레이어의 공격
         {
             if (vfxPrefab != null && vfxParent != null)
             {
-                GameObject vfx = Instantiate(vfxPrefab, monsterPos);
+                GameObject vfx = Instantiate(vfxPrefab, uiCanvas.transform);
                 RectTransform rt = vfx.GetComponent<RectTransform>();
                 if (rt != null)
                 {
-                    rt.anchoredPosition = Vector2.zero; // 부모 RectTransform 기준으로 중앙 위치 조정 가능
-                    rt.localScale = Vector3.one;
+                    // 몬스터 UI 위치에 맞추기 (monsterPos는 RectTransform)
+                    rt.anchoredPosition = monsterPos.anchoredPosition;
+                    rt.localScale = Vector3.one*8;
                 }
                 Destroy(vfx, 0.5f);
             }
@@ -147,12 +153,12 @@ public class AutoBattleSystem : MonoBehaviour
         {
             if (vfxPrefab != null && vfxParent != null)
             {
-                GameObject vfx = Instantiate(vfxPrefab, vfxParent);
+                GameObject vfx = Instantiate(vfxPrefab,  uiCanvas.transform);
                 RectTransform rt = vfx.GetComponent<RectTransform>();
                 if (rt != null)
                 {
-                    rt.anchoredPosition = Vector2.zero; // 부모 RectTransform 기준으로 중앙 위치 조정 가능
-                    rt.localScale = Vector3.one*20;
+                    rt.anchoredPosition = vfxParent.anchoredPosition;
+                    rt.localScale = Vector3.one * 4;
                 }
                 Destroy(vfx, 0.5f);
             }
@@ -178,8 +184,19 @@ public class AutoBattleSystem : MonoBehaviour
         
         if (!monsterUnit.IsAlive())
         {
+            if (playerDataManager != null)
+            {
+                int expGained = monsterUnit.monsterStats.expGained;
+                playerDataManager.AddExp(expGained);
+            }
+            
             int crystalGained = monsterUnit.monsterStats.crystalYield;
             rewardCrystalText.text = crystalGained.ToString();
+            int levelAfterBattle = playerDataManager.level;
+            int leveledUp = levelAfterBattle - levelBeforeBattle;
+
+            rewardExpText.text = monsterUnit.monsterStats.expGained.ToString();                // 획득 경험치 표시
+            rewardLevelText.text = $"+{leveledUp}"; 
             // 최종 결과 메시지를 보여주고 결과 창 열기
             StartCoroutine(ShowFinalResult($"승리! 크리스탈 {crystalGained}개 획득!", true, crystalGained));
             
@@ -203,7 +220,8 @@ public class AutoBattleSystem : MonoBehaviour
     /// 최종 결과 메시지를 표시하고 결과 창을 처리하는 코루틴
     /// </summary>
     ///
-    /// 
+    ///
+    
     private IEnumerator ShowFinalResult(string message, bool isVictory, int crystalAmount)
     {
         //resultWindow.SetActive(true);
@@ -217,11 +235,7 @@ public class AutoBattleSystem : MonoBehaviour
             //battleWindow.SetActive(false);
             //resultWindowController.ShowVictory(crystalAmount); 
             
-            if (playerDataManager != null)
-            {
-                int expGained = monsterUnit.monsterStats.expGained;
-                playerDataManager.AddExp(expGained);
-            }
+           
             
             
             clearPanel.SetActive(true);
