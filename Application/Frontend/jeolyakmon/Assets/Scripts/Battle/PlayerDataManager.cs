@@ -49,7 +49,7 @@ public class PlayerDataManager : MonoBehaviour
     
     public void RefreshStat()
     {
-        string publicId = GameManager.instance.uuid;
+        string publicId = GameManager.instance.userPublicId;
         int petId = GameManager.instance.selectedPetId;
         string endpoint = $"pets/{publicId}/stats/{petId}"; // petId 1 고정
         StartCoroutine(ApiHelper.GetRequest(endpoint, OnApiResponse));
@@ -101,7 +101,7 @@ public class PlayerDataManager : MonoBehaviour
 
     private void Start()
     {
-        string publicId = GameManager.instance.uuid;
+        string publicId = GameManager.instance.userPublicId;
         int petId = GameManager.instance.selectedPetId;
         string endpoint = $"pets/{publicId}/stats/{petId}"; // petId 1 고정
 

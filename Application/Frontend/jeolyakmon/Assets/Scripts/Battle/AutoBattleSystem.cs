@@ -225,7 +225,7 @@ public class AutoBattleSystem : MonoBehaviour
             
             
             clearPanel.SetActive(true);
-            string endpoint = $"wallets/{GameManager.instance.uuid}/crystal/increase";
+            string endpoint = $"wallets/{GameManager.instance.userPublicId}/crystal/increase";
 
             // 요청 Body 예시: {"amount": crystalAmount}
             string jsonBody = JsonUtility.ToJson(new CrystalIncreaseRequest { amount = crystalAmount });

@@ -11,15 +11,11 @@ public class GameManager : MonoBehaviour
     public string baseUrl="https://j13c106.p.ssafy.io/api/";
 
     public int ablityIndex = 1;
-    public string uuid = "01K5RAMQMC51KTG4BACNRXVCDR"; // 테스트/개발용 고정 ID (게임 기능들에서 사용)
+    public string userPublicId = ""; // 현재 로그인한 사용자의 publicId (로그인 후에만 설정됨)
     public int selectedPetId=1;
     
-    // 현재 로그인한 사용자의 실제 publicId (로그인 인증에서만 사용)
-    private string currentUserPublicId;
     
-    // 파일 경로들
-    private static string KeyDir => Path.Combine(Application.persistentDataPath, "keys");
-    private static string PublicIdPath => Path.Combine(KeyDir, "device.publicid");
+    // 금융 앱 보안: publicId 파일 저장 기능 제거됨
     
     private Button returnMainBtn;
 
@@ -105,154 +101,64 @@ public class GameManager : MonoBehaviour
     
     
     /// <summary>
-    /// publicId 조회 (로그인 인증용) - 파일 우선, PIN 불필요
-    /// 게임 기능들은 uuid를 직접 사용하고, 로그인 인증만 이 메서드 사용
+    /// publicId 조회 (금융 앱 보안: 매번 PIN 로그인 필요)
+    /// 로그인된 사용자의 publicId만 반환, 영구 저장된 ID는 사용 안함
     /// </summary>
     public string GetPublicId()
     {
-        // 1순위: 파일에서 로드 (평문)
-        string filePublicId = LoadPublicIdFromFile();
-        if (!string.IsNullOrEmpty(filePublicId))
+        // 금융 앱 보안: 현재 세션의 userPublicId만 사용
+        if (!string.IsNullOrEmpty(userPublicId))
         {
-            Debug.Log($"[GameManager] 파일에서 publicId 로드 성공: {filePublicId}");
-            return filePublicId;
+            Debug.Log($"[GameManager] 현재 로그인된 사용자 publicId: {userPublicId}");
+            return userPublicId;
         }
         
-        // 2순위: SignupService에서 서버로부터 받은 실제 publicId (메모리, 휘발성)
+        // 회원가입 진행 중인 경우만 SignupService 사용
         if (SignupService.Instance != null && !string.IsNullOrEmpty(SignupService.Instance.userPublicId))
         {
-            // 파일에 저장하여 다음번에는 파일에서 로드되도록
-            if (SavePublicIdToFile(SignupService.Instance.userPublicId))
-            {
-                Debug.Log($"[GameManager] SignupService publicId를 파일로 영구 저장: {SignupService.Instance.userPublicId}");
-            }
+            Debug.Log($"[GameManager] 회원가입 중 SignupService publicId 사용: {SignupService.Instance.userPublicId}");
             return SignupService.Instance.userPublicId;
         }
         
-        // 3순위: 현재 사용자 publicId (로그인 시 설정된 값)
-        if (!string.IsNullOrEmpty(currentUserPublicId))
-        {
-            Debug.Log($"[GameManager] 현재 사용자 publicId 사용: {currentUserPublicId}");
-            return currentUserPublicId;
-        }
-        
-        // 모든 방법이 실패한 경우 null 반환 (로그인 필요)
-        Debug.LogWarning("[GameManager] publicId를 찾을 수 없습니다. 로그인이 필요합니다");
+        // 로그인되지 않은 경우 null 반환 (PIN 로그인 필요)
+        Debug.LogWarning("[GameManager] 🔒 로그인이 필요합니다. PIN 번호로 로그인해주세요");
         return null;
     }
     
     /// <summary>
-    /// 로그인/회원가입 시 현재 사용자 publicId 설정 및 UUID 업데이트
+    /// 로그인 시 현재 사용자 publicId 설정 (금융 앱 보안: 매번 PIN 로그인 필요)
     /// Scene2 진입 전에 호출하여 게임 기능들이 올바른 사용자 ID 사용하도록 함
     /// </summary>
     public void SetCurrentUserPublicId(string publicId)
     {
         if (string.IsNullOrEmpty(publicId))
         {
-            Debug.LogWarning("[GameManager] UUID 업데이트 실패: publicId가 비어있음");
+            Debug.LogWarning("[GameManager] userPublicId 설정 실패: publicId가 비어있음");
             return;
         }
 
-        string previousUuid = uuid;
-        uuid = publicId;
-        currentUserPublicId = publicId;
+        string previousId = userPublicId;
+        userPublicId = publicId;
         
-        Debug.Log($"[GameManager] 🔄 UUID 업데이트 완료:");
-        Debug.Log($"  이전 UUID: {previousUuid}");
-        Debug.Log($"  새 UUID: {uuid}");
-        Debug.Log($"  → 이제 게임 기능들이 실제 사용자 ID로 API 호출 가능");
-
-        // publicId를 파일에도 저장하여 영구 보존
-        SavePublicIdToFile(publicId);
+        Debug.Log($"[GameManager] 🔄 사용자 ID 설정 완료:");
+        Debug.Log($"  이전 ID: {previousId}");
+        Debug.Log($"  새 ID: {userPublicId}");
+        Debug.Log($"  → 이제 게임 기능들이 로그인된 사용자 ID로 API 호출 가능");
+        
+        // 금융 앱 보안: publicId를 영구 저장하지 않음 (매번 PIN 로그인 필요)
+        Debug.Log("[GameManager] 🔒 금융 앱 보안 정책: publicId 영구 저장 안함");
     }
     
     /// <summary>
-    /// 로그아웃 시 사용자 데이터 초기화
+    /// 로그아웃 시 사용자 데이터 초기화 (금융 앱 보안)
     /// </summary>
     public void ClearCurrentUser()
     {
-        currentUserPublicId = null;
-        Debug.Log("[GameManager] 현재 사용자 데이터 초기화");
+        userPublicId = "";
+        Debug.Log("[GameManager] 🔒 현재 사용자 데이터 초기화 완료");
     }
     
-    /// <summary>
-    /// 파일에서 publicId 로드 (단순 텍스트) - 정적 메서드
-    /// </summary>
-    public static string LoadPublicIdFromFile()
-    {
-        try
-        {
-            Debug.Log($"[GameManager] Application.persistentDataPath: {Application.persistentDataPath}");
-            Debug.Log($"[GameManager] KeyDir: {KeyDir}");
-            Debug.Log($"[GameManager] PublicId 파일 경로: {PublicIdPath}");
-            
-            if (!File.Exists(PublicIdPath))
-            {
-                Debug.Log("[GameManager] device.publicid 파일이 존재하지 않음");
-                
-                // 다른 가능한 경로들도 확인
-                string altPath1 = Path.Combine(Application.persistentDataPath, "device.publicid");
-                string altPath2 = Path.Combine(Application.dataPath, "keys", "device.publicid");
-                Debug.Log($"[GameManager] 대안 경로1 확인: {altPath1} -> {File.Exists(altPath1)}");
-                Debug.Log($"[GameManager] 대안 경로2 확인: {altPath2} -> {File.Exists(altPath2)}");
-                
-                return "";
-            }
-            
-            Debug.Log($"[GameManager] 파일 존재 확인됨, 읽기 시도...");
-            string publicId = File.ReadAllText(PublicIdPath).Trim();
-            Debug.Log($"[GameManager] 파일에서 읽은 원본 데이터: '{publicId}' (길이: {publicId.Length})");
-            
-            if (!string.IsNullOrEmpty(publicId))
-            {
-                Debug.Log($"[GameManager] ✅ 파일에서 publicId 로드 성공: {publicId}");
-                return publicId;
-            }
-            else
-            {
-                Debug.LogWarning("[GameManager] 파일은 존재하지만 내용이 비어있음");
-            }
-            
-            return "";
-        }
-        catch (Exception ex)
-        {
-            Debug.LogError($"[GameManager] publicId 파일 로드 실패: {ex.Message}");
-            return "";
-        }
-    }
-    
-    /// <summary>
-    /// 파일에 publicId 저장 (단순 텍스트)
-    /// </summary>
-    public static bool SavePublicIdToFile(string publicId)
-    {
-        try
-        {
-            if (string.IsNullOrEmpty(publicId))
-            {
-                Debug.LogError("[GameManager] publicId가 비어있음");
-                return false;
-            }
-            
-            // keys 디렉토리 생성
-            if (!Directory.Exists(KeyDir))
-            {
-                Directory.CreateDirectory(KeyDir);
-                Debug.Log($"[GameManager] keys 디렉토리 생성: {KeyDir}");
-            }
-            
-            // 단순 텍스트로 저장
-            File.WriteAllText(PublicIdPath, publicId);
-            Debug.Log($"[GameManager] ✅ publicId 파일 저장 성공: {publicId}");
-            
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Debug.LogError($"[GameManager] publicId 파일 저장 실패: {ex.Message}");
-            return false;
-        }
-    }
+    // 금융 앱 보안 정책: publicId 영구 저장 기능 제거됨
+    // 매번 PIN 로그인을 통해서만 사용자 인증
     
 }

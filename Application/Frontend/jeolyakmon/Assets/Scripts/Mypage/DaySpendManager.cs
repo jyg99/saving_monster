@@ -40,7 +40,7 @@ public class DaySpendManager : MonoBehaviour
     public Transform contentParent;     // ScrollView Content Transform
 
     private void Start() {
-        string publicId = GameManager.instance.uuid;
+        string publicId = GameManager.instance.userPublicId;
         string jsonData = $"{{\"public_id\":\"{publicId}\"}}";
 
         StartCoroutine(ApiHelper.PostRequest("card/dayspend", jsonData, HandleResponse));

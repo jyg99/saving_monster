@@ -38,7 +38,7 @@ public class WeeklyReportRequester : MonoBehaviour
     public WeeklyReportUIManager weeklyReportUIManager;
     private void Start()
     {
-        publicId = GameManager.instance.uuid;
+        publicId = GameManager.instance.userPublicId;
         //RequestWeeklyReports();
     }
 

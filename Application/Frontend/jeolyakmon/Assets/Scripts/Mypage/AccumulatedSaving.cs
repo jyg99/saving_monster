@@ -26,7 +26,7 @@ public class AccumulatedSaving : MonoBehaviour
     // Update is called once per frame
     public void RequestTotalSaving()
     {
-        string endpoint = $"reports/{GameManager.instance.uuid}/totalSaving"; // 경로 소문자 일치
+        string endpoint = $"reports/{GameManager.instance.userPublicId}/totalSaving"; // 경로 소문자 일치
 
         StartCoroutine(ApiHelper.GetRequest(endpoint, (json, success) =>
         {

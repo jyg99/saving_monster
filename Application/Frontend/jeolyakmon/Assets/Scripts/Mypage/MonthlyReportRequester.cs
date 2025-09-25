@@ -39,8 +39,8 @@ public class MonthlyReportRequester : MonoBehaviour
 
     private void Start()
     {
-        // GameManager에서 publicId(uuid)를 가져옵니다.
-        publicId = GameManager.instance.uuid;
+        // GameManager에서 userPublicId를 가져옵니다.
+        publicId = GameManager.instance.userPublicId;
         // 앱 시작 시 바로 2025년 월간 리포트를 요청합니다.
         //RequestMonthlyReports(2025);
     }
