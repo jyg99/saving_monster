@@ -25,7 +25,6 @@ public class FirebaseConfig {
         if (credentialsPath != null && !credentialsPath.isBlank()) {
             try (var is = java.nio.file.Files.newInputStream(java.nio.file.Paths.get(credentialsPath))) {
                 creds = GoogleCredentials.fromStream(is);
-                System.out.println("[CREDS] Loaded via explicit path. Class=" + creds.getClass().getSimpleName());
             }
         } else {
             creds = GoogleCredentials.getApplicationDefault(); // ← ENV/ADC
