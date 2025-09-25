@@ -12,6 +12,7 @@ public class AutoBattleSystem : MonoBehaviour
     public GameObject battleWindow;
     public GameObject dialogWindow;
     public ResultWindowController resultWindowController;
+    
 
     public GameObject uiPanel;
     public GameObject player;
@@ -21,6 +22,7 @@ public class AutoBattleSystem : MonoBehaviour
     public GameObject clearPanel;
     public GameObject defeatPanel;
     public GameObject battlePanel;
+    public GameObject gameOverPanel;
     [Header("UI References")]
     public TextMeshProUGUI battleLogText; // 인스펙터에서 LogText 연결
 
@@ -46,6 +48,8 @@ public class AutoBattleSystem : MonoBehaviour
     private bool isBattling = false;
     
     private int levelBeforeBattle;
+    
+    private bool isGameOver = false;
     
     public void StartAutoBattle(PetStatsResponseDTO playerServerStats, MonsterData monsterData)
     {
@@ -95,7 +99,8 @@ public class AutoBattleSystem : MonoBehaviour
             //print(playerDataManager.attack);
             //print(playerDataManager.bonusAttack);
             int playerDamage = playerDataManager.attack+playerDataManager.bonusAttack;
-            int playerCrit=playerDataManager.crit;
+            int playerCrit=playerDataManager.crit+playerDataManager.bonusCrit;
+            if (playerCrit >= 100) playerCrit = 100;
             bool isCritHit=false;
             float roll = UnityEngine.Random.Range(0f, 100f);
             if(roll<playerCrit) isCritHit = true;
@@ -149,7 +154,7 @@ public class AutoBattleSystem : MonoBehaviour
                 audioSource.PlayOneShot(sfxClip);
             }
         }
-        else if (mode == 1)
+        else if (mode == 1) //몬스터의 공격
         {
             if (vfxPrefab != null && vfxParent != null)
             {
@@ -160,7 +165,7 @@ public class AutoBattleSystem : MonoBehaviour
                     rt.anchoredPosition = vfxParent.anchoredPosition;
                     rt.localScale = Vector3.one * 4;
                 }
-                Destroy(vfx, 0.5f);
+                Destroy(vfx, 0.3f);
             }
 
             if (sfxClip != null)
@@ -174,6 +179,9 @@ public class AutoBattleSystem : MonoBehaviour
     private void HandleBattleResult()
     {
         dialogWindow.SetActive(false);
+        // 배틀포인트 0 이하 확인
+        
+        
         
         // 몬스터 UI 제거
         if (spawnedMonsterUI != null)
@@ -224,20 +232,15 @@ public class AutoBattleSystem : MonoBehaviour
     
     private IEnumerator ShowFinalResult(string message, bool isVictory, int crystalAmount)
     {
-        //resultWindow.SetActive(true);
-        
+     
         battleLogText.text = message;
         yield return new WaitForSeconds(0.5f); // 최종 메시지를 잠시 보여줌
-        // 임시 uuid :4
 
         if (isVictory)
         {
             //battleWindow.SetActive(false);
             //resultWindowController.ShowVictory(crystalAmount); 
-            
-           
-            
-            
+            PlayerDataManager.instance.gainedCrystal+=crystalAmount;
             clearPanel.SetActive(true);
             string endpoint = $"wallets/{GameManager.instance.userPublicId}/crystal/increase";
 
@@ -268,13 +271,10 @@ public class AutoBattleSystem : MonoBehaviour
         }
         else
         {
-
-            
             if (playerDataManager != null)
             {
                 playerDataManager.OnBattleLost();
             }
-           
         }
         
         bool inputReceived = false;
@@ -296,6 +296,12 @@ public class AutoBattleSystem : MonoBehaviour
         player.SetActive(true);
         uiPanel.SetActive(true);
         
+        if (PlayerDataManager.instance.isGameOver)
+        {
+            // 게임오버 패널 활성화
+            gameOverPanel.SetActive(true);
+            isGameOver = false; // 재사용시 초기화
+        }
     }
     
 

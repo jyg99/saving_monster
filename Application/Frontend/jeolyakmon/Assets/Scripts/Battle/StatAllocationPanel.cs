@@ -35,6 +35,20 @@ public class StatAllocationPanel : MonoBehaviour
     private void Start()
     {
         statPoint = playerDataManager.currentStatPoints;
+
+        baseStats[0] = playerDataManager.hp;
+        baseStats[1] = playerDataManager.attack;
+        baseStats[2] = playerDataManager.defense;
+        baseStats[3] = playerDataManager.spd;
+        baseStats[4] = playerDataManager.crit;
+
+        // expectedStats, allocatedTmp 초기화
+        for (int i = 0; i < baseStats.Length; i++)
+        {
+            expectedStats[i] = baseStats[i];
+            allocatedTmp[i] = 0;
+        }
+        
         
         // Half 버튼 클릭 이벤트 연결
         for (int i = 0; i < halfButtons.Length; i++)
@@ -83,14 +97,14 @@ public class StatAllocationPanel : MonoBehaviour
         int half = statPoint / 2;
         allocatedTmp[statIndex] += half;
         statPoint -= half;
-        expectedStats[statIndex] = baseStats[statIndex] + allocatedTmp[statIndex];
+        expectedStats[statIndex] = allocatedTmp[statIndex];
         RefreshUI();
     }
 
     public void OnFullClicked(int statIndex)
     {
         allocatedTmp[statIndex] += statPoint;
-        expectedStats[statIndex] = baseStats[statIndex] + allocatedTmp[statIndex];
+        expectedStats[statIndex] = allocatedTmp[statIndex];
         statPoint = 0;
         RefreshUI();
     }
@@ -131,7 +145,7 @@ public class StatAllocationPanel : MonoBehaviour
         {
             allocatedTmp[statIndex] += 1;
             statPoint -= 1;
-            expectedStats[statIndex] = baseStats[statIndex] + allocatedTmp[statIndex];
+            expectedStats[statIndex] = allocatedTmp[statIndex];
             RefreshUI();
         }
     }
@@ -140,7 +154,7 @@ public class StatAllocationPanel : MonoBehaviour
     {
         for (int i = 0; i < baseStats.Length; i++)
         {
-            expectedStatsText[i].text = expectedStats[i].ToString();
+            expectedStatsText[i].text = baseStats[i].ToString();
             allocatedStatsText[i].text = allocatedTmp[i].ToString();
             allocatedStatsText[i].color = new Color32(173, 216, 230, 255);
             //
