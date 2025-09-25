@@ -43,10 +43,12 @@ public class PlayerDataManager : MonoBehaviour
     public int bonusDefense;
     public int bonusSpd;
     public int bonusCrit;
-    
+
+    public int fieldLevel;
     
     public static PlayerDataManager instance;
-    
+    public bool isGameOver;
+    public int gainedCrystal=0;
     public void RefreshStat()
     {
         string publicId = GameManager.instance.userPublicId;
@@ -133,6 +135,10 @@ public class PlayerDataManager : MonoBehaviour
     {
         battlePoints -= 1;
         UpdateBattlePointUI();
+        if (battlePoints <= 0)
+        {
+            isGameOver = true;
+        }
     }
 
     public void OnBattleLost()
@@ -143,17 +149,11 @@ public class PlayerDataManager : MonoBehaviour
 
         if (battlePoints <= 0)
         {
-            ShowGameOverPopup();
+            isGameOver = true;
         }
     }
 
-    private void ShowGameOverPopup()
-    {
-        if (gameOverPopup != null)
-        {
-            gameOverPopup.SetActive(true);
-        }
-    }
+
 
     public void GoToMainMenu()
     {

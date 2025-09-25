@@ -46,6 +46,8 @@ public class LevelZoneManager : MonoBehaviour
                 if (collider.OverlapPoint(playerPos))
                 {
                     Debug.Log($"플레이어가 {zoneChild.name} 영역 내에 있습니다.");
+                    int fieldLevel = int.Parse(zoneChild.name);
+                    PlayerDataManager.instance.fieldLevel = fieldLevel;
                     // 필요시 추가 로직 여기에 작성
                 }
             }

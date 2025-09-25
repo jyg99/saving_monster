@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: undead_120
   m_EditorClassIdentifier: Assembly-CSharp::MonsterData
   monsterName: 120
-  monsterPrefab: {fileID: 0}
+  monsterPrefab: {fileID: 6023447310642930104, guid: 7b363676274ba324faf820d175383ae2, type: 3}
   maxHp: 2400
   attack: 5
-  defense: 0
+  defense: 1
   crystalYield: 50
   expGained: 10000000
