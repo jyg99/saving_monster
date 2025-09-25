@@ -12,6 +12,7 @@ import com.ssafy.jeolyakmon.common.repository.UserRepository;
 import com.ssafy.jeolyakmon.entity.Budget;
 import com.ssafy.jeolyakmon.entity.Category;
 import com.ssafy.jeolyakmon.entity.DailyAdvice;
+import com.ssafy.jeolyakmon.entity.DailySpend;
 import com.ssafy.jeolyakmon.entity.MonthlyCategorySummary;
 import com.ssafy.jeolyakmon.entity.MonthlySummary;
 import com.ssafy.jeolyakmon.entity.TransactionsRaw;
@@ -28,6 +29,7 @@ import com.ssafy.jeolyakmon.report.dto.WeeklyReportDto;
 import com.ssafy.jeolyakmon.report.exception.DuplicateDailyAdviceException;
 import com.ssafy.jeolyakmon.report.repository.CategoryRepository;
 import com.ssafy.jeolyakmon.report.repository.DailyAdviceRepository;
+import com.ssafy.jeolyakmon.report.repository.DailySpendRepository;
 import com.ssafy.jeolyakmon.report.repository.MonthlyCategorySummaryRepository;
 import com.ssafy.jeolyakmon.report.repository.MonthlySummaryRepository;
 import com.ssafy.jeolyakmon.report.repository.WeeklyCategorySummaryRepository;
@@ -80,6 +82,7 @@ public class ReportServiceImpl implements ReportService {
     private final MonthReportService monthReportService;
     private final MonthlySummaryRepository monthlySummaryRepository;
     private final MonthlyCategorySummaryRepository monthlyCategorySummaryRepository;
+    private final DailySpendRepository dailySpendRepository;
 
     private String calculateHash(BudgetResponse req, String publicId) {
         String raw = publicId + "_" + req.getMeta().getDate();
@@ -118,6 +121,30 @@ public class ReportServiceImpl implements ReportService {
         int totalSaving = budget - spend;
 
         user.setTotalSaving(user.getTotalSaving() + totalSaving);
+
+
+// 지급 금액 계산
+
+        if (totalSaving < 0) totalSaving = 0;
+        long amount = 1000L + totalSaving;
+
+// DailySpend 저장 (upsert)
+
+        LocalDate today = req.getMeta().getDate(); // KST 기준에서 만들어진 값이라면 이것을 신뢰
+        DailySpend dailySpend = dailySpendRepository
+                .findByUser_IdAndDate(user.getId(), today)
+                .orElseGet(() -> DailySpend.builder()
+                        .user(user)
+                        .date(today)
+                        .received(false)
+                        .build());
+
+        // 이미 수령했다면 금액을 덮어쓰지 않음
+        if (!dailySpend.isReceived()) {
+            dailySpend.setAmount(amount);
+        }
+
+        dailySpendRepository.save(dailySpend);
 
 
         // 4) AI 호출
