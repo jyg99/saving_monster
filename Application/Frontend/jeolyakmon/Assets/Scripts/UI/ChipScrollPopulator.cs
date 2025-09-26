@@ -16,12 +16,12 @@ public class ChipScrollPopulator : MonoBehaviour
     private WeeklyReportRequester weeklyReportRequester;
     [SerializeField] private ChipData[] weeklyChips = new ChipData[]
     {
-        new ChipData{ id=1, label="1" }, new ChipData{ id=2, label="2" },
-        new ChipData{ id=3, label="3" }, new ChipData{ id=4, label="4" },
-        new ChipData{ id=5, label="5" }, new ChipData{ id=6, label="6" },
-        new ChipData{ id=7, label="7" }, new ChipData{ id=8, label="8" },
-        new ChipData{ id=9, label="9" }, new ChipData{ id=10, label="10" },
-        new ChipData{ id=11, label="11" }, new ChipData{ id=12, label="12" },
+        new ChipData{ id=1, label="1월" }, new ChipData{ id=2, label="2월" },
+        new ChipData{ id=3, label="3월" }, new ChipData{ id=4, label="4월" },
+        new ChipData{ id=5, label="5월" }, new ChipData{ id=6, label="6월" },
+        new ChipData{ id=7, label="7월" }, new ChipData{ id=8, label="8월" },
+        new ChipData{ id=9, label="9월" }, new ChipData{ id=10, label="10월" },
+        new ChipData{ id=11, label="11월" }, new ChipData{ id=12, label="12월" },
     };
 
     private void Awake()
