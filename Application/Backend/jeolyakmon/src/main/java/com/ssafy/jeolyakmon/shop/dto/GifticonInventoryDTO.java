@@ -14,7 +14,7 @@ public class GifticonInventoryDTO {
 
     private Long inventoryId;
     private GifticonProductDTO product;
-
+    private String serialNumber;
     /**
      * GifticonInventory 엔티티를 GifticonInventoryDTO로 변환합니다.
      * 이 과정에서 연관된 상품의 실시간 재고 정보도 함께 주입받아 처리합니다.
@@ -38,7 +38,8 @@ public class GifticonInventoryDTO {
         // 4. 최종적으로 GifticonInventoryDTO를 생성하여 반환합니다.
         return new GifticonInventoryDTO(
                 entity.getId(),
-                productDTO
+                productDTO,
+                entity.getGifticonInstance().getSerialNumber()
         );
     }
 }
