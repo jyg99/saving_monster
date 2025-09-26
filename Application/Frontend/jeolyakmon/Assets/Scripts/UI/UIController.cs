@@ -62,7 +62,8 @@ public class UIController : MonoBehaviour
     GameObject mypageBtnObj;
     GameObject voiceChatBtnObj;
     GameObject voiceChatQuitBtnObj;
-
+    [SerializeField]
+    private GameObject reportDetailPanel;
     [SerializeField] private GameObject mailBoxPanel;
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
@@ -87,6 +88,8 @@ public class UIController : MonoBehaviour
         StatPanel = canvasTransform.Find("MainPanel/StatPanel")?.gameObject; 
         battleBtn = canvasTransform.Find("MainPanel/BattleBtn")?.gameObject;
         
+        reportDetailPanel= canvasTransform.Find("ReportPanel/ReportDetailPanel")?.gameObject;
+        
         voiceChatBtnObj = canvasTransform.Find("MainPanel/VoiceChatBtn")?.gameObject;
         
         GoldShopPanel = canvasTransform.Find("ShopPanel/GoldShop")?.gameObject; //경로 모두 적어야됨.
@@ -97,6 +100,7 @@ public class UIController : MonoBehaviour
         shopBtnObj = canvasTransform.Find("ButtonBone/ButtonPanel/ShopBtn")?.gameObject;
         reportBtnObj = canvasTransform.Find("ButtonBone/ButtonPanel/ReportBtn")?.gameObject;
         mypageBtnObj = canvasTransform.Find("ButtonBone/ButtonPanel/MypageBtn")?.gameObject;
+        
         
         voiceChatQuitBtnObj = canvasTransform.Find("VoiceChatPanel/SessionEnd")?.gameObject;
         if (voiceChatPanel != null)
@@ -136,7 +140,6 @@ public class UIController : MonoBehaviour
 
     }
 
-    public GameObject reportDetailPanel;
     public void OnReportBtnClicked()
     {
         reportPanel.SetActive(true);

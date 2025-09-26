@@ -95,8 +95,8 @@ public class WeeklyReportUIManager : MonoBehaviour
             // texts[0]: 카테고리명, texts[1]: 지출금액 표시 (적절히 배치)
             texts[0].text = category.categoryName;
             texts[1].text = $"₩ {category.amount:n0}";
-
-            pieSlices.Add(new PieSliceData(category.amount, Random.ColorHSV())); 
+            float percentage = (data.total > 0) ? category.amount / data.total * 100f : 0f;
+            texts[2].text = $"{percentage:F1}%";
         }
 
         // 라인차트 그리기 (PieChart는 직접 구현하거나 Asset store 활용)

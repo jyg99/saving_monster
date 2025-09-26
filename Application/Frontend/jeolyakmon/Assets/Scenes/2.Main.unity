@@ -2889,14 +2889,13 @@ RectTransform:
   m_Children:
   - {fileID: 664784494}
   - {fileID: 380475321}
-  - {fileID: 668936226}
   m_Father: {fileID: 1316544676}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0.00016423367, y: -0.00018310547}
-  m_SizeDelta: {x: 0, y: 650.01}
-  m_Pivot: {x: 0, y: 1}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 556.01}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &272125095
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2928,7 +2927,7 @@ MonoBehaviour:
     m_Right: 0
     m_Top: 180
     m_Bottom: 30
-  m_ChildAlignment: 4
+  m_ChildAlignment: 1
   m_Spacing: 10
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
@@ -3965,7 +3964,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 305, y: -486.005}
+  m_AnchoredPosition: {x: 400, y: -486.005}
   m_SizeDelta: {x: 675, y: 80.01}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &380475322
@@ -6186,7 +6185,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 305, y: -308}
+  m_AnchoredPosition: {x: 400, y: -308}
   m_SizeDelta: {x: 675, y: 256}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &664784495
@@ -6278,11 +6277,11 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 954330686}
-  m_Father: {fileID: 272125094}
+  m_Father: {fileID: 1008478411}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 305, y: -578.01}
+  m_AnchoredPosition: {x: 431, y: -326}
   m_SizeDelta: {x: 700, y: 84}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &668936227
@@ -6355,8 +6354,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 746825755}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0.9999999, y: 1}
+  m_AnchorMin: {x: 0.000000059604645, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 20, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -8932,11 +8931,11 @@ RectTransform:
   - {fileID: 960563273}
   m_Father: {fileID: 1008478411}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -45}
-  m_SizeDelta: {x: 610, y: 1200}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: -488}
+  m_SizeDelta: {x: 0, y: 977.6229}
+  m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &882028165
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9548,8 +9547,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 4, y: 454}
-  m_SizeDelta: {x: 695.2637, y: 65.1256}
+  m_AnchoredPosition: {x: 0.00046921, y: 437}
+  m_SizeDelta: {x: 610, y: 65.1256}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &924093597
 MonoBehaviour:
@@ -10021,8 +10020,8 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 673636578}
   m_HandleRect: {fileID: 673636577}
   m_Direction: 0
-  m_Value: 0
-  m_Size: 0.9999999
+  m_Value: 1
+  m_Size: 0.99999994
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -10771,14 +10770,15 @@ RectTransform:
   - {fileID: 216115230}
   - {fileID: 734395539}
   - {fileID: 779199566}
+  - {fileID: 668936226}
   - {fileID: 924093596}
   m_Father: {fileID: 860326542}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_SizeDelta: {x: 0, y: 1733}
+  m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1008478412
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14994,8 +14994,8 @@ MonoBehaviour:
   CrystalShopPanel: {fileID: 131258536}
   voiceChatPanel: {fileID: 255057742}
   voiceChatText: {fileID: 0}
-  mailBoxPanel: {fileID: 0}
   reportDetailPanel: {fileID: 1008478410}
+  mailBoxPanel: {fileID: 0}
 --- !u!4 &1518053386
 Transform:
   m_ObjectHideFlags: 0
