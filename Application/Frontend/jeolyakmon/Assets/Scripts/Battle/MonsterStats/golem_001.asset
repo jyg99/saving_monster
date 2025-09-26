@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: golem_001
   m_EditorClassIdentifier: Assembly-CSharp::MonsterData
   monsterName: 002
-  monsterPrefab: {fileID: 4709108679036857986, guid: 33c3c5b50c0b4f04a916c86455d7cda5, type: 3}
+  monsterPrefab: {fileID: 4709108679036857986, guid: 70d2de24d80a9df4f89893fe5a6d3f89, type: 3}
   maxHp: 10
   attack: 1
   defense: 1
