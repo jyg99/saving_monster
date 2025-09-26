@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+<<<<<<<< HEAD:Application/Frontend/jeolyakmon/Assets/Animation/monster/FlyingEye.meta
+guid: 66c383ea761fddd4792231021f91dc14
+folderAsset: yes
+DefaultImporter:
+========
+guid: 559d13923f016024f82092b4e0f131ab
+NativeFormatImporter:
+>>>>>>>> develop:Application/Frontend/jeolyakmon/Assets/Scripts/Battle/MonsterStats/golem_001.asset.meta
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

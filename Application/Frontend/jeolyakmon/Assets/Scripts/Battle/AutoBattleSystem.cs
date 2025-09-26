@@ -3,7 +3,7 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
-
+using DG.Tweening;
 public class AutoBattleSystem : MonoBehaviour
 {
     public UnitController playerUnit;
@@ -148,7 +148,7 @@ public class AutoBattleSystem : MonoBehaviour
                 }
                 Destroy(vfx, 0.5f);
             }
-
+            spawnedMonsterUI.GetComponent<RectTransform>().DOShakeAnchorPos(0.3f);
             if (sfxClip != null)
             {
                 audioSource.PlayOneShot(sfxClip);
