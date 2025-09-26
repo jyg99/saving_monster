@@ -8,12 +8,11 @@
         <ui:ListView name="CardList"
                     selectionType="Multiple"
                     virtualizationMethod="FixedHeight"
-                    fixedItemHeight="64" />
+                    fixedItemHeight="120" />
 
-        <ui:VisualElement name="SelectedCard" class="selected-card">
-            <ui:Label name="SelTitle"  text="선택된 카드" class="sel-title"/>
-            <ui:VisualElement name="SelWrap"   class="sel-wrap"/>
-            <ui:Label name="SelHelper" text="카드를 선택하면 여기에 표시됩니다." class="sel-helper"/>
+        <ui:VisualElement name="SelectedCard" class="selection-info">
+            <ui:Label name="SelTitle"  text="선택된 카드 개수" class="sel-title"/>
+            <ui:Label name="SelCount" text="0개 선택됨" class="sel-count"/>
         </ui:VisualElement>
         </ui:VisualElement>
 
