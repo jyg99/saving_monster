@@ -78,3 +78,8 @@ Thumbs.db
 # (대형/바이너리 파일은 LFS 권장)
 *.psd
 *.ai
+
+# ========== #
+# json    #
+# ========== #
+**/google-services.json
