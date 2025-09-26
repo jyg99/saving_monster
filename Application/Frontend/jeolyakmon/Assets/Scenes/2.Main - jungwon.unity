@@ -14372,6 +14372,7 @@ MonoBehaviour:
   CrystalShopPanel: {fileID: 131258536}
   voiceChatPanel: {fileID: 255057742}
   voiceChatText: {fileID: 0}
+  mailBoxPanel: {fileID: 0}
 --- !u!4 &1518053386
 Transform:
   m_ObjectHideFlags: 0
