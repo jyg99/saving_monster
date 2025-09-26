@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "832044129002",
+    "project_id": "jeolyakmon",
+    "storage_bucket": "jeolyakmon.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:832044129002:android:173fa5fae818c42acc1593",
+        "android_client_info": {
+          "package_name": "com.UnityTechnologies.com.unity.template.urpblank"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDoCmt--H1tF5e6PktVAZzLrIsvRLsmaWY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:832044129002:android:fbff8648107becf0cc1593",
+        "android_client_info": {
+          "package_name": "com.ssafy.jeolyakmon"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDoCmt--H1tF5e6PktVAZzLrIsvRLsmaWY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
