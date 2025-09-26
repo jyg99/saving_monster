@@ -28,8 +28,8 @@ public class MonthButtonGrid : MonoBehaviour
             btnGO.name = $"MonthButton_{month}";
 
             TextMeshProUGUI tmp = btnGO.GetComponentInChildren<TextMeshProUGUI>();
-            if(tmp != null)
-                tmp.text = month.ToString();
+            if (tmp != null)
+                tmp.SetText("{0}월", month);
 
             Button btn = btnGO.GetComponent<Button>();
             if(btn != null)
