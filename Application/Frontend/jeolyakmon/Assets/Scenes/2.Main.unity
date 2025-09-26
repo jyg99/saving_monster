@@ -14984,7 +14984,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIController
   mainPanel: {fileID: 1611489022}
-  reportPanel: {fileID: 0}
+  reportPanel: {fileID: 860326541}
   shopPanel: {fileID: 43839562}
   myPagePanel: {fileID: 1115606760}
   walletPanel: {fileID: 1041949834}
@@ -14995,6 +14995,7 @@ MonoBehaviour:
   voiceChatPanel: {fileID: 255057742}
   voiceChatText: {fileID: 0}
   mailBoxPanel: {fileID: 0}
+  reportDetailPanel: {fileID: 1008478410}
 --- !u!4 &1518053386
 Transform:
   m_ObjectHideFlags: 0

@@ -136,6 +136,7 @@ public class UIController : MonoBehaviour
 
     }
 
+    public GameObject reportDetailPanel;
     public void OnReportBtnClicked()
     {
         reportPanel.SetActive(true);
@@ -145,6 +146,8 @@ public class UIController : MonoBehaviour
         StatPanel.SetActive(false);
         battleBtn.SetActive(false);
         voiceChatBtnObj.SetActive(false);
+
+        reportDetailPanel.SetActive(false);
     }
 
     public void OnVoiceChatBtnClicked()
