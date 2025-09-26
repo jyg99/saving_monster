@@ -97,6 +97,15 @@ public class WeeklyReportUIManager : MonoBehaviour
             texts[1].text = $"₩ {category.amount:n0}";
             float percentage = (data.total > 0) ? category.amount / data.total * 100f : 0f;
             texts[2].text = $"{percentage:F1}%";
+            
+            // label 오브젝트의 Image 색상 할당
+            var labelObj = item.transform.Find("label");
+            if (labelObj != null)
+            {
+                var img = labelObj.GetComponent<Image>();
+                if (img != null)
+                    img.color = categoryColors.TryGetValue(category.categoryName, out var color) ? color : Color.gray;
+            }
         }
 
         // 라인차트 그리기 (PieChart는 직접 구현하거나 Asset store 활용)
