@@ -35,10 +35,9 @@ public class IncomeSelect : MonoBehaviour, IScreenValidator
     // ====== UI ======
     UIDocument _doc;
     VisualElement _scope;
-    ListView _list;
+    ScrollView _list;
     Toggle _selectAll;
     Button _nextBtn;
-    Label _selCount;
 
     // ====== 상태 ======
     readonly List<IncomeData> _items = new();
@@ -61,28 +60,22 @@ void OnEnable()
 
     _scope     = root.Q<VisualElement>("IncomeSelect") ?? root;
 
-    _selectAll = _scope.Q<Toggle>("SelectAllToggle");
-    _list      = _scope.Q<ListView>("CardList");
-    _nextBtn   = _scope.Q<Button>("NextBtn");
-    _selCount  = _scope.Q<Label>("SelCount");
+    var scrollView = _scope.Q<ScrollView>("CardList");
+    _nextBtn       = _scope.Q<Button>("NextBtn");
 
-    if (_list == null) { Debug.LogError("[IncomeSelect] CardList not found in scope"); return; }
+    if (scrollView == null) { Debug.LogError("[IncomeSelect] CardList ScrollView not found in scope"); return; }
+    
+    _list = scrollView; // ScrollView를 _list로 사용
 
-    _list.selectionType   = SelectionType.None;
-    _list.itemsSource     = _items;
-    _list.fixedItemHeight = 120;
-    _list.makeItem        = MakeRow;
-    _list.bindItem        = BindRow;
-
-    _selectAll?.RegisterValueChangedCallback(OnSelectAllChanged);
     // NextBtn은 AppRouter에서 처리됨
 
-    // 초기 선택 개수 표시
-    UpdateSelectionCount();
-
-    // JWT 토큰의 publicId를 기반으로 실제 수입 데이터 가져오기
+    // API에서 수입 데이터 가져오기
     StartCoroutine(FetchIncomesFromApi());
+    
+    // 초기 선택 정보 업데이트
+    UpdateSelectionDisplay();
 }
+
 
 
     // ================== 네트워크 ==================
@@ -194,43 +187,48 @@ void OnEnable()
         return s.Replace("\\", "\\\\").Replace("\"", "\\\"");
     }
 
-    // ================== ListView 행 구성 ==================
-    VisualElement MakeRow()
+    // ================== ScrollView 콘텐츠 관리 ==================
+    void RebuildScrollViewContent()
     {
-        var row = new VisualElement { name = "income-item" };
-        row.AddToClassList("card"); // 기본 카드 스타일 재사용
-
-        var name = new Label { name = "name" }; // merchantName
-        var sub  = new Label { name = "sub"  }; // 날짜/시간 + 금액
-        name.AddToClassList("card__name");
-        sub.AddToClassList("card__sub");
-
-        row.Add(name);
-        row.Add(sub);
-
-        // 클릭으로 토글
-        row.RegisterCallback<ClickEvent>(_ =>
+        if (_list == null) return;
+        
+        // 기존 콘텐츠 제거
+        _list.Clear();
+        
+        // 새 카드들 추가
+        for (int i = 0; i < _items.Count; i++)
         {
-            if (row.userData is int idx) ToggleIndex(idx);
-        });
-
-        return row;
+            var card = CreateIncomeCard(i);
+            _list.Add(card);
+        }
     }
-
-    void BindRow(VisualElement row, int index)
+    
+    VisualElement CreateIncomeCard(int index)
     {
-        row.userData = index; // 가상화 대응
+        var card = new VisualElement { name = "income-item" };
+        card.AddToClassList("income-card");
+        card.userData = index;
 
         var d = _items[index];
         string title = string.IsNullOrEmpty(d.merchantName) ? "입금" : d.merchantName;
         string amt   = FormatAmount(d.amount);
 
-        row.Q<Label>("name").text = title;
-        row.Q<Label>("sub").text  = amt;
+        var name = new Label { text = title, name = "name" };
+        var sub  = new Label { text = amt, name = "sub" };
+        name.AddToClassList("income-card-name");
+        sub.AddToClassList("income-card-amount");
 
+        card.Add(name);
+        card.Add(sub);
+
+        // 클릭으로 토글
+        card.RegisterCallback<ClickEvent>(_ => ToggleIndex(index));
+        
+        // 초기 선택 상태 적용
         bool isSel = _selIndices.Contains(index);
-        row.EnableInClassList("selected-card", isSel);
-        row.EnableInClassList("card", !isSel);
+        card.EnableInClassList("selected", isSel);
+
+        return card;
     }
 
     void ToggleIndex(int idx)
@@ -244,29 +242,54 @@ void OnEnable()
         _selected.Clear();
         foreach (var i in _selIndices) _selected.Add(_items[i]);
 
-        _list.RefreshItem(idx); // 해당 행만 갱신
-        _selectAll?.SetValueWithoutNotify(_items.Count > 0 && _selIndices.Count == _items.Count);
-
-        // 선택 개수 업데이트
-        UpdateSelectionCount();
-
+        // 해당 카드의 선택 상태 업데이트
+        UpdateCardSelection(idx);
+        
+        UpdateSelectionDisplay();
         OnSelectionChangedMulti?.Invoke(_selected);
     }
-
-    void OnSelectAllChanged(ChangeEvent<bool> evt)
+    
+    void UpdateCardSelection(int index)
     {
-        if (evt.newValue) { _selIndices.Clear(); for (int i = 0; i < _items.Count; i++) _selIndices.Add(i); }
-        else              { _selIndices.Clear(); }
-
-        _selected.Clear();
-        foreach (var i in _selIndices) _selected.Add(_items[i]);
-
-        _list.RefreshItems();
+        if (_list == null) return;
         
-        // 선택 개수 업데이트
-        UpdateSelectionCount();
+        // ScrollView에서 해당 인덱스의 카드를 찾아서 선택 상태 업데이트
+        foreach (var child in _list.Children())
+        {
+            if (child.userData is int cardIndex && cardIndex == index)
+            {
+                bool isSel = _selIndices.Contains(index);
+                child.EnableInClassList("selected", isSel);
+                break;
+            }
+        }
+    }
+
+
+    // ================== 선택 정보 업데이트 ==================
+    void UpdateSelectionDisplay()
+    {
+        var selTitle = _scope.Q<Label>("SelTitle");
+        var selCount = _scope.Q<Label>("SelCount");
         
-        OnSelectionChangedMulti?.Invoke(_selected);
+        if (selTitle != null && selCount != null)
+        {
+            long totalAmount = 0;
+            foreach (var item in _selected)
+            {
+                totalAmount += item.amount;
+            }
+            
+            selCount.text = $"{_selected.Count}개 선택됨";
+            if (_selected.Count > 0)
+            {
+                selTitle.text = $"총 {FormatAmount(totalAmount)}";
+            }
+            else
+            {
+                selTitle.text = "선택된 수입 정보";
+            }
+        }
     }
 
     // ================== 데이터 주입 ==================
@@ -295,33 +318,8 @@ void OnEnable()
         _selIndices.Clear();
         _selected.Clear();
 
-        _list.RefreshItems();
-        
-        // 선택 개수 업데이트
-        UpdateSelectionCount();
-        
+        RebuildScrollViewContent();
         OnSelectionChangedMulti?.Invoke(_selected);
-    }
-
-    // ================== 선택 개수 업데이트 ==================
-    private void UpdateSelectionCount()
-    {
-        if (_selCount != null)
-        {
-            int count = _selIndices.Count;
-            if (count == 0)
-            {
-                _selCount.text = "선택된 카드가 없습니다";
-            }
-            else if (count == 1)
-            {
-                _selCount.text = "1개 카드 선택됨";
-            }
-            else
-            {
-                _selCount.text = $"{count}개 카드 선택됨";
-            }
-        }
     }
 
     // ================== 유틸 ==================
