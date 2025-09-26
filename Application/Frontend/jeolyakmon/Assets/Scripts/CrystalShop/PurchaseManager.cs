@@ -1,21 +1,24 @@
-using System.Collections;
-using System.Text;
-using TMPro;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
-
+using ZXing;
+using ZXing.Common;
 public class PurchaseManager : MonoBehaviour
 {
     [Header("UI References")]
     public GameObject purchasePopup;
+    public GameObject purchasePopupCrystal;
     public TextMeshProUGUI shapeNameText;
     public Button okButton;
     public Button cancelButton;
+    
+    public Button okButtonCrystal;
+    public Button cancelButtonCrystal;
     
     [Header("Gifticon Purchase UI")]
     public GameObject barcodePanel;      // 바코드 표시용 패널
@@ -31,9 +34,11 @@ public class PurchaseManager : MonoBehaviour
     void Start()
     {
         purchasePopup.SetActive(false);
-
+        purchasePopupCrystal.SetActive(false);
         okButton.onClick.AddListener(OnPurchaseConfirm);
         cancelButton.onClick.AddListener(OnPurchaseCancel);
+        okButtonCrystal.onClick.AddListener(OnGifticonPurchaseConfirm);
+        cancelButtonCrystal.onClick.AddListener(OnPurchaseCancelCrystal);
     }
 
     // 버튼에서 호출할 인자 없는 래퍼 메소드 예시: HP stat (0)
@@ -64,6 +69,11 @@ public class PurchaseManager : MonoBehaviour
         currentStatId = statId;
         ShowPurchasePopup(statId);
     }
+    public void OnGiftIconClicked(int giftId)
+    {
+        currentStatId = giftId;
+        ShowPurchasePopupCrystal(giftId);
+    }
 
     private void ShowPurchasePopup(int statId)
     {
@@ -71,7 +81,23 @@ public class PurchaseManager : MonoBehaviour
         shapeNameText.text = $"구매: {statName}";
         purchasePopup.SetActive(true);
     }
-
+    private void ShowPurchasePopupCrystal(int giftId)
+    {
+        string giftName = GetGiftNameById(giftId);
+        shapeNameText.text = $"구매: {giftName}";
+        purchasePopup.SetActive(true);
+    }
+    private string GetGiftNameById(int giftId)
+    {
+        switch (giftId)
+        {
+            case 1: return "치킨";
+            case 2: return "피자";
+            case 3: return "커피";
+            default: return "UNKNOWN";
+        }
+    }
+    
     private string GetStatNameById(int statId)
     {
         switch (statId)
@@ -120,7 +146,10 @@ public class PurchaseManager : MonoBehaviour
     {
         purchasePopup.SetActive(false);
     }
-
+    private void OnPurchaseCancelCrystal()
+    {
+        purchasePopupCrystal.SetActive(false);
+    }
     [System.Serializable]
     public class PurchaseRequest
     {
@@ -156,7 +185,7 @@ public class PurchaseManager : MonoBehaviour
         currentProductIdForGifticon = productId;
         string productName = GetGifticonProductName(productId);
         productNameText.text = $"구매: {productName}";
-        purchasePopup.SetActive(true);
+        purchasePopupCrystal.SetActive(true);
     }
 
     private string GetGifticonProductName(int productId)
@@ -197,14 +226,104 @@ public class PurchaseManager : MonoBehaviour
     private void ShowBarcodePanel(string purchaseResponse)
     {
         // 바코드 이미지 URL 추출 및 RawImage에 세팅, 패널 활성화 코드 작성
+        // ZXing을 이용해 serialNumber 바코드 텍스처 생성
+        Texture2D barcodeTexture = GenerateBarcodeTexture(ExtractSerialNumber(purchaseResponse));
+
+        if(barcodeTexture != null)
+        {
+            barcodeImage.texture = barcodeTexture;
+            barcodePanel.SetActive(true);
+        }
+        else
+        {
+            Debug.LogError("바코드 생성 실패");
+        }
     }
     
+    // ZXing 라이브러리 이용해서 바코드 생성 함수
+    private Texture2D GenerateBarcodeTexture(string code)
+    {
+        var writer = new BarcodeWriter
+        {
+            Format = BarcodeFormat.CODE_128, // 원하는 바코드 타입 설정 가능
+            Options = new EncodingOptions
+            {
+                Height = 128,
+                Width = 512,
+                Margin = 5
+            }
+        };
+
+        var color32 = writer.Write(code);
+        var texture = new Texture2D(writer.Options.Width, writer.Options.Height);
+        texture.SetPixels32(color32);
+        texture.Apply();
+
+        return texture;
+    }
     [Serializable]
     public class GifticonPurchaseRequest
     {
         public string publicId;
         public int productId;
         public int quantity;
+    }
+    
+    [Serializable]
+    public class GifticonInventory
+    {
+        public int inventoryId;
+        public GifticonProduct product;
+        public string serialNumber;
+    }
+
+    [Serializable]
+    public class GifticonProduct
+    {
+        public int id;
+        public string name;
+        public long priceCrystal;
+        public string imageUrl;
+        public int stock;
+        public GifticonProvider provider;
+    }
+
+    [Serializable]
+    public class GifticonProvider
+    {
+        public int id;
+        public string name;
+    }
+
+    [Serializable]
+    public class GifticonInventoryListWrapper
+    {
+        public List<GifticonInventory> array;
+    }
+
+    public List<GifticonInventory> ParseGifticonInventoryList(string json)
+    {
+        string wrappedJson = "{\"array\":" + json + "}";
+        GifticonInventoryListWrapper wrapper = JsonUtility.FromJson<GifticonInventoryListWrapper>(wrappedJson);
+        return wrapper.array;
+    }
+
+// 사용 예시
+    string ExtractSerialNumber(string response)
+    {
+        List<GifticonInventory> inventories = ParseGifticonInventoryList(response);
+
+        if (inventories != null && inventories.Count > 0)
+        {
+            string serialNumber = inventories[0].serialNumber;
+            Debug.Log($"SerialNumber: {serialNumber}");
+            return serialNumber;
+        }
+        else
+        {
+            Debug.LogWarning("No inventories found.");
+            return "";
+        }
     }
     
 }
