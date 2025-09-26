@@ -98,6 +98,8 @@ public class MonthlyReportUIManager : MonoBehaviour
             // 예: texts[0]는 카테고리명, texts[1]은 금액
             texts[0].text = category.categoryName;
             texts[1].text = $"₩ {category.amount:n0}";
+            float percentage = (data.total > 0) ? category.amount / data.total * 100f : 0f;
+            texts[2].text = $"{percentage:F1}%";
         }
 
         DrawStackedBar(data);
