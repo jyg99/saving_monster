@@ -63,6 +63,7 @@ public class UIController : MonoBehaviour
     GameObject voiceChatBtnObj;
     GameObject voiceChatQuitBtnObj;
 
+    [SerializeField] private GameObject mailBoxPanel;
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
 
@@ -197,6 +198,10 @@ public class UIController : MonoBehaviour
     {
         SceneManager.LoadScene("3.Battle", LoadSceneMode.Single);
     }
+    public void LoadMainMenuScene()
+    {
+        SceneManager.LoadScene("2.Main", LoadSceneMode.Single);
+    }
     public void OnGoldShopBtnClicked()
     {
         GoldShopPanel.SetActive(true);
@@ -206,5 +211,10 @@ public class UIController : MonoBehaviour
     {
         GoldShopPanel.SetActive(false);
         CrystalShopPanel.SetActive(true);
+    }
+
+    public void OnMailBoxReturnBtnClicked()
+    {
+        mailBoxPanel.SetActive(false);
     }
 }

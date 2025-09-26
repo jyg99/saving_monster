@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9406a5c30610dc43861becbe593149f, type: 3}
+  m_Name: golem_001
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterData
+  monsterName: 002
+  monsterPrefab: {fileID: 4709108679036857986, guid: 33c3c5b50c0b4f04a916c86455d7cda5, type: 3}
+  maxHp: 10
+  attack: 1
+  defense: 1
+  crystalYield: 10
+  expGained: 10
