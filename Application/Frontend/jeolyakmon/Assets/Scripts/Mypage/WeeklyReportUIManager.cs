@@ -19,10 +19,30 @@ public class WeeklyReportUIManager : MonoBehaviour
     public GameObject categoryItemPrefab; // 카테고리별 항목 UI 프리팹
     //public PieChart pieChart; // 파이차트 그리기용 컴포넌트 (예: 사용자 제작 또는 패키지)
     
+    public Transform stackedBarParent; // Horizontal Layout Group 적용
+    public GameObject barSegmentPrefab; // Image & 텍스트UI 포함된 프리팹
+
+    public int barWidth;
+    
     private List<WeeklyReportRequester.WeeklyReportData> weeklyReports; // API에서 받아온 데이터 리스트
 
     // API에서 데이터 세팅 후 리스트 생성 호출
-
+    Dictionary<string, Color> categoryColors = new Dictionary<string, Color>
+    {
+        { "주유",       new Color(0.95f, 0.54f, 0.40f) },   // 주황색 계열
+        { "대형마트",   new Color(0.20f, 0.45f, 0.82f) },   // 짙은 파랑
+        { "교통",       new Color(0.25f, 0.75f, 0.60f) },   // 청록색
+        { "교육, 육아", new Color(0.38f, 0.67f, 0.99f) },   // 하늘색
+        { "통신",       new Color(0.13f, 0.54f, 0.90f) },   // 파란색
+        { "해외직구",   new Color(0.99f, 0.57f, 0.38f) },   // 주황색
+        { "식비",       new Color(0.16f, 0.71f, 0.50f) },   // 연두색
+        { "카페, 간식", new Color(1.00f, 0.80f, 0.23f) },   // 노란색
+        { "술, 유흥",   new Color(0.74f, 0.47f, 1.00f) },   // 보라색
+        { "쇼핑",       new Color(1.00f, 0.49f, 0.56f) },   // 핑크색
+        { "취미, 여가", new Color(0.20f, 0.66f, 0.86f) },   // 청록색
+        { "미용",       new Color(1.00f, 0.51f, 0.21f) },   // 주황색
+        { "여행, 숙박", new Color(0.39f, 0.38f, 0.95f) }    // 남색
+    };
     public void SetWeeklyReports(List<WeeklyReportRequester.WeeklyReportData> reports)
     {
         weeklyReports = reports;
@@ -79,9 +99,31 @@ public class WeeklyReportUIManager : MonoBehaviour
             pieSlices.Add(new PieSliceData(category.amount, Random.ColorHSV())); 
         }
 
-        // 파이차트 그리기 (PieChart는 직접 구현하거나 Asset store 활용)
-        //pieChart.DrawPieChart(pieSlices);
+        // 라인차트 그리기 (PieChart는 직접 구현하거나 Asset store 활용)
+        DrawStackedBar(data);
     }
+    public void DrawStackedBar(WeeklyReportRequester.WeeklyReportData data)
+    {
+        // 기존 Bar 클리어
+        foreach(Transform child in stackedBarParent)
+            Destroy(child.gameObject);
+
+        float total = data.total;
+        foreach(var category in data.categories)
+        {
+            GameObject go = Instantiate(barSegmentPrefab, stackedBarParent);
+            var rt = go.GetComponent<RectTransform>();
+            var img = go.GetComponent<Image>();
+
+            float percent = category.amount / total;
+            rt.sizeDelta = new Vector2(barWidth * percent, rt.sizeDelta.y); // 800은 전체막대 width 예시
+            img.color = categoryColors.TryGetValue(category.categoryName, out var color) ? color : Color.gray;
+
+            //go.GetComponentInChildren<TextMeshProUGUI>().text = category.categoryName;
+            go.GetComponentInChildren<TextMeshProUGUI>().text = "";
+        }
+    }
+    
 }
 
 

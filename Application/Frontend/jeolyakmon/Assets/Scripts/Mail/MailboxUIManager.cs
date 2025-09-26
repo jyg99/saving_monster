@@ -47,6 +47,7 @@ public class MailboxUIManager : MonoBehaviour
     private MailItem selectedMailItem;
     private MailItem[] mailboxItems;
     
+    public WalletViewer walletViewer;
 
     void Start()
     {
@@ -134,11 +135,15 @@ public class MailboxUIManager : MonoBehaviour
         {
             Debug.Log("수령 성공: " + response);
             StartCoroutine(LoadMailbox());  // 우편함 다시 갱신
+            // Wallet UI 갱신
+           
+            
         }
         else
         {
             Debug.LogError("수령 실패: " + response);
         }
+        walletViewer.RefreshWallet();
     }
 
 
