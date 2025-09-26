@@ -37,6 +37,9 @@ UserSettings/
 # JetBrains Rider
 .idea/
 
+# Visual Studio 
+.vs/
+
 # Crash Reports
 sysinfo.txt
 
