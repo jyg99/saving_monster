@@ -250,75 +250,88 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  flex-grow: 1; 
-  height: auto;
-  align-items: center;
-  padding: 8px;
+  height: 400px; /* 3개 항목이 깔끔하게 보이는 높이: 126 * 3 + 여백 */
+  align-items: stretch;
+  padding: 12px 0;
   background-color: transparent;
+  overflow: hidden;
 }
 
-#CardList > .unity-scroll-view__vertical-scroller {
-  display: none;
+/* ScrollView 스크롤바 투명하게 만들기 */
+#CardList .unity-scroller--vertical {
+  opacity: 0;
 }
 
-#CardList > .unity-scroll-view__horizontal-scroller {
-  display: none;
+#CardList .unity-scroller--vertical .unity-scroller__slider,
+#CardList .unity-scroller--vertical .unity-scroller__track,
+#CardList .unity-scroller--vertical .unity-scroller__low-button,
+#CardList .unity-scroller--vertical .unity-scroller__high-button {
+  opacity: 0;
 }
 
-#CardList .unity-scroller {
-  display: none;
+/* ScrollView 콘텐츠 컨테이너 스타일 */
+#CardList .unity-content-container {
+  padding: 0;
+  align-items: center;
 }
 
-/* ListView 스크롤바 완전히 숨기기 */
-#CardList .unity-list-view__scroll-view .unity-scroller {
-  display: none;
-}
+/* Unity에서 :last-child 지원하지 않으므로 제거 */
 
-#CardList .unity-list-view__scroll-view .unity-scroll-view__vertical-scroller {
-  display: none;
-}
-
-#CardList .unity-list-view__scroll-view .unity-scroll-view__horizontal-scroller {
-  display: none;
-}
-
-/* ListView 항목들 간격 설정 */
-#CardList .unity-list-view__item {
-  margin-bottom: 8px;
-}
-
-#CardList .unity-list-view__item:last-child {
-  margin-bottom: 0;
-}
-
-.card {
-  width: 95%;
-  min-width: 400px;
-  max-width: 800px;
-  border-width: 1px;
-  border-color:rgb(232, 210, 177);
-  background-color: rgb(232, 210, 177);
-  border-radius: 8px;
-  padding: 20px 24px;
-  margin: 12px 0;
-  flex-direction: column;
-  transition-duration: 0.2s;
-}
-
-/* 선택된 개별 카드 스타일 */
-.selected-card {
-  width: 95%;
-  min-width: 400px;
-  max-width: 800px;
+/* 카드 스타일 */
+.income-card {
+  width: 100%;
+  min-width: 320px;
+  max-width: 450%;
   border-width: 2px;
-  border-color: #654321;
-  background-color: #8B4513;
-  border-radius: 8px;
-  padding: 20px 24px;
-  margin: 12px 0;
+  border-color: rgba(196, 169, 124, 0.5);
+  background-color: rgba(232, 210, 177, 0.8);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 8px 0;
   flex-direction: column;
-  transition-duration: 0.2s;
+  justify-content: center;
+  align-items: flex-start;
+  height: 110px;
+  overflow: hidden;
 }
+
+.income-card.selected {
+  border-color: #c4a97c;
+  background-color: rgba(196, 169, 124, 0.9);
+}
+
+.income-card-name {
+  font-size: 20px;
+  -unity-font-style: bold;
+  color: #302520;
+  margin-bottom: 8px;
+  -unity-font-definition: url("../../Assets/Fonts/NeoDunggeunmoPro-Regular.ttf");
+  white-space: normal;
+  -unity-text-align: upper-left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.income-card-amount {
+  font-size: 16px;
+  color: #4a3b34;
+  margin-top: 4px;
+  -unity-font-definition: url("../../Assets/Fonts/NeoDunggeunmoPro-Regular.ttf");
+  white-space: normal;
+  -unity-text-align: upper-left;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.income-card.selected .income-card-name {
+  color: #1a1a1a;
+}
+
+.income-card.selected .income-card-amount {
+  color: #2d2d2d;
+}
+
 
 /* 선택 정보 표시 영역 스타일 */
 .selection-info {
@@ -331,30 +344,7 @@
   justify-content: center;
 }
 
-.card__name {
-    -unity-font-style: bold;
-    color: #000000;
-    font-size: 20px;
-  -unity-font-definition: url("../../Assets/Fonts/NeoDunggeunmoPro-Regular.ttf");
-  margin-bottom: 12px;
-}
-
-.card__sub {
-  color:rgb(0, 0, 0);
-  font-size: 15px;
-  -unity-font-definition: url("../../Assets/Fonts/NeoDunggeunmoPro-Regular.ttf");
-  margin-top: 8px;
-}
-
-/* 선택된 카드의 텍스트 스타일 */
-.selected-card .card__name {
-  color: #FFFFFF;
-  -unity-font-style: bold;
-}
-
-.selected-card .card__sub {
-  color: #F5DEB3;
-}
+/* 카드 텍스트 스타일도 UXML 인라인으로 이동 */
 
 /* 선택된 카드 개수 스타일 */
 .sel-count {
@@ -382,11 +372,7 @@
   -unity-font-definition: url("../../Assets/Fonts/NeoDunggeunmoPro-Regular.ttf");
 }
 
-/* 카드 호버 효과 */
-.card:hover {
-  background-color: #f0e8d6;
-  border-color:rgb(0, 0, 0);
-}
+/* Unity에서 :hover, :active, transform은 제한적 지원이므로 제거 */
 
 
 .form-button-row {

@@ -1,26 +1,25 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Style src="../USS/common_components.uss" />
   <ui:VisualElement class="container">
     <ui:VisualElement class="form" name="IncomeSelect">
       <ui:Label class="h2-text" text="고정 수입을 선택해주세요."/>
       <ui:Label class="sub-text" text="고정 수입에 해당되는 걸 선택해주세요.&#10;선택한 액수를 기반으로 절약 목표가 설정됩니다."/>
 
-    <ui:VisualElement class="card-select-root">
-        <ui:ListView name="CardList"
-                    selectionType="Multiple"
-                    virtualizationMethod="FixedHeight"
-                    fixedItemHeight="120" />
+      <!-- 수입 카드 리스트 -->
+      <ui:VisualElement class="form-row">
+        <ui:ScrollView name="CardList" />
+      </ui:VisualElement>
 
-        <ui:VisualElement name="SelectedCard" class="selection-info">
-            <ui:Label name="SelTitle"  text="선택된 카드 개수" class="sel-title"/>
-            <ui:Label name="SelCount" text="0개 선택됨" class="sel-count"/>
-        </ui:VisualElement>
-        </ui:VisualElement>
+      <!-- 선택 정보 표시 -->
+      <ui:VisualElement class="selection-info">
+        <ui:Label name="SelTitle" text="선택된 수입 정보" class="sel-title"/>
+        <ui:Label name="SelCount" text="0개 선택됨" class="sel-count"/>
+      </ui:VisualElement>
 
-        <ui:VisualElement class="form-button-row">
-          <ui:Button class="btn vh-6 vw-80 center" name="NextBtn" text="완료"/>
-        </ui:VisualElement>
+      <ui:VisualElement class="form-button-row">
+        <ui:Button class="btn vh-6 vw-80 center" name="NextBtn" text="다음"/>
+      </ui:VisualElement>
 
     </ui:VisualElement>
-
   </ui:VisualElement>
 </ui:UXML>
