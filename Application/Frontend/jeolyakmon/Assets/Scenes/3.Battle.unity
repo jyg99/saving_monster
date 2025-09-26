@@ -1724806,12 +1724806,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 96b435e6299291641ab1b6be19deb244, type: 2}
   - {fileID: 11400000, guid: 6154b938ab190b840a253160b8eb1aab, type: 2}
   - {fileID: 11400000, guid: 57d7a5072e661064ba2a1ea0d9f258de, type: 2}
-  - {fileID: 11400000, guid: 559d13923f016024f82092b4e0f131ab, type: 2}
-  - {fileID: 11400000, guid: 559d13923f016024f82092b4e0f131ab, type: 2}
-  - {fileID: 11400000, guid: 559d13923f016024f82092b4e0f131ab, type: 2}
-  - {fileID: 11400000, guid: 559d13923f016024f82092b4e0f131ab, type: 2}
-  - {fileID: 11400000, guid: 559d13923f016024f82092b4e0f131ab, type: 2}
-  - {fileID: 11400000, guid: 559d13923f016024f82092b4e0f131ab, type: 2}
+  - {fileID: 11400000, guid: 3796ca90f379cf744a788d8bcff6d9b2, type: 2}
+  - {fileID: 11400000, guid: ec025f486cb0e6347a7ebf5d7dafd3a9, type: 2}
+  - {fileID: 11400000, guid: 0605ee930affd8f4394e201fda664ff8, type: 2}
+  - {fileID: 11400000, guid: 883310960b79aac428edf18dc8193903, type: 2}
+  - {fileID: 11400000, guid: 66c383ea761fddd4792231021f91dc14, type: 2}
+  - {fileID: 11400000, guid: 1d9bf2c6ef1885d4c9fec0be5aa0ce29, type: 2}
   battleReadyPopup: {fileID: 119758806}
   battlePanel: {fileID: 1867185322}
   testMonsterData: {fileID: 11400000, guid: 4a91770ead1e29d42af5d69cb29dd4ba, type: 2}
