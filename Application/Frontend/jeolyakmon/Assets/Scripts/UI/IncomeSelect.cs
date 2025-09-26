@@ -38,6 +38,7 @@ public class IncomeSelect : MonoBehaviour, IScreenValidator
     ListView _list;
     Toggle _selectAll;
     Button _nextBtn;
+    Label _selCount;
 
     // ====== 상태 ======
     readonly List<IncomeData> _items = new();
@@ -63,17 +64,21 @@ void OnEnable()
     _selectAll = _scope.Q<Toggle>("SelectAllToggle");
     _list      = _scope.Q<ListView>("CardList");
     _nextBtn   = _scope.Q<Button>("NextBtn");
+    _selCount  = _scope.Q<Label>("SelCount");
 
     if (_list == null) { Debug.LogError("[IncomeSelect] CardList not found in scope"); return; }
 
     _list.selectionType   = SelectionType.None;
     _list.itemsSource     = _items;
-    _list.fixedItemHeight = 256;
+    _list.fixedItemHeight = 120;
     _list.makeItem        = MakeRow;
     _list.bindItem        = BindRow;
 
     _selectAll?.RegisterValueChangedCallback(OnSelectAllChanged);
     // NextBtn은 AppRouter에서 처리됨
+
+    // 초기 선택 개수 표시
+    UpdateSelectionCount();
 
     // JWT 토큰의 publicId를 기반으로 실제 수입 데이터 가져오기
     StartCoroutine(FetchIncomesFromApi());
@@ -242,6 +247,9 @@ void OnEnable()
         _list.RefreshItem(idx); // 해당 행만 갱신
         _selectAll?.SetValueWithoutNotify(_items.Count > 0 && _selIndices.Count == _items.Count);
 
+        // 선택 개수 업데이트
+        UpdateSelectionCount();
+
         OnSelectionChangedMulti?.Invoke(_selected);
     }
 
@@ -254,6 +262,10 @@ void OnEnable()
         foreach (var i in _selIndices) _selected.Add(_items[i]);
 
         _list.RefreshItems();
+        
+        // 선택 개수 업데이트
+        UpdateSelectionCount();
+        
         OnSelectionChangedMulti?.Invoke(_selected);
     }
 
@@ -284,7 +296,32 @@ void OnEnable()
         _selected.Clear();
 
         _list.RefreshItems();
+        
+        // 선택 개수 업데이트
+        UpdateSelectionCount();
+        
         OnSelectionChangedMulti?.Invoke(_selected);
+    }
+
+    // ================== 선택 개수 업데이트 ==================
+    private void UpdateSelectionCount()
+    {
+        if (_selCount != null)
+        {
+            int count = _selIndices.Count;
+            if (count == 0)
+            {
+                _selCount.text = "선택된 카드가 없습니다";
+            }
+            else if (count == 1)
+            {
+                _selCount.text = "1개 카드 선택됨";
+            }
+            else
+            {
+                _selCount.text = $"{count}개 카드 선택됨";
+            }
+        }
     }
 
     // ================== 유틸 ==================
