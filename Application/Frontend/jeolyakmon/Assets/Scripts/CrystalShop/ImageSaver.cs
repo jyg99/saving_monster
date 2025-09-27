@@ -7,10 +7,12 @@ public class ImageSaver : MonoBehaviour
     public Canvas targetCanvas;        // 저장할 UI가 포함된 Canvas (Screen Space - Camera 또는 World Space)
     public Camera uiCamera;            // UI용 카메라 (Canvas Render Camera)
     public RectTransform targetPanel;    // 캡처할 패널(예: barcodePanel)
-
+    public GameObject purchasePopup;
     public void SavePanelAsImage(string filename)
     {
         StartCoroutine(CapturePanelScreenshot(targetPanel,filename));
+        purchasePopup.SetActive(true);
+        targetPanel.gameObject.SetActive(false);
     }
 
     private IEnumerator CaptureAndSave(string filename)

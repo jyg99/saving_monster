@@ -16,6 +16,7 @@ public class WalletViewer : MonoBehaviour
     public TextMeshProUGUI cashText;
     public TextMeshProUGUI crystalText;
 
+    /*
     private void Start()
     {
         string publicId = GameManager.instance.userPublicId;
@@ -23,6 +24,7 @@ public class WalletViewer : MonoBehaviour
 
         StartCoroutine(ApiHelper.GetRequest(endpoint, OnApiResponse));
     }
+    */
 
     private void OnApiResponse(string response, bool success)
     {
