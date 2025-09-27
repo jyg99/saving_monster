@@ -52,9 +52,9 @@ public static class ApiHelper
 
     public static void AddAuthorizationHeader(UnityWebRequest request)
     {
-        if (!string.IsNullOrEmpty(TokenManager.JwtToken))
+        if (!string.IsNullOrEmpty(GameManager.instance.JwtToken))
         {
-            request.SetRequestHeader("Authorization", "Bearer " + TokenManager.JwtToken);
+            request.SetRequestHeader("Authorization", "Bearer " + GameManager.instance.JwtToken);
         }
     }
 
