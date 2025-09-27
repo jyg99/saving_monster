@@ -62,13 +62,14 @@ public class UIController : MonoBehaviour
     GameObject mypageBtnObj;
     GameObject voiceChatBtnObj;
     GameObject voiceChatQuitBtnObj;
+    private GameObject goldShopBtnObj;
+    private GameObject crystalShopBtnObj;
     [SerializeField]
     private GameObject reportDetailPanel;
     [SerializeField] private GameObject mailBoxPanel;
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
 
-        // Canvas ������Ʈ ã�� (�� ������ �̸��� "Canvas"��� ����)
         GameObject canvasObj = GameObject.Find("Canvas");
         if (canvasObj == null)
         {
@@ -103,6 +104,17 @@ public class UIController : MonoBehaviour
         
         
         voiceChatQuitBtnObj = canvasTransform.Find("VoiceChatPanel/SessionEnd")?.gameObject;
+        
+        crystalShopBtnObj= canvasTransform.Find("ShopPanel/GoldShop/CrystalShopBtn")?.gameObject;
+        goldShopBtnObj=canvasTransform.Find("ShopPanel/CrystalShop/GoldShopBtn")?.gameObject;
+        
+        Button crystalShopBtn=crystalShopBtnObj.GetComponent<Button>();
+        Button goldShopBtn=goldShopBtnObj.GetComponent<Button>();
+        crystalShopBtn.onClick.RemoveAllListeners();
+        crystalShopBtn.onClick.AddListener(OnCrystalShopBtnClicked);
+        goldShopBtn.onClick.RemoveAllListeners();
+        goldShopBtn.onClick.AddListener(OnGoldShopBtnClicked);
+        
         if (voiceChatPanel != null)
         {
             voiceChatText = voiceChatPanel.GetComponentInChildren<TextMeshProUGUI>();
