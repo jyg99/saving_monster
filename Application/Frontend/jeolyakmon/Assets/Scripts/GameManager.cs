@@ -10,7 +10,6 @@ public class GameManager : MonoBehaviour
 
     public string baseUrl="https://j13c106.p.ssafy.io/api/";
 
-    public int ablityIndex = 1;
     public string userPublicId = ""; // 현재 로그인한 사용자의 publicId (로그인 후에만 설정됨)
     public int selectedPetId=1;
 
@@ -18,6 +17,7 @@ public class GameManager : MonoBehaviour
 
     public String refreshToken = "";
     
+    public string JwtToken;
     
     // 파일 경로들 (저장 로직은 유지, publicId는 저장하지 않음)
     private static string KeyDir => Path.Combine(Application.persistentDataPath, "keys");

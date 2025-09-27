@@ -1712691,7 +1712691,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09dc3474af273c14eae746476a5dd74f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDataManager
-  battlePoints: 3
+  battlePoints: 1
   gameOverPopup: {fileID: 0}
   battlePointText: {fileID: 1568832271}
   lvText: {fileID: 209507713}
