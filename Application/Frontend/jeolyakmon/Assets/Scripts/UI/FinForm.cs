@@ -20,9 +20,9 @@ using Org.BouncyCastle.Asn1.X509;
 public class PinForm : MonoBehaviour, IScreenValidator
 {
     // 영구 저장 폴더 경로 (플랫폼별 안전한 앱 전용 경로)
-    private static string KeyDir     => Path.Combine(Application.persistentDataPath, "keys");
-    private static string PrivPath   => Path.Combine(KeyDir, "device.key.pem");
-    private static string PubPath    => Path.Combine(KeyDir, "device.pub.pem");
+    private static string KeyDir => Path.Combine(Application.persistentDataPath, "keys");
+    private static string PrivPath => Path.Combine(KeyDir, "device.key.pem");
+    private static string PubPath => Path.Combine(KeyDir, "device.pub.pem");
 
     // UI wiring
     private UIDocument doc;
@@ -37,8 +37,8 @@ public class PinForm : MonoBehaviour, IScreenValidator
             var root = doc.rootVisualElement;
             nextBtn = root?.Q<Button>("NextBtn");
             pinHidden = root?.Q<TextField>("PinHidden");
-        // NextBtn은 AppRouter에서 처리됨
-        Debug.Log("[PinForm] NextBtn은 AppRouter에서 처리됨");
+            // NextBtn은 AppRouter에서 처리됨
+            Debug.Log("[PinForm] NextBtn은 AppRouter에서 처리됨");
         }
     }
 
@@ -76,13 +76,13 @@ public class PinForm : MonoBehaviour, IScreenValidator
         Debug.Log("[PinForm] NextBtn 클릭 -> AppRouter에서 처리됨");
         // AppRouter가 StartValidation을 호출할 예정
     }
-    
+
 
     public async void Enroll(string userPin, System.Action<bool, string> callback = null)
     {
         // 회원가입 시에는 SignupService에서 서버로부터 받은 실제 publicId 사용
         string publicId = null;
-        
+
         // 1순위: SignupService에서 서버로부터 받은 실제 publicId
         if (SignupService.Instance != null && !string.IsNullOrEmpty(SignupService.Instance.userPublicId))
         {
@@ -96,7 +96,7 @@ public class PinForm : MonoBehaviour, IScreenValidator
             // TODO: 사용자에게 오류 메시지 표시 UI 추가 필요
             return;
         }
-        
+
         string deviceId = SystemInfo.deviceUniqueIdentifier ?? "dev-001";
 
         Debug.Log($"[PinForm] 사용할 publicId: '{publicId}' (len={(publicId ?? "").Length})");
@@ -142,74 +142,83 @@ public class PinForm : MonoBehaviour, IScreenValidator
             {
                 Debug.Log($"▶ status {req.responseCode}");
                 Debug.Log($"▶ response {req.downloadHandler.text}");
-                
+
                 try
                 {
                     // 서버 응답에서 토큰 파싱
                     string responseText = req.downloadHandler.text;
                     Debug.Log($"[PinForm] 📥 서버 응답 원본: {responseText}");
-                    
+
                     EnrollResponse enrollResponse = JsonUtility.FromJson<EnrollResponse>(responseText);
-                    
+
                     if (enrollResponse != null)
                     {
                         Debug.Log($"[PinForm] 📋 파싱된 응답 - statusCode: {enrollResponse.statusCode}, message: {enrollResponse.message}");
-                        
+
                         // 서버 응답에서 토큰 찾기 (data 안에 있거나 root 레벨에 있을 수 있음)
                         string accessToken = null;
                         string refreshToken = null;
                         string token = null;
                         string jwt = null;
-                        
+
                         // 1순위: data 객체 안에서 찾기
                         if (enrollResponse.data != null)
                         {
+
+
                             accessToken = enrollResponse.data.accessToken;
                             refreshToken = enrollResponse.data.refreshToken;
                             token = enrollResponse.data.token;
                             jwt = enrollResponse.data.jwt;
+                            GameManager.instance.accessToken = accessToken;
+                            GameManager.instance.refreshToken = refreshToken;
+
+                            var parts = accessToken.Split('.');
+                            string payloadJson = Base64UrlDecodeToString(parts[1]);
+
+                            GameManager.instance.userPublicId = JsonUtility.FromJson<JwtSub>(payloadJson).sub;
                             Debug.Log("[PinForm] 🔍 data 객체에서 토큰 검색");
                         }
-                        
+
                         // 2순위: root 레벨에서 찾기 (실제 서버 응답 구조)
                         if (string.IsNullOrEmpty(accessToken)) accessToken = enrollResponse.accessToken;
                         if (string.IsNullOrEmpty(refreshToken)) refreshToken = enrollResponse.refreshToken;
                         if (string.IsNullOrEmpty(token)) token = enrollResponse.token;
                         if (string.IsNullOrEmpty(jwt)) jwt = enrollResponse.jwt;
-                        
+
                         Debug.Log($"[PinForm] 🔑 토큰 데이터 확인:");
                         Debug.Log($"  - token: {(!string.IsNullOrEmpty(token) ? "✅ 존재" : "❌ 없음")} (길이: {token?.Length ?? 0})");
                         Debug.Log($"  - accessToken: {(!string.IsNullOrEmpty(accessToken) ? "✅ 존재" : "❌ 없음")} (길이: {accessToken?.Length ?? 0})");
                         Debug.Log($"  - refreshToken: {(!string.IsNullOrEmpty(refreshToken) ? "✅ 존재" : "❌ 없음")} (길이: {refreshToken?.Length ?? 0})");
                         Debug.Log($"  - jwt: {(!string.IsNullOrEmpty(jwt) ? "✅ 존재" : "❌ 없음")} (길이: {jwt?.Length ?? 0})");
-                        
+
                         // 기존 토큰 정리 후 새 토큰 저장
                         TokenManager.ClearAllTokens();
-                        
+
                         // 받아온 토큰들을 TokenManager에 저장
                         bool tokenSaved = false;
-                        
+
                         if (!string.IsNullOrEmpty(token))
                         {
                             TokenManager.SaveToken("auth_token", token);
                             tokenSaved = true;
                         }
-                        
+
                         if (!string.IsNullOrEmpty(accessToken))
                         {
                             TokenManager.SaveToken("access_token", accessToken);
                             TokenManager.SaveToken("jwt", accessToken);  // API용 JWT 토큰으로 저장
                             tokenSaved = true;
                         }
-                        
+
                         if (!string.IsNullOrEmpty(refreshToken))
                         {
                             TokenManager.SaveToken("refresh_token", refreshToken);
                             tokenSaved = true;
                         }
-                        
+
                         // jwt는 이미 accessToken으로 저장되었으므로 중복 저장하지 않음
-                        
+
                         if (tokenSaved)
                         {
                             Debug.Log("[PinForm] ✅ PIN 등록 및 토큰 저장 성공!");
@@ -231,7 +240,7 @@ public class PinForm : MonoBehaviour, IScreenValidator
                     Debug.LogError($"[PinForm] ❌ 토큰 파싱 중 오류 발생: {e.Message}");
                     Debug.LogError($"[PinForm] 응답 데이터: {req.downloadHandler.text}");
                 }
-                
+
                 Debug.Log("[PinForm] ✅ PIN 등록 성공! AppRouter로 성공 콜백 전달");
                 // AppRouter로 성공 결과 전달
                 callback?.Invoke(true, "PIN 등록 완료");
@@ -262,7 +271,7 @@ public class PinForm : MonoBehaviour, IScreenValidator
         public int statusCode;
         public string message;
         public EnrollData data;
-        
+
         // 서버가 직접 토큰을 root 레벨에서 반환하는 경우
         public string accessToken;
         public string refreshToken;
@@ -279,6 +288,8 @@ public class PinForm : MonoBehaviour, IScreenValidator
         public string jwt;
     }
 
+    [Serializable] class JwtSub { public string sub; }
+
     private (string privPem, string pubPem) LoadOrCreateKeys(string userPin)
     {
         try
@@ -293,7 +304,7 @@ public class PinForm : MonoBehaviour, IScreenValidator
                     var encryptedPriv = File.ReadAllText(PrivPath);
                     var decryptedPriv = DecryptWithPin(encryptedPriv, userPin);
                     var existingPubPem = File.ReadAllText(PubPath); // 공개키는 평문 저장 가능
-                    
+
                     Debug.Log("✅ Successfully decrypted existing private key");
                     return (decryptedPriv, existingPubPem);
                 }
@@ -309,7 +320,7 @@ public class PinForm : MonoBehaviour, IScreenValidator
             // 개인키는 PIN으로 암호화하여 저장
             var encryptedPrivPem = EncryptWithPin(privPem, userPin);
             File.WriteAllText(PrivPath, encryptedPrivPem);
-            
+
             // 공개키는 평문으로 저장 (보안상 문제없음)
             File.WriteAllText(PubPath, pubPem);
 
@@ -347,10 +358,10 @@ public class PinForm : MonoBehaviour, IScreenValidator
             using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
 
             byte[] pkcs8 = ecdsa.ExportPkcs8PrivateKey();
-            byte[] spki  = ecdsa.ExportSubjectPublicKeyInfo();
+            byte[] spki = ecdsa.ExportSubjectPublicKeyInfo();
 
             string privPemDotNet = PemEncode("PRIVATE KEY", pkcs8);
-            string pubPemDotNet  = PemEncode("PUBLIC KEY",  spki);
+            string pubPemDotNet = PemEncode("PUBLIC KEY", spki);
 
             string preview = Convert.ToBase64String(spki);
             Debug.Log($"[PinForm] .NET SPKI preview: {preview.Substring(0, Math.Min(16, preview.Length))}...");
@@ -369,17 +380,17 @@ public class PinForm : MonoBehaviour, IScreenValidator
         AsymmetricCipherKeyPair kp = gen.GenerateKeyPair();
 
         var privInfo = PrivateKeyInfoFactory.CreatePrivateKeyInfo(kp.Private);
-        var pubInfo  = SubjectPublicKeyInfoFactory.CreateSubjectPublicKeyInfo(kp.Public);
+        var pubInfo = SubjectPublicKeyInfoFactory.CreateSubjectPublicKeyInfo(kp.Public);
 
         byte[] pkcs8Der = privInfo.GetEncoded();
-        byte[] spkiDer  = pubInfo.GetEncoded();
+        byte[] spkiDer = pubInfo.GetEncoded();
 
         string privPem = ToPem("PRIVATE KEY", pkcs8Der);
-        string pubPem  = ToPem("PUBLIC KEY",  spkiDer);
+        string pubPem = ToPem("PUBLIC KEY", spkiDer);
 
         // 진단 로그: 개인키/공개키 요약
         var ecPriv = (ECPrivateKeyParameters)kp.Private;
-        var ecPub  = (ECPublicKeyParameters)kp.Public;
+        var ecPub = (ECPublicKeyParameters)kp.Public;
         string dHex = ecPriv.D.ToString(16);
         string xHex = ecPub.Q.AffineXCoord.ToBigInteger().ToString(16);
         string yHex = ecPub.Q.AffineYCoord.ToBigInteger().ToString(16);
@@ -420,26 +431,26 @@ public class PinForm : MonoBehaviour, IScreenValidator
             using var aes = Aes.Create();
             aes.Mode = CipherMode.CBC;
             aes.Padding = PaddingMode.PKCS7;
-            
+
             // PBKDF2로 PIN에서 키 유도 (보안 강화)
             var salt = new byte[16];
             using (var rng = RandomNumberGenerator.Create())
                 rng.GetBytes(salt);
-            
+
             using var pbkdf2 = new Rfc2898DeriveBytes(pin, salt, 100000, HashAlgorithmName.SHA256);
             aes.Key = pbkdf2.GetBytes(32); // 256-bit key
             aes.GenerateIV();
-            
+
             using var encryptor = aes.CreateEncryptor();
             var plaintextBytes = Encoding.UTF8.GetBytes(plaintext);
             var encryptedBytes = encryptor.TransformFinalBlock(plaintextBytes, 0, plaintextBytes.Length);
-            
+
             // Salt + IV + 암호화된 데이터를 결합하여 Base64로 인코딩
             var result = new byte[salt.Length + aes.IV.Length + encryptedBytes.Length];
             Array.Copy(salt, 0, result, 0, salt.Length);
             Array.Copy(aes.IV, 0, result, salt.Length, aes.IV.Length);
             Array.Copy(encryptedBytes, 0, result, salt.Length + aes.IV.Length, encryptedBytes.Length);
-            
+
             return Convert.ToBase64String(result);
         }
         catch (Exception ex)
@@ -457,28 +468,28 @@ public class PinForm : MonoBehaviour, IScreenValidator
         try
         {
             var data = Convert.FromBase64String(encryptedData);
-            
+
             // Salt, IV, 암호화된 데이터 분리
             var salt = new byte[16];
             var iv = new byte[16];
             var encrypted = new byte[data.Length - 32];
-            
+
             Array.Copy(data, 0, salt, 0, 16);
             Array.Copy(data, 16, iv, 0, 16);
             Array.Copy(data, 32, encrypted, 0, encrypted.Length);
-            
+
             using var aes = Aes.Create();
             aes.Mode = CipherMode.CBC;
             aes.Padding = PaddingMode.PKCS7;
             aes.IV = iv;
-            
+
             // 동일한 PBKDF2 설정으로 키 유도
             using var pbkdf2 = new Rfc2898DeriveBytes(pin, salt, 100000, HashAlgorithmName.SHA256);
             aes.Key = pbkdf2.GetBytes(32);
-            
+
             using var decryptor = aes.CreateDecryptor();
             var decryptedBytes = decryptor.TransformFinalBlock(encrypted, 0, encrypted.Length);
-            
+
             return Encoding.UTF8.GetString(decryptedBytes);
         }
         catch (Exception ex)
@@ -486,6 +497,15 @@ public class PinForm : MonoBehaviour, IScreenValidator
             Debug.LogError($"Decryption failed: {ex}");
             throw;
         }
+    }
+    
+
+    private static string Base64UrlDecodeToString(string base64Url)
+    {
+        string s = base64Url.Replace('-', '+').Replace('_', '/');
+        switch (s.Length % 4) { case 2: s += "=="; break; case 3: s += "="; break; }
+        var bytes = Convert.FromBase64String(s);
+        return Encoding.UTF8.GetString(bytes);
     }
 
 }

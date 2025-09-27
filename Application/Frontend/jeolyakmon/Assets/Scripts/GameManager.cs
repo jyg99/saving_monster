@@ -13,6 +13,10 @@ public class GameManager : MonoBehaviour
     public int ablityIndex = 1;
     public string userPublicId = ""; // 현재 로그인한 사용자의 publicId (로그인 후에만 설정됨)
     public int selectedPetId=1;
+
+    public String accessToken = "";
+
+    public String refreshToken = "";
     
     
     // 파일 경로들 (저장 로직은 유지, publicId는 저장하지 않음)
