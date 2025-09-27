@@ -41,8 +41,8 @@ public class UIController : MonoBehaviour
     private GameObject shopPanel;
     [SerializeField]
     private GameObject myPagePanel;
-    [SerializeField]
-    private GameObject walletPanel;
+    
+    public GameObject walletPanel;
     [SerializeField]
     private GameObject StatPanel;
     [SerializeField]
@@ -114,6 +114,8 @@ public class UIController : MonoBehaviour
         crystalShopBtn.onClick.AddListener(OnCrystalShopBtnClicked);
         goldShopBtn.onClick.RemoveAllListeners();
         goldShopBtn.onClick.AddListener(OnGoldShopBtnClicked);
+        
+        walletPanel.GetComponent<WalletViewer>().RefreshWallet();
         
         if (voiceChatPanel != null)
         {

@@ -159,7 +159,10 @@ public class PetCreationManager : MonoBehaviour
             return;
         }
         Debug.Log("지갑 생성 성공! 모든 과정이 완료되었습니다. 응답: " + response);
+        //UIController.instance.w
+        UIController.instance.walletPanel.GetComponent<WalletViewer>().RefreshWallet();
         this.gameObject.SetActive(false);
+        
     }
     
     void OnDestroy()

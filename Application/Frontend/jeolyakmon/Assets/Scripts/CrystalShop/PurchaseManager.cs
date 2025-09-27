@@ -30,7 +30,8 @@ public class PurchaseManager : MonoBehaviour
     public WalletViewer walletViewer;
     
     private int currentStatId;
-
+    public TextMeshProUGUI barcodeText;
+    public GameObject savePanel;
     void Start()
     {
         purchasePopup.SetActive(false);
@@ -39,8 +40,13 @@ public class PurchaseManager : MonoBehaviour
         cancelButton.onClick.AddListener(OnPurchaseCancel);
         okButtonCrystal.onClick.AddListener(OnGifticonPurchaseConfirm);
         cancelButtonCrystal.onClick.AddListener(OnPurchaseCancelCrystal);
+        savePanel.GetComponent<Button>().onClick.AddListener(OnConfirmBtnClicked);
     }
 
+    public void OnConfirmBtnClicked()
+    {
+        savePanel.SetActive(false);
+    }
     // 버튼에서 호출할 인자 없는 래퍼 메소드 예시: HP stat (0)
     public void OnShapeIconClickedWrapperHP()
     {
@@ -222,6 +228,7 @@ public class PurchaseManager : MonoBehaviour
                 Debug.LogError("기프티콘 구매 실패: " + response);
             }
         }));
+        purchasePopupCrystal.SetActive(false);
     }
     private void ShowBarcodePanel(string purchaseResponse)
     {
@@ -317,6 +324,7 @@ public class PurchaseManager : MonoBehaviour
         {
             string serialNumber = inventories[0].serialNumber;
             Debug.Log($"SerialNumber: {serialNumber}");
+            barcodeText.text = serialNumber;
             return serialNumber;
         }
         else
