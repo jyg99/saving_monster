@@ -4,6 +4,7 @@ using System;
 using TMPro;
 using UnityEngine.InputSystem;
 using DG.Tweening;
+using UnityEngine.UI;
 
 public class TipManager : MonoBehaviour
 {
@@ -14,7 +15,7 @@ public class TipManager : MonoBehaviour
     private List<string> tips = new List<string>();
     private int currentTipIndex = 0;
     private GameObject currentBubble;
-
+    //public Button character;
     void Start()
     {
         string date = DateTime.Now.ToString("yyyy-MM-dd");
@@ -55,22 +56,9 @@ public class TipManager : MonoBehaviour
     }
 
     // 터치(혹은 클릭) 이벤트 바인딩
-    void Update()
-    {
-        // 마우스 왼쪽 클릭
-        if (Mouse.current.leftButton.wasPressedThisFrame)
-        {
-            NextTip();
-        }
 
-        // 터치 입력 체크 (첫 번째 터치가 시작됐을 때)
-        if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed && Touchscreen.current.primaryTouch.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Began)
-        {
-            NextTip();
-        }
-    }
 
-    void NextTip()
+    public void NextTip()
     {
         if (tips.Count == 0) return;
         currentTipIndex = (currentTipIndex + 1) % tips.Count;
