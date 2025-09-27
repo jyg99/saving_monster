@@ -1711012,8 +1711012,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 726}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 731}
+  m_SizeDelta: {x: 0, y: -1531.5449}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &541388732
 MonoBehaviour:
@@ -1712768,7 +1712768,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09dc3474af273c14eae746476a5dd74f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDataManager
-  battlePoints: 1
+  battlePoints: 3
   gameOverPopup: {fileID: 0}
   battlePointText: {fileID: 1568832271}
   lvText: {fileID: 209507713}
@@ -1722811,7 +1722811,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 105.6604}
+  m_AnchoredPosition: {x: -11, y: 105}
   m_SizeDelta: {x: -200, y: -731.32086}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1791529970
@@ -1724215,7 +1724215,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 3
+  m_SortingOrder: 1
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
   m_Color: {r: 0.34903434, g: 0.8915094, b: 0.364087, a: 0.105882354}
   m_FlipX: 0
