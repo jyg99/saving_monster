@@ -71,6 +71,6 @@ public class DaySpendManager : MonoBehaviour
             entry.transform.Find("CategoryText").GetComponent<TMP_Text>().text = spend.catType;
         }
 
-        totalAmountText.text = $"{total:N0}원";
+        //totalAmountText.text = $"{total:N0}원";
     }
 }
