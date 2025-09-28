@@ -840,6 +840,7 @@ MonoBehaviour:
   productNameText: {fileID: 1475992497}
   statViewer: {fileID: 1611489026}
   walletViewer: {fileID: 1041949836}
+  walletViewer_shop: {fileID: 2099073716}
   barcodeText: {fileID: 452891192}
   savePanel: {fileID: 817675527}
 --- !u!114 &43839568
@@ -7360,7 +7361,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: New Text
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: f57a1a19fb729834ea520c7fd919198e, type: 2}
   m_sharedMaterial: {fileID: 7363699717045336277, guid: f57a1a19fb729834ea520c7fd919198e, type: 2}
@@ -7425,7 +7426,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 80.58072, y: 63.818665, z: 56.406555, w: -388.1307}
+  m_margin: {x: 2.384674, y: 28.879969, z: 13.1492, w: -649.3391}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -7455,8 +7456,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 283.636, y: -49.91}
-  m_SizeDelta: {x: 567.272, y: 99.82}
+  m_AnchoredPosition: {x: 194.14273, y: 0}
+  m_SizeDelta: {x: 388.28546, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &722983887
 GameObject:
@@ -9700,6 +9701,7 @@ MonoBehaviour:
   categoryItemPrefab: {fileID: 9003639296264775844, guid: f9640f27d6821f74e815f41fecf569da, type: 3}
   stackedBarParent: {fileID: 924093596}
   barSegmentPrefab: {fileID: 3637035073956645831, guid: 6135053a7e103134594f4d383bf73888, type: 3}
+  weekDateRangeText: {fileID: 575070754}
   barWidth: 550
 --- !u!114 &860326545
 MonoBehaviour:
@@ -9734,6 +9736,7 @@ MonoBehaviour:
   mentText: {fileID: 954330687}
   categoryListParent: {fileID: 272125094}
   categoryItemPrefab: {fileID: 9003639296264775844, guid: f9640f27d6821f74e815f41fecf569da, type: 3}
+  monthDateRangeText: {fileID: 575070754}
   stackedBarParent: {fileID: 924093596}
   barSegmentPrefab: {fileID: 3637035073956645831, guid: 6135053a7e103134594f4d383bf73888, type: 3}
   barWidth: 550
@@ -21848,7 +21851,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0.00049282616, y: -0.00062090234}
-  m_SizeDelta: {x: 0, y: 99.82}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1959125553
 MonoBehaviour:
@@ -23044,8 +23047,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: -17}
+  m_AnchoredPosition: {x: 91.24805, y: -124.58862}
+  m_SizeDelta: {x: -178.9865, y: -229.327}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &2019105409
 MonoBehaviour:
@@ -23155,7 +23158,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: New Text
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: f57a1a19fb729834ea520c7fd919198e, type: 2}
   m_sharedMaterial: {fileID: 7363699717045336277, guid: f57a1a19fb729834ea520c7fd919198e, type: 2}

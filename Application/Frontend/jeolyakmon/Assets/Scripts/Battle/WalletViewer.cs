@@ -16,6 +16,15 @@ public class WalletViewer : MonoBehaviour
     public TextMeshProUGUI cashText;
     public TextMeshProUGUI crystalText;
 
+    private void Start()
+    {
+        RefreshWallet();
+    }
+
+    private void OnEnable()
+    {
+        RefreshWallet();
+    }
     /*
     private void Start()
     {
