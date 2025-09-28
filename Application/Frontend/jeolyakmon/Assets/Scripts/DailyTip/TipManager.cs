@@ -18,7 +18,7 @@ public class TipManager : MonoBehaviour
     //public Button character;
     void Start()
     {
-        string date = DateTime.Now.ToString("yyyy-MM-dd");
+        string date = DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd");
         string endpoint = $"reports/{GameManager.instance.userPublicId}/daily/{date}/tips";
         StartCoroutine(ApiHelper.GetRequest(endpoint, OnTipsReceived));
     }
