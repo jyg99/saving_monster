@@ -21,7 +21,7 @@ public class WeeklyReportUIManager : MonoBehaviour
     
     public Transform stackedBarParent; // Horizontal Layout Group 적용
     public GameObject barSegmentPrefab; // Image & 텍스트UI 포함된 프리팹
-
+    public TextMeshProUGUI weekDateRangeText;
     public int barWidth;
     
     private List<WeeklyReportRequester.WeeklyReportData> weeklyReports; // API에서 받아온 데이터 리스트
@@ -81,7 +81,7 @@ public class WeeklyReportUIManager : MonoBehaviour
 
         // 멘트
         mentText.text = data.ment;
-
+        weekDateRangeText.text = $"{data.weekStart} ~ {data.weekEnd}";
         // 카테고리 리스트 클리어
         foreach (Transform c in categoryListParent)
             Destroy(c.gameObject);

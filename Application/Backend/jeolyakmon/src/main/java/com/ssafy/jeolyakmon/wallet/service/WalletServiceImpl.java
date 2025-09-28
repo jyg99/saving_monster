@@ -44,8 +44,8 @@ public class WalletServiceImpl implements WalletService {
         Wallet newWallet = new Wallet();
         newWallet.setId(user.getId());       // 직접 ID 할당
         newWallet.setUsers(user);      // 연관된 User 설정
-        newWallet.setGameCash(0L);     // 초기 재화 설정
-        newWallet.setCrystal(0L);
+        newWallet.setGameCash(500L);     // 초기 재화 설정
+        newWallet.setCrystal(5000L);
         newWallet.setUpdatedAt(LocalDateTime.now());
 
         // 4. 저장

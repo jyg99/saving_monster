@@ -5,7 +5,7 @@ public class EncounterManager : MonoBehaviour
     public float maxGauge = 10f;
 
     private int lastCheckedLevel = 0;
-    private readonly float[] encounterProbabilities = new float[] { 100f, 4f, 8f, 16f, 32f, 64f, 70f, 80f, 90f, 100f };
+    private readonly float[] encounterProbabilities = new float[] { 20f, 30f, 50f, 50f, 50f, 50f, 70f, 80f, 90f, 100f };
     
     public GameObject encounterPrefab;
     public GameObject playerPrefab;

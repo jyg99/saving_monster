@@ -28,7 +28,7 @@ public class PurchaseManager : MonoBehaviour
     
     public StatViewer statViewer;
     public WalletViewer walletViewer;
-    
+    public WalletViewer walletViewer_shop;
     private int currentStatId;
     public TextMeshProUGUI barcodeText;
     public GameObject savePanel;
@@ -135,7 +135,9 @@ public class PurchaseManager : MonoBehaviour
             {
                 Debug.Log("구매 성공: " + response);
                 // 구매 성공시 UI 또는 로컬 데이터 갱신 가능
+                
                 walletViewer.RefreshWallet();
+                walletViewer_shop.RefreshWallet();
                 statViewer.RefreshStat();
             }
             else
@@ -222,6 +224,10 @@ public class PurchaseManager : MonoBehaviour
                 Debug.Log("기프티콘 구매 성공: " + response);
                 purchasePopup.SetActive(false);
                 ShowBarcodePanel(response);
+                
+                walletViewer.RefreshWallet();
+                walletViewer_shop.RefreshWallet();
+               
             }
             else
             {

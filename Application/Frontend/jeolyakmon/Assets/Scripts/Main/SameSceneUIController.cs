@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class SameSceneUIController : MonoBehaviour
@@ -5,15 +6,10 @@ public class SameSceneUIController : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] private GameObject mailBoxPanel;
     [SerializeField] private GameObject detailReportPanel;
-    void Start()
-    {
-        
-    }
 
-    // Update is called once per frame
-    void Update()
+    private void OnEnable()
     {
-        
+        AudioManager.instance.PlayMainBGMIfNotPlaying();
     }
 
     public void OnMailBoxReturnBtnClicked()
