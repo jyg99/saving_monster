@@ -101,7 +101,7 @@ public class MailboxUIManager : MonoBehaviour
     void OnMailItemSelected(MailItem item)
     {
         selectedMailItem = item;
-        detailText.text = $"{item.date}\n금액: {item.amount}\n상태: {(item.received ? "수령 완료" : "미수령")}";
+        detailText.text = $"{item.date}\n금액: {item.amount}\n 하루 동안 절약한 당신에게 골드를 드립니다. ";
 
         bool canClaim = !item.received;
         claimButton.SetActive(canClaim);

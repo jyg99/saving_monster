@@ -54,6 +54,7 @@ public class AutoBattleSystem : MonoBehaviour
     public void StartAutoBattle(PetStatsResponseDTO playerServerStats, MonsterData monsterData)
     {
         if (isBattling) return;
+        AudioManager.instance.PlayBattleBGM();
         battleWindow.SetActive(true);
         enemyHPbar.SetActive(true);
         levelBeforeBattle = playerDataManager.level;
@@ -150,10 +151,7 @@ public class AutoBattleSystem : MonoBehaviour
                 Destroy(vfx, 0.5f);
             }
             spawnedMonsterUI.GetComponent<RectTransform>().DOShakeAnchorPos(0.3f);
-            if (sfxClip != null)
-            {
-                audioSource.PlayOneShot(sfxClip);
-            }
+            AudioManager.instance.PlayMonsterHitSFX();
         }
         else if (mode == 1) //몬스터의 공격
         {
@@ -168,11 +166,8 @@ public class AutoBattleSystem : MonoBehaviour
                 }
                 Destroy(vfx, 0.3f);
             }
+            AudioManager.instance.PlayPlayerHitSFX();
 
-            if (sfxClip != null)
-            {
-                audioSource.PlayOneShot(sfxClip);
-            }
         }
         
     }
@@ -298,6 +293,7 @@ public class AutoBattleSystem : MonoBehaviour
         battlePanel.SetActive(false);
         player.SetActive(true);
         uiPanel.SetActive(true);
+        AudioManager.instance.PlayFieldBGM();
         
         if (PlayerDataManager.instance.isGameOver)
         {
