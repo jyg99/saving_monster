@@ -17,7 +17,7 @@ public class MonthlyReportUIManager : MonoBehaviour
     public TextMeshProUGUI mentText;
     public Transform categoryListParent;
     public GameObject categoryItemPrefab;
-
+    public TextMeshProUGUI monthDateRangeText;
     public Transform stackedBarParent; // Horizontal Layout Group 적용
     public GameObject barSegmentPrefab; // Image & 텍스트UI 포함된 프리팹
 
@@ -83,7 +83,7 @@ public class MonthlyReportUIManager : MonoBehaviour
 
         // 상세 뷰의 멘트를 설정합니다.
         mentText.text = data.ment;
-
+        monthDateRangeText.text = $"{data.monthStart} ~ {data.monthEnd}";
         // 기존 카테고리 아이템들을 모두 삭제합니다.
         foreach (Transform c in categoryListParent)
             Destroy(c.gameObject);
