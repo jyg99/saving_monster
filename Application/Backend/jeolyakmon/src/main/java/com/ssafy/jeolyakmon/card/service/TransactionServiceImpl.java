@@ -4,7 +4,10 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.ssafy.jeolyakmon.card.dto.Request.TxClassifyRequest;
 import com.ssafy.jeolyakmon.card.dto.Response.TxClassifyResponse;
 import com.ssafy.jeolyakmon.card.repository.TransactionsRawRepository;
+import com.ssafy.jeolyakmon.common.repository.UserRepository;
 import com.ssafy.jeolyakmon.entity.TransactionsRaw;
+import com.ssafy.jeolyakmon.entity.User;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
@@ -25,6 +28,7 @@ public class TransactionServiceImpl implements TransactionService {
     private final TransactionsRawRepository transactionRepository;
     private final CardService cardService;
     private final WebClient aiWebClient;
+    private final UserRepository userRepository;
 
     @Override
     @Transactional
@@ -45,7 +49,10 @@ public class TransactionServiceImpl implements TransactionService {
                 .map(TransactionsRaw::getTransId)
                 .collect(Collectors.toSet());
 
-        final Set<String> existing = transactionRepository.findExistingTransIds(ids);
+        User user = userRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new EntityNotFoundException("User not found: " + publicId));
+
+        final Set<String> existing = transactionRepository.findExistingTransIdsByUser(user.getId() ,ids);
 
         // 2) 새 거래만 남김
         final List<TransactionsRaw> toInsert = pulled.stream()

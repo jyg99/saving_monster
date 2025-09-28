@@ -49,4 +49,9 @@ public interface TransactionsRawRepository extends JpaRepository<TransactionsRaw
     @Query("select t.transId from TransactionsRaw t where t.transId in :ids")
     Set<String> findExistingTransIds(@Param("ids") Collection<String> ids);
 
+    @Query("select t.transId from TransactionsRaw t " +
+            "where t.userId = :userId and t.transId in :ids")
+    Set<String> findExistingTransIdsByUser(@Param("userId") Long userId, @Param("ids") Set<String> ids);
+
+
 }

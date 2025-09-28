@@ -17,8 +17,18 @@ import lombok.ToString;
         "userId","cardId","transactionType","transId"
 })
 @Entity
-@Table(name = "transactions_raw",
-        uniqueConstraints = @UniqueConstraint(name="uk_trans_id", columnNames = "trans_id"))
+@Table(
+        name = "transactions_raw",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "ux_tr_user_trans",
+                        columnNames = {"user_id", "trans_id"}
+                )
+        },
+        indexes = {
+                @Index(name = "ix_tr_user_date", columnList = "user_id, spend_date")
+        }
+)
 public class TransactionsRaw {
 
     @Id
