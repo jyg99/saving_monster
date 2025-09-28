@@ -38,7 +38,7 @@ public class AutoBattleSystem : MonoBehaviour
     public RectTransform vfxParent;
     public RectTransform monsterParent;
     public Canvas uiCanvas; // UI 캔버스 참조 추가 (Inspector에 연결)
-    
+    public GameObject enemyHPbar;
     public StatAllocationPanel  statAllocationPanel;
     //
     //최종 스탯은 스탯업글패널에서 가져오기
@@ -55,6 +55,7 @@ public class AutoBattleSystem : MonoBehaviour
     {
         if (isBattling) return;
         battleWindow.SetActive(true);
+        enemyHPbar.SetActive(true);
         levelBeforeBattle = playerDataManager.level;
         Debug.Log($"전투 시작 전 레벨: {levelBeforeBattle}");
         // 로그 텍스트 초기화
@@ -187,6 +188,8 @@ public class AutoBattleSystem : MonoBehaviour
         if (spawnedMonsterUI != null)
         {
             Destroy(spawnedMonsterUI);
+            //체력바도 같이 false
+            enemyHPbar.SetActive(false);
             spawnedMonsterUI = null;
         }
         

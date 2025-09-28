@@ -18,7 +18,7 @@ public class PlayerController : MonoBehaviour
 
     public Slider encounterSlider;  // UI 슬라이더 연결 필드
     public EncounterManager encounterManager;  // EncounterManager 참조
-
+    public bool canMove = true; 
     void Start()
     {
         animator = GetComponent<Animator>();
@@ -35,6 +35,12 @@ public class PlayerController : MonoBehaviour
 
     void Update()
 {
+    if (!canMove) 
+    {
+        isMoving = false;
+        animator.SetBool("IsMoving", false);
+        return;
+    }
     // 1. 입력 감지 및 목표 위치 설정
     bool newInput = false;
     if (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame)
@@ -84,6 +90,7 @@ public class PlayerController : MonoBehaviour
         {
             isMoving = false;
         }
+
     }
 
     animator.SetBool("IsMoving", isMoving);
@@ -110,5 +117,16 @@ public class PlayerController : MonoBehaviour
         }
     }
 }
+    public void StopMovement()
+    {
+        canMove = false;
+        isMoving = false;                // 이동 상태 종료
+        targetPosition = transform.position;  // 목표 위치를 현재 위치로 초기화
+        animator.SetBool("IsMoving", false);
+    }
 
+    public void ResumeMovement()
+    {
+        canMove = true;
+    }
 }
