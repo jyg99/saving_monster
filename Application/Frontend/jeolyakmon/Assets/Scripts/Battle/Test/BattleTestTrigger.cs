@@ -22,6 +22,7 @@ public class BattleTestTrigger : MonoBehaviour
     // 현재 선택된 몬스터 데이터
     public MonsterData testMonsterData;
 
+    public PlayerController playerController;
     void Start()
     {
         RequestPlayerStats();
@@ -31,7 +32,7 @@ public class BattleTestTrigger : MonoBehaviour
     {
         RequestPlayerStats();
     }
-
+    
     public void RequestPlayerStats()
     {
         isReady = false;
@@ -94,6 +95,7 @@ public class BattleTestTrigger : MonoBehaviour
 
     public void TriggerBattle()
     {
+
         // 매 배틀 호출 시 즉시 몬스터 재선택
         SelectMonsterBasedOnLevel(ExtractAppropriateLevelFromPlayerStats());
         
@@ -111,6 +113,11 @@ public class BattleTestTrigger : MonoBehaviour
         {
             Debug.LogError("테스트할 몬스터 데이터가 없습니다.");
             return;
+        }
+        //플레이어 멈춰야됨
+        if (playerController != null)
+        {
+            playerController.StopMovement();  // 이동 정지 호출
         }
         StartCoroutine(ShowBattlePopupAndWait());
     }
@@ -134,5 +141,10 @@ public class BattleTestTrigger : MonoBehaviour
         battlePanel.SetActive(true);
 
         autoBattleSystem.StartAutoBattle(playerServerStats, testMonsterData);
+        
+        if (playerController != null)
+        {
+            playerController.ResumeMovement();  // 이동 재개 호출
+        }
     }
 }
