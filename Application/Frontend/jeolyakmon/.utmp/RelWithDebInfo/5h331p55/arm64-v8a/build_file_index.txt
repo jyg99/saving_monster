@@ -1,2 +1,0 @@
-C:\jeol3\S13P21C106\Application\Frontend\jeolyakmon\Library\Bee\Android\Prj\IL2CPP\Gradle\unityLibrary\src\main\cpp\CMakeLists.txt
-C:\jeol3\S13P21C106\Application\Frontend\jeolyakmon\Library\Bee\Android\Prj\IL2CPP\Gradle\unityLibrary\src\main\cpp\GameActivity\CMakeLists.txt
