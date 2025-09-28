@@ -34,11 +34,11 @@ public class PetStatsServiceImpl implements PetStatsService {
 
         PetStat newPetStat = PetStat.builder()
                 .pets(pet)
-                .hp(500)
-                .atk(150)
-                .def(1)
+                .hp(10)
+                .atk(10)
+                .def(10)
                 .spd(10)
-                .crit(50)
+                .crit(10)
                 .updatedAt(LocalDateTime.now())
                 .build();
 
