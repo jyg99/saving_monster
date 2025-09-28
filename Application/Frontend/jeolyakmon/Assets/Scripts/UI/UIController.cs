@@ -62,6 +62,7 @@ public class UIController : MonoBehaviour
     GameObject mypageBtnObj;
     GameObject voiceChatBtnObj;
     GameObject voiceChatQuitBtnObj;
+    private GameObject walletPanel_shop;
     private GameObject goldShopBtnObj;
     private GameObject crystalShopBtnObj;
     [SerializeField]
@@ -85,7 +86,8 @@ public class UIController : MonoBehaviour
         reportPanel = canvasTransform.Find("ReportPanel")?.gameObject;
         shopPanel = canvasTransform.Find("ShopPanel")?.gameObject;
         myPagePanel = canvasTransform.Find("MyPagePanel")?.gameObject;
-        walletPanel = canvasTransform.Find("WalletPanel")?.gameObject;
+        walletPanel = canvasTransform.Find("MainPanel/WalletPanel")?.gameObject;
+        walletPanel_shop = canvasTransform.Find("ShopPanel/WalletPanel_shop")?.gameObject;
         StatPanel = canvasTransform.Find("MainPanel/StatPanel")?.gameObject; 
         battleBtn = canvasTransform.Find("MainPanel/BattleBtn")?.gameObject;
         
@@ -160,6 +162,7 @@ public class UIController : MonoBehaviour
         shopPanel.SetActive(false);
         myPagePanel.SetActive(false);
         walletPanel.SetActive(false);
+        walletPanel_shop.SetActive(false);
         StatPanel.SetActive(false);
         battleBtn.SetActive(false);
         voiceChatBtnObj.SetActive(false);
@@ -182,7 +185,9 @@ public class UIController : MonoBehaviour
         shopPanel.SetActive(true);
         reportPanel.SetActive(false);
         myPagePanel.SetActive(false);
-        walletPanel.SetActive(true);
+        walletPanel_shop.SetActive(true);
+        walletPanel_shop.GetComponent<WalletViewer>().RefreshWallet();
+        walletPanel.SetActive(false);
         StatPanel.SetActive(false);
         battleBtn.SetActive(false);
         voiceChatBtnObj.SetActive(false);
@@ -197,6 +202,7 @@ public class UIController : MonoBehaviour
         reportPanel.SetActive(false);
         shopPanel.SetActive(false);
         walletPanel.SetActive(false);
+        walletPanel_shop.SetActive(false);
         StatPanel.SetActive(false);
         battleBtn.SetActive(false);
         voiceChatBtnObj.SetActive(false);

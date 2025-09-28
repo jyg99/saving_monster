@@ -49,12 +49,13 @@ public class MailboxUIManager : MonoBehaviour
     
     public WalletViewer walletViewer;
 
+    public GameObject noticeObj;
     void Start()
     {
         StartCoroutine(LoadMailbox());
     }
 
-    IEnumerator LoadMailbox()
+    public IEnumerator LoadMailbox()
     {
         string endpoint = $"wallets/{GameManager.instance.userPublicId}/pending";
         yield return ApiHelper.GetRequest(endpoint, (json, success) =>
@@ -70,10 +71,10 @@ public class MailboxUIManager : MonoBehaviour
         });
     }
 
-    void PopulateMailbox(MailboxResponse mailbox)
+    public void PopulateMailbox(MailboxResponse mailbox)
     {
         mailboxItems = mailbox.items;
-
+        bool hasUnclaimed = false;
         foreach (Transform child in contentParent)
         {
             Destroy(child.gameObject);
@@ -86,13 +87,14 @@ public class MailboxUIManager : MonoBehaviour
             TextMeshProUGUI amountText = go.transform.Find("AmountText").GetComponent<TextMeshProUGUI>();
             TextMeshProUGUI receivedText = go.transform.Find("ReceivedText").GetComponent<TextMeshProUGUI>();
             Button btn = go.GetComponent<Button>();
-
+    
             dateText.text = item.date;
             amountText.text = item.amount.ToString();
             receivedText.text = item.received ? "수령 완료" : "미수령";
-
+            if (!item.received) hasUnclaimed = true;
             btn.onClick.RemoveAllListeners();
             btn.onClick.AddListener(() => OnMailItemSelected(item));
+            if (noticeObj != null) noticeObj.SetActive(hasUnclaimed);
         }
     }
     

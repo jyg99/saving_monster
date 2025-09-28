@@ -4,7 +4,7 @@ public class SameSceneUIController : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] private GameObject mailBoxPanel;
-    
+    [SerializeField] private GameObject detailReportPanel;
     void Start()
     {
         
@@ -23,5 +23,10 @@ public class SameSceneUIController : MonoBehaviour
     public void OnMailBoxBtnClicked()
     {
         mailBoxPanel.SetActive(true);
+    }
+
+    public void OnDetailReportBackBtnClicked()
+    {
+        detailReportPanel.SetActive(false);
     }
 }
