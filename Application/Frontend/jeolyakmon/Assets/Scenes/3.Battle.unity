@@ -1718664,6 +1718664,7 @@ MonoBehaviour:
   gaugeIncreaseRate: 1
   encounterSlider: {fileID: 238872485}
   encounterManager: {fileID: 1315078459}
+  canMove: 1
 --- !u!212 &1326751512
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -1724496,6 +1724497,7 @@ MonoBehaviour:
   vfxParent: {fileID: 1506816882}
   monsterParent: {fileID: 1506816882}
   uiCanvas: {fileID: 2104835648}
+  enemyHPbar: {fileID: 1603660505}
   statAllocationPanel: {fileID: 1791529972}
   monsterPos: {fileID: 77675859}
 --- !u!1 &1950471501
@@ -1725058,6 +1725060,7 @@ MonoBehaviour:
   battleReadyPopup: {fileID: 119758806}
   battlePanel: {fileID: 1867185322}
   testMonsterData: {fileID: 11400000, guid: 4a91770ead1e29d42af5d69cb29dd4ba, type: 2}
+  playerController: {fileID: 1326751511}
 --- !u!1 &2016024191
 GameObject:
   m_ObjectHideFlags: 0
