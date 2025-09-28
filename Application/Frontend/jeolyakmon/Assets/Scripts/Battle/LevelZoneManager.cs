@@ -8,6 +8,7 @@ public class LevelZoneManager : MonoBehaviour
 
     void Start()
     {
+        AudioManager.instance.PlayFieldBGM();
         // LevelZone 하위 게임오브젝트 반복
         foreach (Transform zoneChild in levelZone)
         {

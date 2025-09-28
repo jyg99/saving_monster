@@ -166,19 +166,21 @@ public class UIController : MonoBehaviour
         StatPanel.SetActive(false);
         battleBtn.SetActive(false);
         voiceChatBtnObj.SetActive(false);
-
         reportDetailPanel.SetActive(false);
+        AudioManager.instance.PlayMainBGMIfNotPlaying();
     }
 
     public void OnVoiceChatBtnClicked()
     {
         voiceChatPanel.SetActive(true);
         EventSystem.current.SetSelectedGameObject(null);
+        AudioManager.instance.StopBGM();
     }
     public void OnVoiceChatQuitBtnClicked()
     {
         voiceChatPanel.SetActive(false);
         voiceChatText.text = "";
+        AudioManager.instance.PlayMainBGM();
     }
     public void OnShopBtnClicked()
     {
@@ -194,6 +196,7 @@ public class UIController : MonoBehaviour
 
         GoldShopPanel.SetActive(true);
         CrystalShopPanel.SetActive(false);
+        AudioManager.instance.PlayShopBGM();
     }
 
     public void OnMyPageBtnClicked()
@@ -206,6 +209,7 @@ public class UIController : MonoBehaviour
         StatPanel.SetActive(false);
         battleBtn.SetActive(false);
         voiceChatBtnObj.SetActive(false);
+        AudioManager.instance.PlayMainBGMIfNotPlaying();
 
     }
 
@@ -219,6 +223,7 @@ public class UIController : MonoBehaviour
         StatPanel.SetActive(true);
         battleBtn.SetActive(true);
         voiceChatBtnObj.SetActive(true);
+        AudioManager.instance.PlayMainBGMIfNotPlaying();
     }
     public void OnBattleBtnClicked()
     {
