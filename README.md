@@ -1,111 +1,388 @@
-## 커밋컨벤션
-
-### 종류
-
-1. **feat:** 새로운 기능 개발
-2. **design**: 디자인 변경
-3. **fix**: 버그 수정
-4. **refactor**: 코드 리팩토링
-5. **docs**: 문서 업데이트
-6. **release**: 새로운 제품 출시 준비
-7. **test**: 테스트 관련 변경
-8. **chore**: 빌드 작업, 패키지 매니저 설정 등
-9. **style**: 코드 스타일 변경 (포맷팅, 세미콜론 누락 등)
-10. **perf**: 성능 개선
-
-<br>
-
-<h2>작업의 작은 단위로 커밋을 한다
-
-<aside>
-
-- {종류}: {커밋내용}
-- ex. feature: {내용}
-</aside>
-
-<div>
-커밋메세지는 무조건 한글로 상대방이 이해가능하면서 간결하게 작성
-</div>
+#  Jeolyakmon
 
 
-<h1> 브랜치
+## 프로젝트 소개
 
-<br>
+절약을 재미있게! <br/> 절약몬이 재미있는 게임과 함께 절약을 도와줍니다. <br/>
 
-<div> develop
+<br/>
 
-<br>
+## 프로젝트 기간
+2025.08.19 ~ 2025.09.29 (6주)
 
-- 개발과정에서 병합하며 작업하는 브랜치
-- **develop 브랜치는 절대 건들지 말 것**
+<br/>
 
-**분류**
+## 주요 기능
+- **일일 소비 조언 & 주간,월간 리포트**
+  - 메인화면에서 캐릭터의 말풍선을 통해 소비 관련 조언 확인
+  - 주간 및 월간 카테고리별 소비 비율 확인, AI기반 소비 조언 제공
 
-1. be
-2. fe
+- **턴제 로그라이크 게임 **
+  - 필드를 돌아다니며 몬스터를 처치하고 크리스탈을 획득
 
-<aside>
-💡
+- **상점 기프티콘 구매**
+  - 크리스탈을 지불하여 기프티콘을 구매
+  
+- **AI 채팅**
+  - 채팅창을 활성화하여 ai와 음성을 통한 대화 기능
 
-{브랜치종류}/{분류}/{테스크번호-이름}
+- **마이페이지**
+  - 누적 절약액과 소비 내역 확인 기능
+  
+<br/>
 
-- ex) feature/be/1-login-api, feature/be/72-entity-mapping
-- 기능 이름은 직관적이고 명확하게 작성할 것
-</aside>
+## ⭐ 기술 스택
 
-## 브랜치 규칙
+### ⚙️ Backend
+- **Spring Boot** (REST API, WebSocket 지원)
+- **MySQL** (데이터베이스 관리)
+- **Firebase** (계좌 인증 관리)
+- **Jenkins, Docker, Nginx (배포)
 
-- **자신이 작업 할 브랜치에서 작업 후 작업이 완료되면 develop 브랜치에 병합을 한다.**
+### 💻 Frontend
+- **Unity** (UIUX, 게임 구현)
 
-**권장하는 방식**
+### 🤖 AI 
+- **gpt-4o-mini** (결제내역 카테고리 분류, 결제내역을 통한 일일 조언, 주간,월간 레포트 생성)
+- ** text-embedding-3-small** ( vector db 저장을 위한 문서 임베딩 )
+- **whisper1 , gpt-4o-mini, gpt-4o-mini-tts** (음성 대화)
 
-1. 자신의 작업 브랜치 생성하기
-    - `git checkout -b {브랜치이름}`  ex) git checkout -b feature/example
-2. 자신의 작업이 완료됐을 경우
-    1. `develop` 브랜치로 이동해 로컬 `develop`을 최신상태로 만들어준다.
-        1. `git checkout develop`
-        2. `git pull origin develop`
-    2. 자신이 작업한 브랜치도 이동해 develop의 최신상태를 자신의 로컬 작업 브랜치에 반영해준다
-        1. `git checkout {작업 브랜치}`
-        2. `git merge develop`  → **충돌이 발생한 경우 팀원들과 같이 해결한다!**
-3. merge까지 완료됐다면 MR를 날린다.
+### 🛠 협업 & 기타
+- **Git / GitLab Projects** (버전 관리 및 이슈 관리)
+- **Jira** (프로젝트 일정 관리)
+- **Figma** (UI/UX 디자인)
+- **Notion** (문서 관리)
 
-# MR 템플릿
+<br/>
 
-```html
-## PR 유형
-- [ ] 기능 추가
-- [ ] 기능 삭제
-- [ ] 버그 수정
-- [ ] 리팩토링
-- [ ] 의존성, 환경 변수, 빌드 관련 코드 업데이트
+## ⭐ 아키텍처
+<img src="./docs/assets/images/아키텍처.jpg" alt="아키텍처" width="70%"/>
 
-## 작업 내용 및 변경 사항
+<br/>
 
-## 참고사항
-- 없으면 삭제
+## ⭐ 프로젝트 폴더 구조
+### Back-end
+<details>
+<summary>펼쳐보기</summary>
+
+```plantext
+├─.idea
+└─jeolyakmon
+    ├─gradle
+    │  └─wrapper
+    └─src
+        ├─main
+        │  ├─java
+        │  │  └─com
+        │  │      └─ssafy
+        │  │          └─jeolyakmon
+        │  │              ├─ai
+        │  │              │  ├─controller
+        │  │              │  ├─dto
+        │  │              │  └─service
+        │  │              ├─bankaccount
+        │  │              │  ├─dto
+        │  │              │  │  ├─Request
+        │  │              │  │  └─Response
+        │  │              │  ├─repository
+        │  │              │  └─service
+        │  │              ├─batch
+        │  │              │  ├─config
+        │  │              │  ├─controller
+        │  │              │  └─scheduler
+        │  │              ├─budget
+        │  │              │  ├─dto
+        │  │              │  │  └─response
+        │  │              │  └─service
+        │  │              ├─card
+        │  │              │  ├─controller
+        │  │              │  ├─dto
+        │  │              │  │  ├─Request
+        │  │              │  │  └─Response
+        │  │              │  ├─repository
+        │  │              │  └─service
+        │  │              ├─common
+        │  │              │  ├─config
+        │  │              │  └─repository
+        │  │              ├─config
+        │  │              ├─entity
+        │  │              ├─pet
+        │  │              │  ├─controller
+        │  │              │  ├─dto
+        │  │              │  ├─exception
+        │  │              │  ├─repository
+        │  │              │  └─service
+        │  │              ├─report
+        │  │              │  ├─controller
+        │  │              │  ├─dto
+        │  │              │  ├─exception
+        │  │              │  ├─repository
+        │  │              │  ├─service
+        │  │              │  └─util
+        │  │              ├─secutity
+        │  │              │  ├─config
+        │  │              │  └─filter
+        │  │              ├─shop
+        │  │              │  ├─controller
+        │  │              │  ├─dto
+        │  │              │  ├─error
+        │  │              │  ├─repository
+        │  │              │  └─service
+        │  │              ├─user
+        │  │              │  ├─config
+        │  │              │  ├─controller
+        │  │              │  ├─dto
+        │  │              │  ├─exception
+        │  │              │  ├─repository
+        │  │              │  ├─service
+        │  │              │  └─util
+        │  │              └─wallet
+        │  │                  ├─controller
+        │  │                  ├─dto
+        │  │                  ├─repository
+        │  │                  └─service
+        │  └─resources
+        └─test
+            └─java
+                └─com
+                    └─ssafy
+                        └─jeolyakmon
+
+  ```
+</details>
+
+### Front-end
+<details>
+<summary>펼쳐보기</summary>
+
+```plantext
+└─jeolyakmon
+    ├─Assets
+    │  ├─Animation
+    │  │  ├─monster
+    │  │  │  ├─FlyingEye
+    │  │  │  ├─golem
+    │  │  │  ├─Mushroom
+    │  │  │  ├─orc
+    │  │  │  ├─Skeleton
+    │  │  │  └─Soldier
+    │  │  ├─pet
+    │  │  ├─player
+    │  │  └─soul
+    │  ├─Assets
+    │  │  ├─background
+    │  │  ├─battle
+    │  │  │  ├─Monster
+    │  │  │  │  ├─Flying eye
+    │  │  │  │  ├─Goblin
+    │  │  │  │  ├─Mushroom
+    │  │  │  │  ├─Skeleton
+    │  │  │  │  ├─slime
+    │  │  │  │  └─undead
+    │  │  │  ├─SFX
+    │  │  │  └─VFX
+    │  │  │      ├─magicVFX
+    │  │  │      └─playerHitVFX
+    │  │  │          └─Frames
+    │  │  ├─BGM
+    │  │  ├─button
+    │  │  ├─etc
+    │  │  │  ├─button
+    │  │  │  └─Frames
+    │  │  ├─Fonts
+    │  │  ├─nav
+    │  │  ├─pet
+    │  │  │  └─cat mage
+    │  │  │      └─1
+    │  │  ├─pet_move
+    │  │  ├─PixelArtTopDown
+    │  │  │  └─Extra
+    │  │  ├─shop
+    │  │  │  ├─crystalshop
+    │  │  │  └─goldshop
+    │  │  ├─Tiles
+    │  │  ├─Tiny RPG Character Asset Pack v1.03 -Free Soldier&Orc
+    │  │  │  ├─Arrow(Projectile)
+    │  │  │  ├─Aseprite file
+    │  │  │  └─Characters(100x100)
+    │  │  │      ├─Orc
+    │  │  │      │  ├─Orc
+    │  │  │      │  │  └─Shadow sprites
+    │  │  │      │  ├─Orc with shadows
+    │  │  │      │  └─Orc(Split Effects)
+    │  │  │      └─Soldier
+    │  │  │          ├─Arrow(projectile)
+    │  │  │          ├─Soldier
+    │  │  │          │  └─Shadow sprites
+    │  │  │          ├─Soldier with shadows
+    │  │  │          └─Soldier(Split Effects)
+    │  │  └─UISFX
+    │  │      └─BGM
+    │  ├─Editor Default Resources
+    │  │  └─Firebase
+    │  ├─ExternalDependencyManager
+    │  │  └─Editor
+    │  │      └─1.2.186
+    │  ├─Firebase
+    │  │  ├─Editor
+    │  │  ├─m2repository
+    │  │  │  └─com
+    │  │  │      └─google
+    │  │  │          └─firebase
+    │  │  │              ├─firebase-app-unity
+    │  │  │              │  └─13.2.0
+    │  │  │              └─firebase-auth-unity
+    │  │  │                  └─13.2.0
+    │  │  └─Plugins
+    │  │      ├─iOS
+    │  │      └─x86_64
+    │  ├─GeneratedLocalRepo
+    │  │  └─Firebase
+    │  │      └─m2repository
+    │  │          └─com
+    │  │              └─google
+    │  │                  └─firebase
+    │  │                      ├─firebase-app-unity
+    │  │                      │  └─13.2.0
+    │  │                      └─firebase-auth-unity
+    │  │                          └─13.2.0
+    │  ├─NuGet
+    │  │  ├─Editor
+    │  │  └─Resources
+    │  ├─Packages
+    │  │  └─BouncyCastle.Cryptography.2.6.2
+    │  │      └─lib
+    │  │          └─netstandard2.0
+    │  ├─Plugins
+    │  │  ├─Android
+    │  │  │  └─FirebaseApp.androidlib
+    │  │  │      └─res
+    │  │  │          └─values
+    │  │  ├─Demigiant
+    │  │  │  ├─DemiLib
+    │  │  │  │  └─Core
+    │  │  │  │      └─Editor
+    │  │  │  │          └─Imgs
+    │  │  │  │              └─project
+    │  │  │  ├─DOTween
+    │  │  │  │  ├─Editor
+    │  │  │  │  │  └─Imgs
+    │  │  │  │  └─Modules
+    │  │  │  ├─DOTweenPro
+    │  │  │  │  └─Editor
+    │  │  │  └─DOTweenPro Examples
+    │  │  │      └─Examples Assets
+    │  │  ├─iOS
+    │  │  │  └─Firebase
+    │  │  └─tvOS
+    │  │      └─Firebase
+    │  ├─Prefab
+    │  │  ├─Monster
+    │  │  ├─Report
+    │  │  └─Shop
+    │  ├─Resources
+    │  ├─Scenes
+    │  ├─Scripts
+    │  │  ├─Battle
+    │  │  │  ├─MonsterStats
+    │  │  │  └─Test
+    │  │  ├─Common
+    │  │  │  └─Config
+    │  │  ├─CrystalShop
+    │  │  ├─DailyTip
+    │  │  ├─Data
+    │  │  ├─DTO
+    │  │  ├─Firebase
+    │  │  ├─Home
+    │  │  ├─Mail
+    │  │  ├─Main
+    │  │  ├─MypageReport
+    │  │  ├─PetCreation
+    │  │  ├─Signup
+    │  │  ├─Test
+    │  │  ├─UI
+    │  │  └─VoiceChat
+    │  ├─Settings
+    │  ├─ShaderGraph
+    │  ├─StreamingAssets
+    │  ├─TextMesh Pro
+    │  │  ├─Fonts
+    │  │  ├─Resources
+    │  │  │  ├─Fonts & Materials
+    │  │  │  ├─Sprite Assets
+    │  │  │  └─Style Sheets
+    │  │  ├─Shaders
+    │  │  └─Sprites
+    │  ├─TutorialInfo
+    │  │  ├─Icons
+    │  │  └─Scripts
+    │  │      └─Editor
+    │  ├─UIToolkit
+    │  │  ├─Sprites
+    │  │  │  ├─Buttons
+    │  │  │  ├─Cards
+    │  │  │  ├─Etc
+    │  │  │  ├─Headers
+    │  │  │  ├─Inputs
+    │  │  │  └─Pet
+    │  │  │      └─cat mage
+    │  │  ├─UnityThemes
+    │  │  ├─USS
+    │  │  └─UXML
+    │  └─_Recovery
+    ├─Packages
+    ├─ProjectSettings
+    └─UIElementsSchema
+
 ```
+</details>
 
-# MR
+<br/>
 
-<br>
 
-<img src="./Img/MR.png">
+## 팀원 소개
+권시온-BE,팀장
+구인완-BE,AI,팀원
+김민지-BE, 팀원
+양정현-FE, 팀원
+임정원-FE, 팀원
+정용균-FE, 팀원
+<br/>
 
-<br>
+##  화면 구성
 
-- 위와 같이 작성해주시면 됩니다.
+### 회원가입 & 로그인
+<img src="./docs/assets/images/회원가입_입력.png" alt="랜딩페이지" width="70%"/>
 
-<br>
+<img src="./docs/assets/images/회원가입_계좌인증.png" alt="랜딩페이지" width="70%"/>
 
-<img src="./Img/MR2.png">
 
-<br>
+### 메인화면
+-  일일 조언 기능
+- 음성채팅 기능
+- 전투/메인화면/상점/리포트/마이페이지 버튼
+- 우편함 기능
 
-- 위와 같이 설정해주시면 됩니다
+<img src="./docs/assets/images/메인화면.png" alt="갤러리" width="70%"/>
 
-<br>
+### 채팅
+<img src="./docs/assets/images/채팅.png" alt="채팅" width="70%"/>
 
-<img src="./Img/MR3.png">
+### 전투
+<img src="./docs/assets/images/전투.png" alt="천체" width="70%"/>
 
-- 위와 같이 체크해주세요
+### 상점
+- 게임 내 전투 관련 아이템을 구매할 수 있는 골드 상점
+- 현실에서 사용 가능한 기프티콘을 구매할 수 있는 크리스탈 상점
+
+### 소비 리포트
+- 주간/월간 소비 리포트 조회  
+<img src="./docs/assets/images/리포트.png" alt="일정" width="70%"/>
+
+### 마이 페이지
+- 어제 소비 내역 조회
+- 지금까지 절약한 금액 조회
+<img src="./docs/assets/images/마이페이지.png" alt="일정" width="70%"/>
+
+
+
