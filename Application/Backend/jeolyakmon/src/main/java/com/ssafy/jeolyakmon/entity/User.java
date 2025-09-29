@@ -36,7 +36,7 @@ public class User {
     private String userKey;
 
     @Column(name = "total_saving")
-    private Long totalSaving=0;
+    private Long totalSaving;
 
     @Column(name = "public_id", nullable = false, length = 26, updatable = false, unique = true)
     private String publicId;
