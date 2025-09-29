@@ -37,7 +37,7 @@
 - **Spring Boot** (REST API, WebSocket 지원)
 - **MySQL** (데이터베이스 관리)
 - **Firebase** (계좌 인증 관리)
-- **Jenkins, Docker, Nginx (배포)
+- **Jenkins, Docker, Nginx** (배포)
 
 ### 💻 Frontend
 - **Unity** (UIUX, 게임 구현)
