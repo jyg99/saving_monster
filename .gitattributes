@@ -1,3 +1,6 @@
+# APK files
 *.apk filter=lfs diff=lfs merge=lfs -text
+
+# Firebase large plugin files
 **/Firebase/Plugins/x86_64/*.bundle filter=lfs diff=lfs merge=lfs -text
 **/Firebase/Plugins/x86_64/*.so filter=lfs diff=lfs merge=lfs -text
